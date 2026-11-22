@@ -95,32 +95,42 @@ def evaluar_desempeno_agente(
     giros_lista = []
     recompensas_lista = []
 
-    for ep in range(num_partidas):
-        seed_eval = semilla_base + ep * 13
-        obs, info = env.reset(seed=seed_eval)
-        term, trunc = False, False
-        r_acum = 0.0
-        giros_ep = 0
+    es_td0 = "td" in str(agente.__class__).lower()
 
-        while not (term or trunc):
-            accion = agente.seleccionar_accion(obs, entrenamiento=False)
-            obs, r, term, trunc, info = env.step(accion)
-            r_acum += r
-            if info.get("giro_usado", False):
-                giros_ep += 1
+    if es_td0:
+        tasa_salida = None
+        tasa_captura = None
+        tasa_tiempo = None
+        rec_media = None
+        pasos_medios = None
+        giros_medios = None
+    else:
+        for ep in range(num_partidas):
+            seed_eval = semilla_base + ep * 13
+            obs, info = env.reset(seed=seed_eval)
+            term, trunc = False, False
+            r_acum = 0.0
+            giros_ep = 0
 
-        conteo[info.get("tipo_de_fin", "tiempo_agotado" if trunc else "salida")] += 1
-        pasos_lista.append(info.get("pasos", 0))
-        giros_lista.append(giros_ep)
-        recompensas_lista.append(r_acum)
+            while not (term or trunc):
+                accion = agente.seleccionar_accion(obs, entrenamiento=False)
+                obs, r, term, trunc, info = env.step(accion)
+                r_acum += r
+                if info.get("giro_usado", False):
+                    giros_ep += 1
 
-    # Métricas de juego
-    tasa_salida = (conteo["salida"] / num_partidas) * 100.0
-    tasa_captura = (conteo["captura"] / num_partidas) * 100.0
-    tasa_tiempo = (conteo["tiempo_agotado"] / num_partidas) * 100.0
-    rec_media = float(np.mean(recompensas_lista))
-    pasos_medios = float(np.mean(pasos_lista))
-    giros_medios = float(np.mean(giros_lista))
+            conteo[info.get("tipo_de_fin", "tiempo_agotado" if trunc else "salida")] += 1
+            pasos_lista.append(info.get("pasos", 0))
+            giros_lista.append(giros_ep)
+            recompensas_lista.append(r_acum)
+
+        # Métricas de juego
+        tasa_salida = (conteo["salida"] / num_partidas) * 100.0
+        tasa_captura = (conteo["captura"] / num_partidas) * 100.0
+        tasa_tiempo = (conteo["tiempo_agotado"] / num_partidas) * 100.0
+        rec_media = float(np.mean(recompensas_lista))
+        pasos_medios = float(np.mean(pasos_lista))
+        giros_medios = float(np.mean(giros_lista))
 
     # Métricas analíticas vs DP
     V_agente = agente.obtener_V()
@@ -139,11 +149,23 @@ def evaluar_desempeno_agente(
 
     s0_idx = env.codificar_estado(((0, 0), env.config.tablero.inicio_gato, 0, 0))
 
-    if V_ref is not None:
-        diff_v = V_agente - V_ref
+    if es_td0:
+        gamma_eval = float(getattr(env.config.hiperparametros, "gamma", 0.95))
+        if not hasattr(env, "_cached_matrices_sparse") or env._cached_matrices_sparse is None:
+            ms_c, rec_c, _ = construir_matrices_transicion_sparse(env)
+            env._cached_matrices_sparse = ms_c
+            env._cached_rec_sparse = rec_c
+        ms_c = env._cached_matrices_sparse
+        rec_c = env._cached_rec_sparse
+
+        pol_td0 = agente.obtener_politica()
+        V_pi_target = evaluacion_politica(
+            env, pol_td0, gamma=gamma_eval, matrices_sparse=ms_c, recompensas_esperadas=rec_c
+        )
+        diff_v = V_agente - V_pi_target
         norm_inf_v = float(np.max(np.abs(diff_v)))
         rmse_v = float(np.sqrt(np.mean(diff_v ** 2)))
-        diff_v_s0 = float(abs(V_agente[s0_idx] - V_ref[s0_idx]))
+        diff_v_s0 = float(abs(V_agente[s0_idx] - V_pi_target[s0_idx]))
 
         if visitas is not None:
             sum_vis = float(np.sum(visitas))
@@ -155,86 +177,103 @@ def evaluar_desempeno_agente(
             if np.any(mask_v10):
                 norm_inf_v_v10 = float(np.max(np.abs(diff_v[mask_v10])))
                 rmse_v_v10 = float(np.sqrt(np.mean(diff_v[mask_v10] ** 2)))
-
-    if pol_ref is not None:
-        pol_agente = agente.obtener_politica()
-        concordancia_greedy = float(np.mean(pol_agente == pol_ref) * 100.0)
-
-        if visitas is not None:
-            sum_vis = float(np.sum(visitas))
-            if sum_vis > 0:
-                p_vis = visitas / sum_vis
-                concordancia_greedy_pond = float(np.sum(p_vis * (pol_agente == pol_ref)) * 100.0)
-
-            mask_v10 = visitas >= 10
-            if np.any(mask_v10):
-                concordancia_greedy_v10 = float(np.mean(pol_agente[mask_v10] == pol_ref[mask_v10]) * 100.0)
-
-        # Métrica V*(s0) - V^pi_agente(s0) mediante evaluación analítica exacta
+    else:
         if V_ref is not None:
-            gamma_eval = float(getattr(env.config.hiperparametros, "gamma", 0.95))
-            if not hasattr(env, "_cached_matrices_sparse") or env._cached_matrices_sparse is None:
-                ms_c, rec_c, _ = construir_matrices_transicion_sparse(env)
-                env._cached_matrices_sparse = ms_c
-                env._cached_rec_sparse = rec_c
-            ms_c = env._cached_matrices_sparse
-            rec_c = env._cached_rec_sparse
+            diff_v = V_agente - V_ref
+            norm_inf_v = float(np.max(np.abs(diff_v)))
+            rmse_v = float(np.sqrt(np.mean(diff_v ** 2)))
+            diff_v_s0 = float(abs(V_agente[s0_idx] - V_ref[s0_idx]))
 
-            V_pi_agente = evaluacion_politica(
-                env, pol_agente, gamma=gamma_eval, matrices_sparse=ms_c, recompensas_esperadas=rec_c
-            )
-            subopt_v_s0 = float(V_ref[s0_idx] - V_pi_agente[s0_idx])
+            if visitas is not None:
+                sum_vis = float(np.sum(visitas))
+                if sum_vis > 0:
+                    p_vis = visitas / sum_vis
+                    rmse_v_pond = float(np.sqrt(np.sum(p_vis * (diff_v ** 2))))
 
-            # Para SARSA: evaluar analíticamente también el valor bajo su política epsilon-greedy final
-            if hasattr(agente, "epsilon") and "sarsa" in str(agente.__class__).lower():
-                eps_val = float(agente.epsilon)
-                pol_eps = np.zeros((env.num_estados, env.num_acciones), dtype=np.float64)
-                for s_i in range(env.num_estados):
-                    val_acc = env.acciones_validas(s_i)
-                    m_val = len(val_acc)
-                    a_greedy = pol_agente[s_i]
-                    for a_val in val_acc:
-                        pol_eps[s_i, a_val] = eps_val / m_val
-                    if a_greedy in val_acc:
-                        pol_eps[s_i, a_greedy] += (1.0 - eps_val)
-                    else:
-                        for a_val in val_acc:
-                            pol_eps[s_i, a_val] = 1.0 / m_val
+                mask_v10 = visitas >= 10
+                if np.any(mask_v10):
+                    norm_inf_v_v10 = float(np.max(np.abs(diff_v[mask_v10])))
+                    rmse_v_v10 = float(np.sqrt(np.mean(diff_v[mask_v10] ** 2)))
 
-                V_pi_eps = evaluacion_politica(
-                    env, pol_eps, gamma=gamma_eval, matrices_sparse=ms_c, recompensas_esperadas=rec_c
+        if pol_ref is not None:
+            pol_agente = agente.obtener_politica()
+            concordancia_greedy = float(np.mean(pol_agente == pol_ref) * 100.0)
+
+            if visitas is not None:
+                sum_vis = float(np.sum(visitas))
+                if sum_vis > 0:
+                    p_vis = visitas / sum_vis
+                    concordancia_greedy_pond = float(np.sum(p_vis * (pol_agente == pol_ref)) * 100.0)
+
+                mask_v10 = visitas >= 10
+                if np.any(mask_v10):
+                    concordancia_greedy_v10 = float(np.mean(pol_agente[mask_v10] == pol_ref[mask_v10]) * 100.0)
+
+            # Métrica V*(s0) - V^pi_agente(s0) mediante evaluación analítica exacta
+            if V_ref is not None:
+                gamma_eval = float(getattr(env.config.hiperparametros, "gamma", 0.95))
+                if not hasattr(env, "_cached_matrices_sparse") or env._cached_matrices_sparse is None:
+                    ms_c, rec_c, _ = construir_matrices_transicion_sparse(env)
+                    env._cached_matrices_sparse = ms_c
+                    env._cached_rec_sparse = rec_c
+                ms_c = env._cached_matrices_sparse
+                rec_c = env._cached_rec_sparse
+
+                V_pi_agente = evaluacion_politica(
+                    env, pol_agente, gamma=gamma_eval, matrices_sparse=ms_c, recompensas_esperadas=rec_c
                 )
-                v_pi_eps_s0 = float(V_pi_eps[s0_idx])
+                subopt_v_s0 = float(V_ref[s0_idx] - V_pi_agente[s0_idx])
 
-        # Acciones suicidas: % de estados visitados donde la acción codiciosa lleva a captura inmediata
-        # habiendo al menos una alternativa segura disponible
-        if visitas is not None:
-            mask_vis = visitas > 0
-            if np.any(mask_vis):
-                estados_vis = np.where(mask_vis)[0]
-                suicidas_count = 0
-                r_captura = env.config.recompensas.captura
-                for s_idx_v in estados_vis:
-                    val_acc = env.acciones_validas(s_idx_v)
-                    if len(val_acc) <= 1:
-                        continue
-                    a_elegida = pol_agente[s_idx_v]
-                    dist_elegida = env.modelo_transicion(s_idx_v, a_elegida)
-                    lleva_captura = any(prob > 0 and done and r == r_captura for prob, _, r, done in dist_elegida)
-                    if not lleva_captura:
-                        continue
-                    tiene_alternativa_segura = False
-                    for a_alt in val_acc:
-                        if a_alt == a_elegida:
+                # Para SARSA: evaluar analíticamente también el valor bajo su política epsilon-greedy final
+                if hasattr(agente, "epsilon") and "sarsa" in str(agente.__class__).lower():
+                    eps_val = float(agente.epsilon)
+                    pol_eps = np.zeros((env.num_estados, env.num_acciones), dtype=np.float64)
+                    for s_i in range(env.num_estados):
+                        val_acc = env.acciones_validas(s_i)
+                        m_val = len(val_acc)
+                        a_greedy = pol_agente[s_i]
+                        for a_val in val_acc:
+                            pol_eps[s_i, a_val] = eps_val / m_val
+                        if a_greedy in val_acc:
+                            pol_eps[s_i, a_greedy] += (1.0 - eps_val)
+                        else:
+                            for a_val in val_acc:
+                                pol_eps[s_i, a_val] = 1.0 / m_val
+
+                    V_pi_eps = evaluacion_politica(
+                        env, pol_eps, gamma=gamma_eval, matrices_sparse=ms_c, recompensas_esperadas=rec_c
+                    )
+                    v_pi_eps_s0 = float(V_pi_eps[s0_idx])
+
+            # Acciones suicidas: % de estados visitados donde la acción codiciosa lleva a captura inmediata
+            # habiendo al menos una alternativa segura disponible
+            if visitas is not None:
+                mask_vis = visitas > 0
+                if np.any(mask_vis):
+                    estados_vis = np.where(mask_vis)[0]
+                    suicidas_count = 0
+                    r_captura = env.config.recompensas.captura
+                    for s_idx_v in estados_vis:
+                        val_acc = env.acciones_validas(s_idx_v)
+                        if len(val_acc) <= 1:
                             continue
-                        dist_alt = env.modelo_transicion(s_idx_v, a_alt)
-                        alt_es_segura = not any(prob > 0 and done and r == r_captura for prob, _, r, done in dist_alt)
-                        if alt_es_segura:
-                            tiene_alternativa_segura = True
-                            break
-                    if tiene_alternativa_segura:
-                        suicidas_count += 1
-                acciones_suicidas_pct = float((suicidas_count / len(estados_vis)) * 100.0)
+                        a_elegida = pol_agente[s_idx_v]
+                        dist_elegida = env.modelo_transicion(s_idx_v, a_elegida)
+                        lleva_captura = any(prob > 0 and done and r == r_captura for prob, _, r, done in dist_elegida)
+                        if not lleva_captura:
+                            continue
+                        tiene_alternativa_segura = False
+                        for a_alt in val_acc:
+                            if a_alt == a_elegida:
+                                continue
+                            dist_alt = env.modelo_transicion(s_idx_v, a_alt)
+                            alt_es_segura = not any(prob > 0 and done and r == r_captura for prob, _, r, done in dist_alt)
+                            if alt_es_segura:
+                                tiene_alternativa_segura = True
+                                break
+                        if tiene_alternativa_segura:
+                            suicidas_count += 1
+                    acciones_suicidas_pct = float((suicidas_count / len(estados_vis)) * 100.0)
 
     return {
         "tasa_salida": tasa_salida,
@@ -402,12 +441,12 @@ def ejecutar_entrenamiento_con_evaluaciones(
             writer = csv.writer(f)
             writer.writerow([
                 ep_objetivo,
-                f"{res_eval['tasa_salida']:.2f}",
-                f"{res_eval['tasa_captura']:.2f}",
-                f"{res_eval['tasa_tiempo']:.2f}",
-                f"{res_eval['recompensa_media']:.4f}",
-                f"{res_eval['pasos_medios']:.2f}",
-                f"{res_eval['giros_medios']:.2f}",
+                f"{res_eval['tasa_salida']:.2f}" if res_eval['tasa_salida'] is not None else "",
+                f"{res_eval['tasa_captura']:.2f}" if res_eval['tasa_captura'] is not None else "",
+                f"{res_eval['tasa_tiempo']:.2f}" if res_eval['tasa_tiempo'] is not None else "",
+                f"{res_eval['recompensa_media']:.4f}" if res_eval['recompensa_media'] is not None else "",
+                f"{res_eval['pasos_medios']:.2f}" if res_eval['pasos_medios'] is not None else "",
+                f"{res_eval['giros_medios']:.2f}" if res_eval['giros_medios'] is not None else "",
                 f"{res_eval['diff_v_s0']:.6f}" if res_eval['diff_v_s0'] is not None else "",
                 f"{res_eval['norm_inf_v']:.6f}" if res_eval['norm_inf_v'] is not None else "",
                 f"{res_eval['rmse_v']:.6f}" if res_eval['rmse_v'] is not None else "",

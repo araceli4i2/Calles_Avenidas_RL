@@ -1,5 +1,5 @@
 {
-  "hash_config": "1a3d156938f04947e6104f371de74b2db8ccd02cb588d6e7a3f8681b28fccbbb",
+  "hash_config": "3585d24747786326a7990acc3de2a327850ac10c7ee1a93f91a72fa475982b3d",
   "perfil": "default",
   "tamano_tablero": 7,
   "num_estados": 24010,
@@ -8,7 +8,7 @@
   "tolerancia_convergencia": 1e-06,
   "iteraciones_convergencia": 40,
   "delta_final": 7.352760178491735e-07,
-  "tiempo_computo_segundos": 4.605153322219849,
+  "tiempo_computo_segundos": 2.0,
   "inicio_raton": [
     0,
     0

@@ -450,3 +450,32 @@ A partir de los resultados comparativos del piloto 7x7:
      - BFS con giro (10.000 partidas): Tasa de salida **$62.42\%$** (objetivo: $40\% - 80\%$).
      - Tasa de captura de $\pi^*$: **$0.00\%$** (100% éxito en 100.000 partidas de validación).
 - **Etiqueta Git asociada**: `oficial-v1`.
+
+
+---
+
+## 15. Decisión Oficial: Protocolo de Nivel Único (Estándar 7x7) y Análisis del Barrido de Ruido del Gato (Tag: oficial-v2)
+
+### 15.1 Análisis del Barrido de Probabilidad de Movimiento Aleatorio del Gato
+Se evaluó el comportamiento del entorno 7x7 variando sistemáticamente la probabilidad de movimiento aleatorio del gato $p \in \{0.30, 0.20, 0.15, 0.10\}$ frente al valor base ($p = 0.58$):
+- **Efecto en Políticas Heurísticas**: Reducir el ruido hace al gato más predecible pero mucho más agresivo en su persecución directa por camino mínimo. La tasa de éxito de la política manual BFS con giro se deteriora drásticamente conforme baja $p$ ($81.4\%$ con $p=0.58$, $53.0\%$ con $p=0.30$, $37.9\%$ con $p=0.20$, $29.7\%$ con $p=0.15$ y $20.4\%$ con $p=0.10$). La política aleatoria también reduce su éxito ($4.22\%$ a $1.72\%$).
+- **Invarianza de la Política Óptima ($\pi^*$)**: Para **todos** los valores de $p$, la tasa de captura de $\pi^*$ se mantiene en **$0.00\%$** y el valor óptimo $V^*(s_0)$ se mantiene casi inalterado en el rango $[37.83, 37.97]$. Esto demuestra que en la topología 7x7 con salida en $(6,6)$, ratón en $(0,0)$ y gato en $(1,5)$, existe una trayectoria asistida por el giro de paredes que garantiza matemáticamente la evasión total del gato sin retrasos en el número de pasos necesarios para alcanzar la meta. Por tanto, modular el ruido del gato no endurece el entorno para una política óptima calculada por Programación Dinámica.
+
+### 15.2 Decisión Arquitectónica y Congelación Oficial (oficial-v2)
+- Se adopta el **Camino 1: Un solo nivel oficial (`nivel0` estándar)**.
+- El perfil `nivel0_dificil` se mantiene en `reglas.yaml` como perfil documentado para experimentos secundarios, excluido del protocolo oficial.
+- **Hash Canónico Oficial**: `3585d24747786326a7990acc3de2a327850ac10c7ee1a93f91a72fa475982b3d`
+  - $V^*(s_0) = 37.976926$
+  - `epsilon_decay`: `exponencial_40pct` (Calendario B)
+  - `alpha`: `0.1` uniforme
+  - `mc.paso`: `promedio` ($1/N$)
+- **Etiqueta Git asociada**: `oficial-v2`.
+
+### 15.3 Validación Rigurosa de $V^*(s_0)$ en 30 Lotes Oficiales (Semillas 5000 a 5029)
+- Simulación de 300.000 partidas (30 lotes independientes de 10.000 partidas cada uno) con $\pi^*$ sobre el hash estándar oficial:
+  - $V^*(s_0) = 37.976926$
+  - Media combinada: $37.977630$ ($SE = 0.002506$)
+  - $IC_{95\%}: [37.972718, 37.982541]$
+  - $z_{\text{combinado}} = +0.2808$
+  - Distribución de $z$ por lote: Media de $z = +0.0947$, desviación estándar = $1.0733$. Lotes fuera del IC al 95%: 4 de 30 ($13.3\%$).
+  - $V^*(s_0)$ cae estrictamente dentro del intervalo de confianza del 95 % de la simulación empírica.
