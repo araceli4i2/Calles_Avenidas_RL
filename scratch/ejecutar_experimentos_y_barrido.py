@@ -15,6 +15,7 @@ def main():
 
     print("\n" + "=" * 80)
     print("EJECUTANDO NIVEL 0 (Q-LEARNING, SARSA, MONTE CARLO - 3000 EP, 2 SEMILLAS)")
+    print("CON LAS NUEVAS MÉTRICAS: subopt_v_s0 y v_pi_eps_s0")
     print("=" * 80)
     orq.ejecutar_protocolo_completo(
         niveles=["nivel0"],
@@ -25,24 +26,6 @@ def main():
         partidas_evaluacion=100,
         forzar=True,
     )
-
-    print("\n" + "=" * 80)
-    print("EJECUTANDO BARRIDO DE SENSIBILIDAD (3 SEMILLAS: 0, 1, 2)")
-    print("=" * 80)
-    cuadricula = {
-        "alpha": [0.10, 0.20],
-        "gamma": [0.90, 0.95],
-        "epsilon_decay": ["lineal", "por_episodio_exponencial"],
-    }
-    ruta_resumen = orq.ejecutar_barrido_sensibilidad(
-        algoritmo="qlearning",
-        cuadricula=cuadricula,
-        semillas=[0, 1, 2],
-        num_episodios=1000,
-        evaluar_cada=500,
-        partidas_eval=50,
-    )
-    print(f"Barrido completado exitosamente en: {ruta_resumen}")
 
 if __name__ == "__main__":
     main()

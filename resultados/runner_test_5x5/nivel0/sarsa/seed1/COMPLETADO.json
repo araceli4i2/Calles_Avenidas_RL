@@ -3,7 +3,7 @@
   "nivel": "nivel0",
   "semilla": 1,
   "num_episodios": 3000,
-  "tiempo_computo_segundos": 23.010717630386353,
+  "tiempo_computo_segundos": 30.285195350646973,
   "tamano_tabla_bytes": 150000,
   "evaluacion_final": {
     "tasa_salida": 100.0,
@@ -20,6 +20,8 @@
     "concordancia_greedy_pond_pct": 64.21527138914443,
     "norm_inf_v_v10": 95.64297921528544,
     "rmse_v_v10": 61.734749580198745,
-    "concordancia_greedy_v10_pct": 65.57632398753894
+    "concordancia_greedy_v10_pct": 65.57632398753894,
+    "subopt_v_s0": 12.56756578456563,
+    "v_pi_eps_s0": 36.952536151978
   }
 }

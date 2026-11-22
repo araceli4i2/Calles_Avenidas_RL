@@ -175,27 +175,40 @@ def evaluacion_politica(
         matrices_sparse, recompensas_esperadas, _ = construir_matrices_transicion_sparse(env)
 
     num_estados = env.num_estados
-    pol_arr = np.asarray(politica, dtype=np.int32)
+    pol_raw = np.asarray(politica)
 
     # Construir la matriz de transición inducida P_pi y vector R_pi
-    R_pi = np.zeros(num_estados, dtype=np.float64)
-    filas_pi = []
-    cols_pi = []
-    datos_pi = []
+    if pol_raw.ndim == 1:
+        pol_arr = pol_raw.astype(np.int32)
+        R_pi = np.zeros(num_estados, dtype=np.float64)
+        filas_pi = []
+        cols_pi = []
+        datos_pi = []
 
-    for a in range(env.num_acciones):
-        estados_a = np.where(pol_arr == a)[0]
-        if len(estados_a) == 0:
-            continue
-        R_pi[estados_a] = recompensas_esperadas[a][estados_a]
-        sub_csr = matrices_sparse[a][estados_a, :]
-        sub_coo = sub_csr.tocoo()
-        # Mapear de vuelta a los índices originales de fila
-        filas_pi.extend(estados_a[sub_coo.row])
-        cols_pi.extend(sub_coo.col)
-        datos_pi.extend(sub_coo.data)
+        for a in range(env.num_acciones):
+            estados_a = np.where(pol_arr == a)[0]
+            if len(estados_a) == 0:
+                continue
+            R_pi[estados_a] = recompensas_esperadas[a][estados_a]
+            sub_csr = matrices_sparse[a][estados_a, :]
+            sub_coo = sub_csr.tocoo()
+            # Mapear de vuelta a los índices originales de fila
+            filas_pi.extend(estados_a[sub_coo.row])
+            cols_pi.extend(sub_coo.col)
+            datos_pi.extend(sub_coo.data)
 
-    P_pi = sp.csr_matrix((datos_pi, (filas_pi, cols_pi)), shape=(num_estados, num_estados), dtype=np.float64)
+        P_pi = sp.csr_matrix((datos_pi, (filas_pi, cols_pi)), shape=(num_estados, num_estados), dtype=np.float64)
+    else:
+        # Política estocástica pi(s, a) de forma (num_estados, num_acciones)
+        pol_arr = pol_raw.astype(np.float64)
+        R_pi = np.zeros(num_estados, dtype=np.float64)
+        P_pi = sp.csr_matrix((num_estados, num_estados), dtype=np.float64)
+
+        for a in range(env.num_acciones):
+            prob_a = pol_arr[:, a]
+            R_pi += prob_a * recompensas_esperadas[a]
+            diag_a = sp.diags(prob_a, format="csr")
+            P_pi = P_pi + diag_a.dot(matrices_sparse[a])
 
     if metodo == "lineal":
         # Resolver (I - gamma * P_pi) V = R_pi

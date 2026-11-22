@@ -11,6 +11,7 @@ Ejecuta el protocolo experimental completo definido en reglas.yaml:
 """
 
 import argparse
+import copy
 import csv
 import datetime
 import itertools
@@ -130,6 +131,8 @@ def evaluar_desempeno_agente(
     norm_inf_v_v10 = None
     rmse_v_v10 = None
     concordancia_greedy_v10 = None
+    subopt_v_s0 = None
+    v_pi_eps_s0 = None
 
     s0_idx = env.codificar_estado(((0, 0), env.config.tablero.inicio_gato, 0, 0))
 
@@ -164,6 +167,31 @@ def evaluar_desempeno_agente(
             if np.any(mask_v10):
                 concordancia_greedy_v10 = float(np.mean(pol_agente[mask_v10] == pol_ref[mask_v10]) * 100.0)
 
+        # Métrica V*(s0) - V^pi_agente(s0) mediante evaluación analítica exacta
+        if V_ref is not None:
+            gamma_eval = float(getattr(env.config.hiperparametros, "gamma", 0.95))
+            V_pi_agente = evaluacion_politica(env, pol_agente, gamma=gamma_eval)
+            subopt_v_s0 = float(V_ref[s0_idx] - V_pi_agente[s0_idx])
+
+            # Para SARSA: evaluar analíticamente también el valor bajo su política epsilon-greedy final
+            if hasattr(agente, "epsilon") and "sarsa" in str(agente.__class__).lower():
+                eps_val = float(agente.epsilon)
+                pol_eps = np.zeros((env.num_estados, env.num_acciones), dtype=np.float64)
+                for s_i in range(env.num_estados):
+                    val_acc = env.acciones_validas(s_i)
+                    m_val = len(val_acc)
+                    a_greedy = pol_agente[s_i]
+                    for a_val in val_acc:
+                        pol_eps[s_i, a_val] = eps_val / m_val
+                    if a_greedy in val_acc:
+                        pol_eps[s_i, a_greedy] += (1.0 - eps_val)
+                    else:
+                        for a_val in val_acc:
+                            pol_eps[s_i, a_val] = 1.0 / m_val
+
+                V_pi_eps = evaluacion_politica(env, pol_eps, gamma=gamma_eval)
+                v_pi_eps_s0 = float(V_pi_eps[s0_idx])
+
     return {
         "tasa_salida": tasa_salida,
         "tasa_captura": tasa_captura,
@@ -180,6 +208,8 @@ def evaluar_desempeno_agente(
         "norm_inf_v_v10": norm_inf_v_v10,
         "rmse_v_v10": rmse_v_v10,
         "concordancia_greedy_v10_pct": concordancia_greedy_v10,
+        "subopt_v_s0": subopt_v_s0,
+        "v_pi_eps_s0": v_pi_eps_s0,
     }
 
 
@@ -267,6 +297,8 @@ def ejecutar_entrenamiento_con_evaluaciones(
             "norm_inf_v_v10",
             "rmse_v_v10",
             "concordancia_greedy_v10_pct",
+            "subopt_v_s0",
+            "v_pi_eps_s0",
         ])
 
     # Snapshots y Replays
@@ -339,6 +371,8 @@ def ejecutar_entrenamiento_con_evaluaciones(
                 f"{res_eval['norm_inf_v_v10']:.6f}" if res_eval['norm_inf_v_v10'] is not None else "",
                 f"{res_eval['rmse_v_v10']:.6f}" if res_eval['rmse_v_v10'] is not None else "",
                 f"{res_eval['concordancia_greedy_v10_pct']:.2f}" if res_eval['concordancia_greedy_v10_pct'] is not None else "",
+                f"{res_eval['subopt_v_s0']:.6f}" if res_eval['subopt_v_s0'] is not None else "",
+                f"{res_eval['v_pi_eps_s0']:.6f}" if res_eval['v_pi_eps_s0'] is not None else "",
             ])
 
         ep_actual = ep_objetivo + 1
@@ -603,8 +637,14 @@ class OrquestadorExperimentos:
             for comb in combinaciones:
                 params = dict(zip(claves, comb))
                 for sem in semillas:
+                    cfg_copia = copy.deepcopy(self.cfg)
+                    for k_p, v_p in params.items():
+                        if hasattr(cfg_copia.hiperparametros, k_p):
+                            setattr(cfg_copia.hiperparametros, k_p, v_p)
+                    env_sens = CallesAvenidasEnv(config=cfg_copia)
+
                     res = ejecutar_entrenamiento_con_evaluaciones(
-                        env=self.env,
+                        env=env_sens,
                         nombre_algo=algoritmo,
                         nivel="sensibilidad",
                         semilla=sem,
