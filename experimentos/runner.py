@@ -33,7 +33,7 @@ import numpy as np
 from config import ReglasConfig, cargar_config
 from entornos.calles_avenidas import CallesAvenidasEnv
 from metricas.registro import RegistroMetricas
-from agentes.dp import iteracion_valor, evaluacion_politica, cargar_referencia_dp
+from agentes.dp import iteracion_valor, evaluacion_politica, cargar_referencia_dp, construir_matrices_transicion_sparse
 from agentes.qlearning import AgenteQLearning
 from agentes.sarsa import AgenteSARSA
 from agentes.montecarlo import AgenteMonteCarlo
