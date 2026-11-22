@@ -60,9 +60,8 @@ class RegistroMetricas:
 
     def _guardar_config(self) -> None:
         """Guarda la configuración del experimento con su hash canónico."""
-        if not self.ruta_config_json.exists():
-            with open(self.ruta_config_json, "w", encoding="utf-8") as f:
-                json.dump(self.config_dict, f, indent=2, ensure_ascii=False)
+        with open(self.ruta_config_json, "w", encoding="utf-8") as f:
+            json.dump(self.config_dict, f, indent=2, ensure_ascii=False)
 
     def _inicializar_csv(self) -> None:
         """Crea el archivo CSV con los encabezados requeridos si aún no existe."""
