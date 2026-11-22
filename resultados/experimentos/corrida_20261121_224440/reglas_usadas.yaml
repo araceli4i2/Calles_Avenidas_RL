@@ -1,0 +1,134 @@
+# ==============================================================================
+# CONFIGURACIÓN GENERAL DEL JUEGO "CALLES Y AVENIDAS" Y ALGORITMOS DE RL
+# ==============================================================================
+# Todas las dimensiones, paredes, posiciones, recompensas e hiperparámetros
+# se definen exclusivamente en este archivo según la Regla 1 del proyecto.
+# ==============================================================================
+
+tablero:
+  filas: 7
+  columnas: 7
+  posicion_inicial_raton: [0, 0]
+  posicion_inicial_gato: [6, 0]
+  posicion_queso: [6, 6]
+  configuracion_inicial_paredes: "A"
+
+  # En la configuración A ("Calles"), los pasillos horizontales predominan.
+  # Las paredes bloquean el paso vertical entre filas adyacentes, dejando aperturas en columnas específicas.
+  paredes_configuracion_a:
+    # Barrera entre fila 1 y fila 2 (aperturas solo en columnas 1 y 5)
+    - [[1, 0], [2, 0]]
+    - [[1, 2], [2, 2]]
+    - [[1, 3], [2, 3]]
+    - [[1, 4], [2, 4]]
+    - [[1, 6], [2, 6]]
+    # Barrera entre fila 3 y fila 4 (aperturas solo en columnas 0 y 6)
+    - [[3, 1], [4, 1]]
+    - [[3, 2], [4, 2]]
+    - [[3, 3], [4, 3]]
+    - [[3, 4], [4, 4]]
+    - [[3, 5], [4, 5]]
+    # Barrera entre fila 5 y fila 6 (aperturas solo en columnas 2 y 4)
+    - [[5, 0], [6, 0]]
+    - [[5, 1], [6, 1]]
+    - [[5, 3], [6, 3]]
+    - [[5, 5], [6, 5]]
+    - [[5, 6], [6, 6]]
+
+  # En la configuración B ("Avenidas"), los pasillos verticales predominan.
+  # Las paredes bloquean el paso horizontal entre columnas adyacentes, dejando aperturas en filas específicas.
+  paredes_configuracion_b:
+    # Barrera entre columna 1 y columna 2 (aperturas solo en filas 1 y 5)
+    - [[0, 1], [0, 2]]
+    - [[2, 1], [2, 2]]
+    - [[3, 1], [3, 2]]
+    - [[4, 1], [4, 2]]
+    - [[6, 1], [6, 2]]
+    # Barrera entre columna 3 y columna 4 (aperturas solo en filas 0 y 6)
+    - [[1, 3], [1, 4]]
+    - [[2, 3], [2, 4]]
+    - [[3, 3], [3, 4]]
+    - [[4, 3], [4, 4]]
+    - [[5, 3], [5, 4]]
+    # Barrera entre columna 5 y columna 6 (aperturas solo en filas 2 y 4)
+    - [[0, 5], [0, 6]]
+    - [[1, 5], [1, 6]]
+    - [[3, 5], [3, 6]]
+    - [[5, 5], [5, 6]]
+    - [[6, 5], [6, 6]]
+
+acciones:
+  arriba: 0
+  abajo: 1
+  izquierda: 2
+  derecha: 3
+  girar_paredes: 4
+  nombres:
+    - "ARRIBA"
+    - "ABAJO"
+    - "IZQUIERDA"
+    - "DERECHA"
+    - "GIRAR_PAREDES"
+
+recompensas:
+  queso: 100.0
+  captura_gato: -100.0
+  paso: -1.0
+  choque_pared: -2.0
+  girar_paredes: -1.0
+  tiempo_agotado: -50.0
+
+dinamica:
+  max_pasos_episodio: 100
+  comportamiento_gato: "cazador_estocastico" # opciones: "cazador_estocastico", "aleatorio", "estatico"
+  probabilidad_persecucion_gato: 0.70
+  raton_puede_girar_paredes: true
+  gato_afectado_por_paredes: true
+
+semillas:
+  semilla_entorno: 42
+  semilla_agentes: 123
+  semilla_evaluacion: 999
+
+hiperparametros:
+  dp:
+    gamma: 0.95
+    theta: 0.0001
+    max_iteraciones: 500
+
+  monte_carlo:
+    gamma: 0.95
+    alpha: 0.08
+    epsilon_inicial: 1.0
+    epsilon_minimo: 0.05
+    epsilon_decaer: 0.999
+    episodios: 2000
+
+  td0:
+    gamma: 0.95
+    alpha: 0.1
+    epsilon_inicial: 1.0
+    epsilon_minimo: 0.05
+    epsilon_decaer: 0.999
+    episodios: 2000
+
+  q_learning:
+    gamma: 0.95
+    alpha: 0.1
+    epsilon_inicial: 1.0
+    epsilon_minimo: 0.05
+    epsilon_decaer: 0.999
+    episodios: 2000
+
+  sarsa:
+    gamma: 0.95
+    alpha: 0.1
+    epsilon_inicial: 1.0
+    epsilon_minimo: 0.05
+    epsilon_decaer: 0.999
+    episodios: 2000
+
+evaluacion:
+  episodios_evaluacion: 50
+  intervalo_evaluacion: 100
+  ventana_media_movil: 50

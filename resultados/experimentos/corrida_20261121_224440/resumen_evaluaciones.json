@@ -1,0 +1,42 @@
+{
+  "Monte_Carlo": {
+    "recompensa_media": -122.9,
+    "recompensa_std": 13.609188072769074,
+    "pasos_medio": 21.12,
+    "tasa_victoria": 0.0,
+    "tasa_derrota": 1.0,
+    "tasa_tiempo": 0.0
+  },
+  "TD_0": {
+    "recompensa_media": -120.42,
+    "recompensa_std": 10.213892499923816,
+    "pasos_medio": 19.56,
+    "tasa_victoria": 0.0,
+    "tasa_derrota": 1.0,
+    "tasa_tiempo": 0.0
+  },
+  "Q_Learning": {
+    "recompensa_media": -111.92,
+    "recompensa_std": 4.498177408684544,
+    "pasos_medio": 11.56,
+    "tasa_victoria": 0.0,
+    "tasa_derrota": 1.0,
+    "tasa_tiempo": 0.0
+  },
+  "SARSA": {
+    "recompensa_media": -115.82,
+    "recompensa_std": 9.382302489261363,
+    "pasos_medio": 15.08,
+    "tasa_victoria": 0.0,
+    "tasa_derrota": 1.0,
+    "tasa_tiempo": 0.0
+  },
+  "Iteracion_de_Valor": {
+    "recompensa_media": 87.92,
+    "recompensa_std": 0.39191835884530846,
+    "pasos_medio": 13.08,
+    "tasa_victoria": 1.0,
+    "tasa_derrota": 0.0,
+    "tasa_tiempo": 0.0
+  }
+}

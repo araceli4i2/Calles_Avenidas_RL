@@ -1,0 +1,6 @@
+{
+  "algoritmo": "TD0_codiciosa_simple",
+  "politica_fija": "codiciosa_simple",
+  "episodios_totales": 3000,
+  "V_medio_final": 0.3872894579087364
+}

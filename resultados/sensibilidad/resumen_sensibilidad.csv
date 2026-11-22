@@ -1,0 +1,2 @@
+alpha,gamma,epsilon_decay,semilla,tasa_salida,recompensa_media,pasos_medios,giros_medios,rmse_v,concordancia_greedy_pct,tiempo_seg
+0.1,0.95,lineal,0,0.00,-113.0000,12.40,2.20,71.897333,36.61,0.98

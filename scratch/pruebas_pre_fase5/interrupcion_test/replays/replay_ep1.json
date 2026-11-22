@@ -1,0 +1,112 @@
+{
+  "episodio_origen": 1,
+  "resultado": "captura",
+  "pasos_totales": 4,
+  "recompensa_total": -104.0,
+  "trayectoria": [
+    {
+      "paso": 1,
+      "raton": [
+        0,
+        0
+      ],
+      "gato": [
+        4,
+        0
+      ],
+      "mapa": 0,
+      "cooldown": 0,
+      "accion": 4,
+      "accion_nombre": "Girar",
+      "recompensa": -2.0,
+      "raton_sig": [
+        0,
+        0
+      ],
+      "gato_sig": [
+        3,
+        0
+      ],
+      "mapa_sig": 1,
+      "choque": false
+    },
+    {
+      "paso": 2,
+      "raton": [
+        0,
+        0
+      ],
+      "gato": [
+        3,
+        0
+      ],
+      "mapa": 1,
+      "cooldown": 2,
+      "accion": 1,
+      "accion_nombre": "Abajo",
+      "recompensa": -1.0,
+      "raton_sig": [
+        1,
+        0
+      ],
+      "gato_sig": [
+        2,
+        0
+      ],
+      "mapa_sig": 1,
+      "choque": false
+    },
+    {
+      "paso": 3,
+      "raton": [
+        1,
+        0
+      ],
+      "gato": [
+        2,
+        0
+      ],
+      "mapa": 1,
+      "cooldown": 1,
+      "accion": 0,
+      "accion_nombre": "Arriba",
+      "recompensa": -1.0,
+      "raton_sig": [
+        0,
+        0
+      ],
+      "gato_sig": [
+        1,
+        0
+      ],
+      "mapa_sig": 1,
+      "choque": false
+    },
+    {
+      "paso": 4,
+      "raton": [
+        0,
+        0
+      ],
+      "gato": [
+        1,
+        0
+      ],
+      "mapa": 1,
+      "cooldown": 0,
+      "accion": 1,
+      "accion_nombre": "Abajo",
+      "recompensa": -100.0,
+      "raton_sig": [
+        1,
+        0
+      ],
+      "gato_sig": [
+        1,
+        0
+      ],
+      "mapa_sig": 1,
+      "choque": false
+    }
+  ]
+}

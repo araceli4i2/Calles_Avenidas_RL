@@ -1,0 +1,147 @@
+{
+  "hash_config": "1b823ec2de79b1df245cb83dd59e8d593305390ad0f7ec2cae3f3789336e920e",
+  "semillas": [
+    42,
+    43,
+    44
+  ],
+  "partidas_por_semilla": 10000,
+  "total_partidas_por_politica": 30000,
+  "politicas": {
+    "Aleatoria": {
+      "corridas": {
+        "42": {
+          "salida_conteo": 81,
+          "captura_conteo": 9168,
+          "tiempo_conteo": 751,
+          "salida_pct": 0.8099999999999999,
+          "captura_pct": 91.67999999999999,
+          "tiempo_agotado_pct": 7.51,
+          "pasos_medios": 40.5244,
+          "recompensa_media": -162.1504
+        },
+        "43": {
+          "salida_conteo": 88,
+          "captura_conteo": 9159,
+          "tiempo_conteo": 753,
+          "salida_pct": 0.88,
+          "captura_pct": 91.59,
+          "tiempo_agotado_pct": 7.53,
+          "pasos_medios": 40.4121,
+          "recompensa_media": -161.8825
+        },
+        "44": {
+          "salida_conteo": 83,
+          "captura_conteo": 9169,
+          "tiempo_conteo": 748,
+          "salida_pct": 0.83,
+          "captura_pct": 91.69,
+          "tiempo_agotado_pct": 7.48,
+          "pasos_medios": 40.8979,
+          "recompensa_media": -162.913
+        }
+      },
+      "salidas_totales": 252,
+      "tasa_salida_media_pct": 0.84,
+      "desviacion_estandar_pct": 0.036055512754639925,
+      "ic95_binomial_pct": [
+        0.7367230637170137,
+        0.9432769362829863
+      ],
+      "ic95_student_pct": [
+        0.7504259120429722,
+        0.9295740879570278
+      ]
+    },
+    "BFS Sin Giro": {
+      "corridas": {
+        "42": {
+          "salida_conteo": 0,
+          "captura_conteo": 10000,
+          "tiempo_conteo": 0,
+          "salida_pct": 0.0,
+          "captura_pct": 100.0,
+          "tiempo_agotado_pct": 0.0,
+          "pasos_medios": 4.3833,
+          "recompensa_media": -103.3833
+        },
+        "43": {
+          "salida_conteo": 0,
+          "captura_conteo": 10000,
+          "tiempo_conteo": 0,
+          "salida_pct": 0.0,
+          "captura_pct": 100.0,
+          "tiempo_agotado_pct": 0.0,
+          "pasos_medios": 4.3962,
+          "recompensa_media": -103.3962
+        },
+        "44": {
+          "salida_conteo": 0,
+          "captura_conteo": 10000,
+          "tiempo_conteo": 0,
+          "salida_pct": 0.0,
+          "captura_pct": 100.0,
+          "tiempo_agotado_pct": 0.0,
+          "pasos_medios": 4.3919,
+          "recompensa_media": -103.3919
+        }
+      },
+      "salidas_totales": 0,
+      "tasa_salida_media_pct": 0.0,
+      "desviacion_estandar_pct": 0.0,
+      "ic95_binomial_pct": [
+        0.0,
+        0.0
+      ],
+      "ic95_student_pct": [
+        0.0,
+        0.0
+      ]
+    },
+    "BFS Con Giro": {
+      "corridas": {
+        "42": {
+          "salida_conteo": 7995,
+          "captura_conteo": 2005,
+          "tiempo_conteo": 0,
+          "salida_pct": 79.95,
+          "captura_pct": 20.05,
+          "tiempo_agotado_pct": 0.0,
+          "pasos_medios": 19.5927,
+          "recompensa_media": 37.4047
+        },
+        "43": {
+          "salida_conteo": 7982,
+          "captura_conteo": 2018,
+          "tiempo_conteo": 0,
+          "salida_pct": 79.82000000000001,
+          "captura_pct": 20.18,
+          "tiempo_agotado_pct": 0.0,
+          "pasos_medios": 19.6013,
+          "recompensa_media": 37.1265
+        },
+        "44": {
+          "salida_conteo": 7956,
+          "captura_conteo": 2044,
+          "tiempo_conteo": 0,
+          "salida_pct": 79.56,
+          "captura_pct": 20.44,
+          "tiempo_agotado_pct": 0.0,
+          "pasos_medios": 19.5665,
+          "recompensa_media": 36.6437
+        }
+      },
+      "salidas_totales": 23933,
+      "tasa_salida_media_pct": 79.77666666666667,
+      "desviacion_estandar_pct": 0.19857828011475387,
+      "ic95_binomial_pct": [
+        79.32213959268284,
+        80.23119374065048
+      ],
+      "ic95_student_pct": [
+        79.28333105803453,
+        80.27000227529881
+      ]
+    }
+  }
+}

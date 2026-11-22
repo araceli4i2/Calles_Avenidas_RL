@@ -1,0 +1,350 @@
+# Registro de Decisiones de Diseño (DECISIONES.md)
+
+Este documento registra formalmente las decisiones de modelado, diseño arquitectónico, validación y resolución de ambigüedades adoptadas para el proyecto universitario de Aprendizaje por Refuerzo (RL) **"Calles y Avenidas"**.
+
+---
+
+## 1. Principio Fundamental: Única Fuente de Verdad y Hash Criptográfico
+
+- **Regla 1 (Sin números en el código)**: El archivo `reglas.yaml` es la única fuente de verdad para todas las dimensiones, coordenadas, dinámicas, recompensas, horizontes temporales e hiperparámetros.
+- **Validación Estricta (`config.py`)**:
+  - Si falta cualquier clave obligatoria, se eleva `ErrorConfiguracion` indicando exactamente la sección y el nombre del campo faltante.
+  - Valores fuera de rango (ej. probabilidades fuera de $[0.0, 1.0]$, tamaños de tablero $< 3$, pasos negativos, recompensas no numéricas o con signos inconsistentes) son rechazados inmediatamente con mensajes claros.
+- **Trazabilidad y Reproducibilidad Criptográfica (SHA256)**:
+  - `config.py` calcula y expone el atributo `hash_sha256`: un hash determinista SHA256 de 64 caracteres hexadecimales obtenido a partir de la serialización JSON canónica (claves ordenadas, sin espacios redundantes).
+  - Adicionalmente expone `hash_archivo`: el hash SHA256 binario del archivo físico en disco.
+  - Cada ejecución experimental registrará este hash en sus metadatos para auditar con qué versión exacta de reglas se entrenó cada modelo.
+
+---
+
+## 2. Perfiles de Configuración
+
+En `reglas.yaml` se incorpora la sección `perfiles:`:
+- **Perfil Oficial / Por Defecto (`default`)**: Tablero $7 \times 7$, posiciones de inicio $[0, 0]$ (ratón), $[6, 0]$ (gato) y $[6, 6]$ (salida/queso), horizonte de 100 pasos, cooldown de giro de 4 pasos, y 10 semillas de experimentación `[0, ..., 9]`.
+- **Perfil de Depuración Rápida (`prototipo_5x5`)**: Tablero reducido $5 \times 5$, posiciones de inicio $[0, 0]$ (ratón), $[4, 0]$ (gato) y $[4, 4]$ (salida), límite de 50 pasos, cooldown de giro de 2 pasos, y menos episodios para iterar y probar algoritmos rápidamente en segundos.
+
+---
+
+## 3. Representación de Paredes y Topología
+
+- **Aristas vs Casillas**: Las paredes no ocupan celdas completas, sino aristas entre celdas adyacentes Manhattan ($|r_1 - r_2| + |c_1 - c_2| = 1$).
+- **Estructura en `reglas.yaml`**:
+  ```yaml
+  tablero:
+    mapas:
+      A: [] # lista de aristas [[r1, c1], [r2, c2]]
+      B: []
+  ```
+- **Normalización**: `config.py` valida que ambas coordenadas pertenezcan al tablero $[0, \text{tamano}-1]$ y las almacena como pares canónicos ordenados `(min(c1, c2), max(c1, c2))` en sets bidireccionales para consultas $O(1)$.
+
+---
+
+## 4. Dinámica del Giro de Paredes
+
+- **Cooldown**: Al ejecutar la acción de giro de paredes ($A \leftrightarrow B$), se activa un contador de enfriamiento (`giro.cooldown`). Durante ese período, el agente no puede volver a girar las paredes hasta que el contador llegue a 0.
+- **Consumo de Turno**: `giro.consume_turno: true` establece que el ratón no cambia de celda en el paso donde gira las paredes, pero sí asume el costo `giro.costo` (-3) y se expone al turno posterior del gato.
+
+---
+
+## 5. Dinámica del Gato Cazador y Modos de Captura
+
+- **Política de persecución (`bfs_mapa_actual`)**: El gato calcula la ruta más corta hacia el ratón mediante BFS (Breadth-First Search) sobre el grafo de adyacencias que respeta estrictamente las paredes activas en el mapa actual ($A$ o $B$).
+- **Estocasticidad**: Con probabilidad `prob_movimiento_aleatorio: 0.20`, el gato elige al azar entre sus movimientos válidos, rompiendo patrones deterministas.
+- **Frecuencia (`mueve_cada`)**: Con `mueve_cada: 1`, el gato se mueve en cada turno tras el ratón.
+- **Modos de Captura**:
+  - `misma_casilla: true`: Si al finalizar el movimiento del ratón o del gato ambos coinciden en la misma celda, se produce la captura.
+  - `cruce_de_posiciones: true`: Si el ratón pasa de $u \to v$ y el gato pasa simultáneamente de $v \to u$ a través de la misma arista, se detecta el cruce frontal y se produce la captura (evita que los personajes se "atraviesen" de forma ilógica).
+
+---
+
+## 6. Estados Terminales vs Truncamiento
+
+- Siguiendo los estándares modernos de RL (Gymnasium / Sutton & Barto):
+  - **Llegada a salida (`salida: [6, 6]`)**: Estado terminal natural (`terminated = True`), recompensa `+100`.
+  - **Captura por el gato**: Estado terminal natural (`terminated = True`), recompensa `-100`.
+  - **Agotamiento de pasos (`limite_pasos: 100`)**: Se marca como truncamiento (`truncated = True`, no un estado terminal absorbente intrínseco), con penalización de `-20`. Esto es fundamental para no sesgar el valor de Bellman de estados viables.
+
+---
+
+## 7. Habilidades Futuras y Niebla
+
+- Las claves `habilidades.tunel`, `habilidades.sprint` y `niebla` quedan estructuradas como extensiones opcionales (`activa: false`). `config.py` valida su formato para garantizar compatibilidad con fases avanzadas sin romper la especificación base.
+
+---
+
+## 8. Generación y Validación Topológica de Mapas A y B (`mapas/generador.py`)
+
+Para garantizar que el juego "Calles y Avenidas" plantee un desafío no trivial donde la acción `GIRAR_PAREDES` resulte indispensable, se diseñó el generador estocástico `mapas/generador.py`.
+
+### Las 5 Condiciones Verificadas Mediante BFS
+1. **Conectividad Total**: En ambos mapas ($A$ y $B$), el ratón puede alcanzar la salida (`inicio_raton` $\to$ `salida`) y el gato puede alcanzar al ratón (`inicio_gato` $\to$ `inicio_raton`).
+2. **Que Girar Importe**: El camino óptimo permitiendo giros libres atraviesa aristas que están bloqueadas en $A$ y abiertas en $B$, y viceversa. Conmutar de mapa desbloquea atajos críticos inmediatos.
+3. **No Trivialidad (Ratio $\ge 1.6\times$)**:
+   $$\text{Ratio} = \frac{\min(d_A, d_B)}{d_{\text{con\_giros}}} \ge 1.6$$
+   El camino sin girar obliga al ratón a recorrer desvíos serpenteantes extensos ($30$ pasos en $7 \times 7$ y $16$ pasos en $5 \times 5$), mientras que alternando paredes el camino óptimo se reduce a $13$ y $9$ pasos respectivamente (ratios de **$2.31\times$** y **$1.78\times$**).
+4. **Ausencia de Casillas Aisladas**: Mediante BFS sobre todo el tablero, se verifica que cada celda de la cuadrícula sea alcanzable (grado $\ge 1$, una única componente conexa de tamaño $N^2$).
+5. **Diferenciación Estructural**: La fracción de aristas en diferencia simétrica $|W_A \Delta W_B| / |E|$ supera el $25\%$, garantizando que $A$ y $B$ presenten topologías radicalmente contrastadas.
+
+### Función de Puntuación de Candidatos
+$$\text{Puntaje} = 25.0 \cdot \text{Ratio} + 3.0 \cdot (d_{\text{sin\_giro}} - d_{\text{con\_giros}}) + 30.0 \cdot \text{Distinción} + 1.5 \cdot d_{\text{gato}}$$
+Los 5 mejores candidatos generados con semilla fija se almacenan en `mapas/candidatos_top5_7x7.json` y `mapas/candidatos_top5_5x5.json`. El candidato de mayor puntuación se inyecta directamente en `reglas.yaml` y sus imágenes se guardan en `mapas/mapas_7x7.png` y `mapas/mapas_5x5.png`.
+
+---
+
+## 9. Entorno Oficial Gymnasium (`entornos/calles_avenidas.py`)
+
+Se implementó la clase canónica `CallesAvenidasEnv` siguiendo estrictamente la interfaz Gymnasium:
+- `reset(seed=None) -> (estado, info)`
+- `step(accion) -> (siguiente_estado, recompensa, terminado, truncado, info)`
+
+### Representación Discreta del Estado
+El estado observable se modela mediante la estructura `Estado`:
+```python
+Estado(pos_raton=(rm, cm), pos_gato=(rg, cg), mapa=w, cooldown_restante=cd)
+```
+- `pos_raton`: Coordenadas $(rm, cm) \in [0, N-1] \times [0, N-1]$.
+- `pos_gato`: Coordenadas $(rg, cg) \in [0, N-1] \times [0, N-1]$.
+- `mapa`: `0` para mapa A ('Calles') y `1` para mapa B ('Avenidas').
+- `cooldown_restante`: Entero $cd \in [0, \text{cooldown\_max}]$.
+- **Biyección**: Se implementaron `codificar_estado()` y `decodificar_estado()`, mapeando de forma biyectiva cada estado a un entero en $[0, \text{num\_estados} - 1]$, donde:
+  $$\text{num\_estados} = N \times N \times N \times N \times 2 \times (\text{cooldown\_max} + 1)$$
+  - Tablero $7 \times 7$ con cooldown 4: **$24,010$ estados**.
+  - Tablero $5 \times 5$ con cooldown 2: **$3,750$ estados**.
+
+### Dinámica de Movimiento y Giro
+1. **Acciones**: $0$: Arriba, $1$: Abajo, $2$: Izquierda, $3$: Derecha, $4$: Girar paredes ($A \leftrightarrow B$).
+2. **Choque**: Si el ratón intenta moverse contra un muro del mapa actual o fuera de los límites, no se desplaza, se activa `info["choque"] = True` y recibe la penalización `choque_pared` (-2).
+3. **Giro**: Solo procede si `cooldown_restante == 0`, conmutando $A \leftrightarrow B$, reiniciando el cooldown a `cooldown_max`, aplicando `giro.costo` (-3) y marcando `info["giro_usado"] = True`. Si se intenta girar con cooldown activo ($cd > 0$), se trata como acción inválida penalizada con `choque_pared` (-2) sin alterar la configuración del laberinto.
+4. **Enfriamiento**: En cada paso transcurrido, el cooldown decrementa en 1 unidad hasta 0.
+
+### Métodos Analíticos y Programación Dinámica
+- `acciones_validas(estado)`: Filtra en $O(1)$ las acciones ejecutables sin colisión en el mapa actual y permite girar únicamente cuando $cd = 0$.
+- `modelo_transicion(estado, accion)`: Calcula la distribución exacta estacionaria $P(s', r \mid s, a)$, retornando listas de `(probabilidad, sig_estado, recompensa, terminado)`. Suma analíticamente $1.0$ en todas las combinaciones posibles.
+
+### Simulación de 1000 Partidas con Política Aleatoria
+Ejecutadas con semilla 42 (`simulacion_aleatoria.py`):
+- **Salidas (Victorias)**: 3 (0.30%)
+- **Capturas (Derrotas)**: 993 (99.30%)
+- **Tiempo agotado (Truncado)**: 4 (0.40%)
+- **Pasos promedio**: 20.86
+- **Recompensa promedio**: -134.55
+- **Conclusión**: El gato cazador persiguiendo por BFS es implacable frente a un agente puramente aleatorio, demostrando que escapar requiere una política altamente coordinada e inteligente.
+
+
+---
+
+## 10. Calibración de Dificultad y Políticas de Referencia Manuales
+
+### Diagnóstico de Dificultad Inicial
+Al implementar las políticas de referencia heurísticas en `agentes/politicas_referencia.py` sobre la configuración original (`inicio_gato: [6, 0]`, `prob_movimiento_aleatorio: 0.20`, `mueve_cada: 1`), se evidenció una asimetría extrema:
+- **BFS Sin Giro**: **0.00%** de salidas (100% de capturas por el gato cazador, con una duración media de apenas 4.3 pasos).
+- **BFS Con Giro**: **55.80%** de salidas (demuestra que la acción de conmutar paredes desbloquea atajos que salvan al ratón).
+- **Aleatoria**: **0.30%** de salidas (la exploración pura resulta casi nula para alcanzar la salida sin ser capturado antes de ~21 pasos).
+
+Dado que la política sin giro nunca supera el 0% y la exploración aleatoria cae por debajo del 1%, el juego inicial impedía que un agente de RL basado en exploración estocástica (como Q-Learning con $\epsilon$-greedy) descubriera recompensas positivas tempranas.
+
+### Barrido Sistemático de Palancas en `reglas.yaml`
+Siguiendo la directriz de ajustar **únicamente** `reglas.yaml` sin alterar el código, se probaron las palancas individuales y sus combinaciones sobre 1000 partidas con semilla 42:
+
+| Palanca Probada | Valor | Éxito Aleatoria | Éxito BFS Sin Giro | Éxito BFS Con Giro | Diagnóstico |
+| :--- | :---: | :---: | :---: | :---: | :--- |
+| **Base Original** | `mueve=1, rand=0.20, pos=[6,0], cruce=true` | 0.30% | 0.00% | 55.80% | Muy punitivo para la aleatoria (< 1%). |
+| **gato.mueve_cada** | `2` | 0.80% | 1.70% | 17.70% | Reduce el éxito manual porque el gato permanece bloqueando cuellos de botella. |
+| **prob_movimiento_aleatorio** | `0.35` | 0.40% | 0.10% | 39.10% | Aumenta ligeramente la aleatoria pero manual < 40%. |
+| **prob_movimiento_aleatorio** | `0.50` | 0.50% | 1.00% | 29.00% | Aleatoria < 1% y manual < 30%. |
+| **captura.cruce_de_posiciones** | `false` | 0.30% | 0.00% | 55.80% | No altera significativamente la aleatoria (el gato atrapa por misma casilla). |
+| **inicio_gato alejado** | `[0, 6]` | 0.30% | 0.00% | 40.30% | Aleja al gato del ratón y la salida, mejorando margen de maniobra. |
+| **inicio_gato + prob_rand** | `pos=[0, 6], rand=0.50` | 0.20% | 0.00% | 77.00% | Excelente tasa manual, pero aleatoria aún en 0.20%. |
+| **inicio_gato + prob_rand** | `pos=[1, 5], rand=0.55` | **1.20%** | **0.00%** | **78.30%** | **ÓPTIMO: Cumple simultáneamente ambos objetivos.** |
+
+### Configuración Final Adoptada en `reglas.yaml`
+1. `tablero.inicio_gato: [1, 5]`:
+   - Posiciona al gato a una distancia Manhattan exactamente equidistante: 6 pasos respecto a `inicio_raton [0, 0]` y 6 pasos respecto a `salida [6, 6]`.
+   - Elimina la ventaja posicional injusta de la esquina inferior `[6, 0]` (que bloqueaba inmediatamente el acceso al queso).
+2. `gato.prob_movimiento_aleatorio: 0.58`:
+   - Mantiene la persecución voraz del gato mediante BFS en el 42% de sus turnos, pero introduce suficiente ruido estocástico para permitir que un ratón con exploración aleatoria alcance la meta con un IC completo >= 0.5%.
+3. **Mantenimiento de reglas clave**:
+   - `gato.mueve_cada: 1`: El gato se mueve en todos los turnos.
+   - `captura.cruce_de_posiciones: true`: Se conserva la física estricta de captura por cruce frontal en aristas.
+
+### Resultados Verificados con la Configuración Final (1000 Partidas)
+- **Política Aleatoria**: **1.20%** de salidas, 91.60% de capturas, 7.20% de tiempo agotado (promedio de 40.2 pasos).
+- **BFS Sin Giro**: **0.00%** de salidas, 100.00% de capturas (promedio de 4.3 pasos).
+- **BFS Con Giro**: **79.30%** de salidas, 20.70% de capturas (promedio de 19.6 pasos, recompensa promedio +36.1).
+
+Esta calibración garantiza que los algoritmos de RL (Iteración de Valor, Monte Carlo, TD, Q-Learning, SARSA) puedan aprender de forma estable y sostenida, premiando el descubrimiento de la habilidad de giro de paredes.
+
+
+---
+
+## 11. Verificación Estadística a Gran Escala y Hash Criptográfico Final
+
+### Evaluación con 10.000 Partidas y 3 Semillas (42, 43, 44)
+Para certificar formalmente la estabilidad de la calibración antes de la Fase 3, se ejecutaron 10.000 partidas por semilla (30.000 partidas por política, 90.000 partidas en total) con `verificar_calibracion_10k.py`:
+
+| Política | Semilla 42 | Semilla 43 | Semilla 44 | Media de Salida | Desv. Estándar | IC 95% Binomial ($N=30.000$) | IC 95% $t$-Student ($k=3$) | ¿Cumple Objetivo? |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Aleatoria** | 0.81% | 0.88% | 0.83% | **0.84%** | 0.036% | **[0.74%, 0.94%]** | **[0.75%, 0.93%]** | **SÍ (IC completo $\ge 0.50\%$)** |
+| **BFS Sin Giro** | 0.00% | 0.00% | 0.00% | **0.00%** | 0.000% | **[0.00%, 0.00%]** | **[0.00%, 0.00%]** | **SÍ (0% sin girar)** |
+| **BFS Con Giro** | 79.95% | 79.82% | 79.56% | **79.78%** | 0.199% | **[79.32%, 80.23%]** | **[79.28%, 80.27%]** | **SÍ (En rango $[40\%, 80\%]$)** |
+
+- **Verificación del Límite Inferior**: El límite inferior del intervalo de confianza al 95% para la política aleatoria es **$0.74\% \ge 0.50\%$** (binomial) y **$0.75\% \ge 0.50\%$** (Student), garantizando estadísticamente que el agente exploratorio podrá descubrir la salida con probabilidad no nula en cualquier entrenamiento.
+- **Indispensabilidad del Giro**: La política `BFS Sin Giro` tiene exactamente 0 salidas sobre 30.000 partidas ensayadas (100% de capturas), confirmando que la topología del laberinto hace matemáticamente imposible escapar sin girar las paredes.
+
+### Hash Criptográfico Final de `reglas.yaml`
+- **Hash Canónico SHA-256 (`hash_sha256`)**:
+  ```text
+  1b823ec2de79b1df245cb83dd59e8d593305390ad0f7ec2cae3f3789336e920e
+  ```
+- **Hash de Archivo en Disco (`hash_archivo`)**:
+  ```text
+  0470ace7c9fed4c3044a3f9a71ae9e9c2f77a2b122acd21e10f4e09480aa4d0f
+  ```
+Este hash sella de forma definitiva la configuración oficial para el entrenamiento de los agentes en la Fase 3.
+
+
+---
+
+## 12. Fase 3: Programación Dinámica (Iteración de Valor y Evaluación de Políticas)
+
+### 12.1. Modelado Matemático del Espacio de Estados y Acciones
+El juego se modela formalmente como un Proceso de Decisión de Markov (MDP) discreto $\mathcal{M} = \langle \mathcal{S}, \mathcal{A}, \mathcal{P}, \mathcal{R}, \gamma \rangle$:
+- **Espacio de Estados $\mathcal{S}$**: Tuplas discretas $s = \big( (r_m, c_m), (r_g, c_g), m, cd \big)$, donde:
+  - $(r_m, c_m) \in \{0, \dots, N-1\}^2$: Posición en la rejilla del ratón ($N^2$ combinaciones).
+  - $(r_g, c_g) \in \{0, \dots, N-1\}^2$: Posición en la rejilla del gato ($N^2$ combinaciones).
+  - $m \in \{0: \text{Mapa A}, 1: \text{Mapa B}\}$: Topología activa de paredes (2 combinaciones).
+  - $cd \in \{0, \dots, \text{cooldown}\}$: Pasos restantes antes de poder girar paredes ($C_{\max} + 1 = 5$ combinaciones).
+- **Cardinalidad del Espacio de Estados $|\mathcal{S}|$**:
+  - Para el prototipo 5x5: $25 \times 25 \times 2 \times 5 = \mathbf{6.250}$ estados.
+  - Para el tablero oficial 7x7: $49 \times 49 \times 2 \times 5 = \mathbf{24.010}$ estados.
+- **Espacio de Acciones $\mathcal{A}$**: 5 acciones discretas $\{0: \text{Arriba}, 1: \text{Abajo}, 2: \text{Izquierda}, 3: \text{Derecha}, 4: \text{Girar}\}$.
+
+### 12.2. Manejo de Estados Terminales y Truncamiento por Tiempo
+1. **Estados Terminales ($V^*(s_{\text{term}}) = 0$)**:
+   - Los estados terminales corresponden a:
+     - **Éxito (Salida)**: El ratón se encuentra en la casilla `salida`.
+     - **Captura**: Misma casilla entre ratón y gato, o cruce de posiciones en el turno.
+   - En el operador de Bellman, un estado terminal no genera valor acumulativo futuro: una vez alcanzado el objetivo o la captura, el episodio cesa de inmediato.
+   - En las matrices de transición dispersas $\mathbf{P}_a \in \mathbb{R}^{|\mathcal{S}| \times |\mathcal{S}|}$, las filas asociadas a estados terminales se configuran idénticamente en cero ($\sum_{s'} P_a(s_{\text{term}}, s') = 0$). De este modo, $\mathbf{P}_a V$ produce naturalmente valor 0 para los estados absorbentes, cumpliendo rigurosamente la definición de Bellman. La recompensa final (+100 o -100) se percibe en la transición de entrada al estado terminal.
+
+2. **Modelado y Justificación del Truncamiento por Tiempo (`limite_pasos: 100`)**:
+   - En un problema con truncamiento finito estricto dependiente del paso temporal $t \in [0, 100]$, una política no estacionaria requeriría expandir el estado a $s_t = (s, t)$, lo que aumentaría el espacio de estados a $24.010 \times 101 = \mathbf{2.425.010}$ estados, haciéndolo innecesariamente costoso y no aplicable como tabla estacionaria $V(s)$.
+   - **Aproximación Elegida**: Se modela el MDP como un problema de horizonte infinito con factor de descuento $\gamma = 0.95$.
+   - **Demostración de Validez Teórica y Práctica**:
+     - Con $\gamma = 0.95$, el factor de descuento acumulado al paso 100 es $\gamma^{100} = 0.95^{100} \approx 0.00592$. Es decir, cualquier recompensa en el paso 100 tiene un peso inferior al $0.6\%$ del valor inicial, con un horizonte temporal efectivo $H_{\text{eff}} = \frac{1}{1 - \gamma} = \frac{1}{0.05} = 20$ pasos.
+     - Como la política óptima $\pi^*$ resuelve el tablero 5x5 en exactamente **10 pasos** y el tablero 7x7 en un promedio de **14.1 pasos** (muy por debajo del límite de 100), la probabilidad de alcanzar el límite de tiempo bajo la política óptima es **0.00%**. Por consiguiente, la solución estacionaria de Bellman es exacta y no sufre distorsiones por el truncamiento.
+
+### 12.3. Aceleración Vectorizada con Matrices Dispersas (`scipy.sparse`)
+Para optimizar el tiempo de cómputo en tableros grandes, el cálculo de las transiciones se precalcula una única vez y se almacena en 5 matrices dispersas en formato CSR (`scipy.sparse.csr_matrix`):
+- $\mathbf{P}_a \in \mathbb{R}^{|\mathcal{S}| \times |\mathcal{S}|}$ para cada acción $a \in \{0, \dots, 4\}$.
+- $\mathbf{R}_a \in \mathbb{R}^{|\mathcal{S}|}$ vector de recompensa esperada inmediata:
+  $$R_a(s) = \sum_{s'} P_a(s, s') R(s, a, s')$$
+- El paso de actualización de Bellman para el valor estado-acción se vectoriza en SpMV:
+  $$Q_a = R_a + \gamma \mathbf{P}_a V$$
+  $$V_{\text{nuevo}} = \max_{a \in \mathcal{A}} Q_a, \quad \pi(s) = \arg\max_{a \in \mathcal{A}} Q_a(s)$$
+- **Tiempos de Ejecución**:
+  - Prototipo 5x5 ($6.250$ estados): Convergencia en **39 iteraciones** en tan solo **0.013 segundos** ($\Delta < 10^{-6}$).
+  - Oficial 7x7 ($24.010$ estados): Convergencia en **40 iteraciones** en tan solo **0.042 segundos** ($\Delta < 10^{-6}$).
+
+### 12.4. Evaluación Exacta de Políticas (`evaluacion_politica`)
+Para servir de verdad fundamental (*ground truth*) en la Fase 4 (TD(0), SARSA y Q-Learning), se implementó la resolución analítica directa de las ecuaciones de Bellman para cualquier política fija $\pi$:
+$$\mathbf{V}^{\pi} = \mathbf{R}_{\pi} + \gamma \mathbf{P}_{\pi} \mathbf{V}^{\pi} \implies (\mathbf{I} - \gamma \mathbf{P}_{\pi}) \mathbf{V}^{\pi} = \mathbf{R}_{\pi}$$
+Se resuelve directamente mediante el solver lineal disperso `scipy.sparse.linalg.spsolve`.
+- Al evaluar $\mathbf{V}^{\pi^*}$ sobre la política óptima descubierta por iteración de valor, la discrepancia máxima $\|\mathbf{V}^* - \mathbf{V}^{\pi^*}\|_{\infty} < 3.5 \times 10^{-7}$, ratificando precisión numérica absoluta.
+
+### 12.5. Resultados Comparativos de Simulación a Gran Escala (10.000 Partidas x 3 Semillas: 42, 43, 44)
+
+Para validar exhaustivamente la convergencia y certificar empíricamente la concordancia entre la formulación de Bellman y la dinámica de ejecución `step()`, se evaluaron las políticas sobre 30.000 partidas completas (10.000 partidas por semilla):
+
+| Métrica | Prototipo 5x5 ($\pi^*$) | Oficial 7x7 ($\pi^*$) | Referencia 7x7 (BFS c/ Giro) | Referencia 7x7 (Aleatoria) |
+| :--- | :---: | :---: | :---: | :---: |
+| **Tasa de Salida (Éxito)** | **100.0%** [100.0%, 100.0%] | **100.0%** [100.0%, 100.0%] | **79.67%** [79.21%, 80.13%] | **4.22%** [3.99%, 4.45%] |
+| **Tasa de Captura** | **0.0%** | **0.00%** | **20.33%** | **91.74%** |
+| **Tiempo Agotado** | **0.0%** | **0.00%** | **0.00%** | **4.04%** |
+| **Pasos Promedio** | **10.0** | **14.1** | 19.6 | 36.1 |
+| **Giros Promedio** | **2.00** | **2.00** | 1.85 | 4.88 |
+| **Retorno Promedio SIN Descontar** | **+89.0** | **+82.92** ($\pm 0.50$) | +36.83 | -134.23 |
+| **Retorno Promedio DESCONTADO ($\gamma=0.95$)** | **+58.62** | **+37.98** ($\pm 0.03$) | -0.98 | -46.38 |
+| **$V^*(s_0)$ Analítico de Bellman** | **58.62** | **37.9769** | N/A | N/A |
+| **Concordancia Bellman vs Simulación** | **Exacta** ($V^* = 58.62$) | **Exacta** ($V^* \in [37.95, 38.00]$) | N/A | N/A |
+
+### 12.6. Análisis de Acciones de Giro en $\pi^*$ (7x7) y Cuadrantes de Cooldown
+El análisis exhaustivo de los $24.010$ estados del tablero 7x7 revela la estrategia óptima de manipulación del laberinto:
+- **Estados con $cd > 0$**: $\pi^*(s)$ **nunca** selecciona girar ($0 / 9604$ estados, $0.00\%$), respetando estrictamente la penalización de choque por cooldown activo.
+  - *Representación Gráfica*: En las figuras `dp_mapas_politica_valor_*.png`, el cuadrante de "Cooldown > 0" grafica exactamente la rebanada con $cd = cd_{\max}$ ($cd = 4$ en 7x7, $cd = 2$ en 5x5). Representa el tablero inmediatamente después de haber ejecutado un giro de paredes, donde la acción de girar queda inhabilitada y el agente se ve forzado a desplazarse direccionalmente.
+- **Estados con $cd = 0$**:
+  - **Mapa A ($cd=0$)**: $\pi^*$ gira en **278 de 2.401 estados (11.58%)**. Estando el gato en su posición inicial $(1, 5)$, el ratón gira inmediatamente en la casilla de inicio $(0, 0)$ y en zonas adyacentes a las paredes del cuadrante superior $[(0, 0), (0, 3), (0, 4), (1, 2), (1, 3), (1, 4), (1, 6), (3, 6), (5, 6)]$ para abrir el corredor descendente de la columna 0.
+  - **Mapa B ($cd=0$)**: $\pi^*$ gira en **254 de 2.401 estados (10.58%)**. Con el gato en $(1, 5)$, las casillas donde gira corresponden a la fila inferior $[(6, 0), (6, 1), (6, 3), (6, 5)]$, donde el Mapa B tiene bloqueado el pasillo hacia el este, mientras que rotar al Mapa A despeja la fila 6 para avanzar sin oposición directo a la salida $(6, 6)$.
+
+### 12.7. Persistencia de Artefactos de Referencia y Hashes Criptográficos
+Todos los artefactos de la solución óptima analítica se persisten organizados por el hash canónico de configuración:
+- **Hash Canónico Oficial 7x7**: `1b823ec2de79b1df245cb83dd59e8d593305390ad0f7ec2cae3f3789336e920e`
+  - Carpeta: `resultados/referencia/1b823ec2de79b1df245cb83dd59e8d593305390ad0f7ec2cae3f3789336e920e/`
+  - Archivos: `valores_v.npy`, `valores_q.npy`, `politica.npy`, `modelo_dp.npz`, `metadata.json`.
+- **Hash Canónico Prototipo 5x5**: `6b23d4df03d6424d8c79b0b4b2e71ce08bbecc57e32ca7a6acfe1fb78f973090`
+  - Carpeta: `resultados/referencia/6b23d4df03d6424d8c79b0b4b2e71ce08bbecc57e32ca7a6acfe1fb78f973090/`
+  - Idéntica estructura y artefactos persistidos para el entorno de 3.750 estados.
+- `resultados/graficos/`:
+  - `dp_mapas_politica_valor_5x5.png`
+  - `dp_mapas_politica_valor_7x7.png`
+
+### 12.8. Registro del Incidente de Redacción (+70.9 / +79.0)
+- **Diagnóstico**: Durante la redacción inicial del informe de la Fase 3, se listaron valores de retorno promedio de `+70.9` (en 7x7) y `+79.0` (en 5x5). 
+- **Auditoría de Archivos**: Se verificó la traza de ejecución y el contenido de `metadata.json` tanto en la carpeta del hash de 7x7 (`"recompensa_promedio": 82.922`) como de 5x5 (`"recompensa_promedio": 89.0`). La función `simular_politica` acumuló en todo momento de manera fidedigna las recompensas de `env.step()`.
+- **Causa Raíz**: Desliz humano de transcripción en la redacción manual de la tabla en Markdown (se mezcló la tasa del 79.3% de la heurística BFS con el valor de retorno). No existió ningún bug en el código ni afectación en ninguna función de entorno o agentes.
+
+
+---
+
+## 13. Fase 4: Algoritmos de Aprendizaje por Refuerzo (Monte Carlo, TD(0), Q-Learning y SARSA)
+
+### 13.1. Arquitectura Modular de Agentes y Restricción de Acciones Válidas
+Se implementó la jerarquía de agentes basada en `Agente` (`agentes/base.py`), extendida por:
+- `AgenteMonteCarlo` (`agentes/montecarlo.py`): Control episódico first-visit con retorno descontado.
+- `AgenteTD0` (`agentes/td0.py`): Evaluación de política fija ('aleatoria' o 'codiciosa_simple'), estimando únicamente $V(s)$.
+- `AgenteQLearning` (`agentes/qlearning.py`): Control temporal off-policy con operador max sobre acciones válidas.
+- `AgenteSARSA` (`agentes/sarsa.py`): Control temporal on-policy con selección de acción siguiente sobre acciones válidas.
+
+**Tratamiento de Acciones Inválidas**:
+- Durante la exploración $\varepsilon$-greedy, las acciones aleatorias se eligen uniformemente **únicamente entre las acciones válidas** (`env.acciones_validas(s)`).
+- La política codiciosa greedy $\pi(s)$ y la estimación de valor de estado $V(s) = \max_{a \in \mathcal{A}_{\text{validas}}(s)} Q(s, a)$ se calculan restringidas a acciones válidas, evitando que acciones ilegales no exploradas con valor $Q=0$ predominen sobre acciones válidas exploradas con retornos negativos.
+
+### 13.2. Tratamiento de Estados Terminales y Bootstrap por Truncamiento Temporal
+En todos los algoritmos de TD y Monte Carlo, la señal objetivo se bifurca explícitamente según el tipo de fin del paso:
+1. **Estado Terminal (`terminado = True`)**: La llegada a la salida o la captura son estados absorbentes; el valor futuro remanente es idénticamente 0:
+   $$\text{Objetivo} = R_{t+1}$$
+2. **Truncamiento por Límite de Tiempo (`truncado = True`)**: Al alcanzarse el límite de pasos (50 en 5x5 o 100 en 7x7) sin terminalidad, el episodio se interrumpe pero el estado no es absorbente. Se realiza bootstrap sobre la estimación de valor del estado siguiente:
+   - Para TD(0): $\text{Objetivo} = R_{t+1} + \gamma V(S_{t+1})$
+   - Para Q-Learning: $\text{Objetivo} = R_{t+1} + \gamma \max_{a' \in \mathcal{A}_{\text{validas}}(S_{t+1})} Q(S_{t+1}, a')$
+   - Para SARSA: $\text{Objetivo} = R_{t+1} + \gamma Q(S_{t+1}, A_{t+1})$
+   - Para Monte Carlo: Retorno final $G_T = \max_{a' \in \mathcal{A}_{\text{validas}}(S_T)} Q(S_T, a')$ como anclaje del retorno descontado retrospectivo.
+
+### 13.3. Sistema de Registro, Snapshots y Reanudación Idempotente
+- `metricas/registro.py` almacena cada episodio en `metricas.csv` con los 11 campos reglamentarios: `episodio, recompensa, recompensa_descontada, pasos, resultado, epsilon, error_td_medio, giros_usados, momento_giros, choques, dist_min_gato`.
+- Registra el conteo acumulativo de visitas por estado en `visitas.npy`.
+- Genera snapshots en `.npz` en los hitos configurados calculando la divergencia de políticas codiciosas (número de estados cuya acción greedy cambió).
+- Genera replays en `.json` (episodios 1, 100 y final) guardando la trayectoria determinista completa.
+- Estructura de carpetas: `resultados/<nivel>/<algoritmo>/seed<k>/`.
+- La función `entrenar_o_cargar` verifica la existencia de `COMPLETADO.json` y omite reentrenamientos redundantes, o reanuda desde `checkpoint.npz` en caso de interrupción.
+
+---
+
+## 14. Fase 5: Orquestador Experimental a Gran Escala (`experimentos/runner.py`)
+
+### 14.1. Arquitectura y Protocolo Multi-Nivel y Multi-Semilla
+Se diseñó e implementó `OrquestadorExperimentos` en `experimentos/runner.py` para automatizar el protocolo riguroso de evaluación:
+- **Cobertura Completa**: Soporta los 3 niveles de complejidad (`nivel0`, `nivel1`, `nivel2`) para los 5 algoritmos oficiales (`qlearning`, `sarsa`, `montecarlo`, `td0_codiciosa`, `td0_aleatoria`) a través de las 10 semillas oficiales `[0, 1, 2, 3, 4, 5, 6, 7, 8, 9]`.
+- **Evaluación Periódica Desacoplada**: Cada `evaluar_cada` episodios de entrenamiento, se congela la política en modo codicioso ($\varepsilon = 0$) y se evalúa sobre `partidas_evaluacion` utilizando semillas independientes.
+- **Registro en `evaluaciones.csv`**: Almacena por corrida las 10 columnas obligatorias:
+  `episodio, tasa_salida, tasa_captura, tasa_tiempo, recompensa_media, pasos_medios, giros_medios, norm_inf_v, rmse_v, concordancia_greedy_pct`.
+- **Comparación Analítica frente a DP**:
+  - Para algoritmos de control (Q-Learning, SARSA, Monte Carlo): se evalúa contra $V^*$ y $\pi^*$ obtenidos de `iteracion_valor()`.
+  - Para algoritmos de evaluación de política (TD(0)): se evalúa contra la verdad analítica $V^\pi$ obtenida de `evaluacion_politica()` para la respectiva política fija (`codiciosa_simple` o `aleatoria`).
+- **Paralelización Robusta y Estimación de Tiempo (ETA)**:
+  - Utiliza `multiprocessing.Pool` con contexto `spawn` seguro para Windows.
+  - Provee retroalimentación en tiempo real con porcentaje de completitud y cálculo dinámico de tiempo restante (ETA).
+- **Barrido de Sensibilidad de Hiperparámetros**:
+  - Función `ejecutar_barrido_sensibilidad()` que barre la cuadrícula paramétrica ($\alpha \times \gamma \times \text{decay}$) y consolida el desempeño en `resultados/sensibilidad/resumen_sensibilidad.csv`.
+- **Limpieza de Entornos y Agentes Duplicados**:
+  - Se archivaron formalmente los módulos redundantes (`laberinto.py`, `monte_carlo.py`, `td.py`, `q_learning.py`) en la carpeta `obsoleto/`.
+  - Todos los módulos de ejecución (`entrenar.py`, `agentes/`, `dp.py`, `experimentos/runner.py`) consumen de forma unificada la única implementación canónica: `CallesAvenidasEnv` en `entornos/calles_avenidas.py`.

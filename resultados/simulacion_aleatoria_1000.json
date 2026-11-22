@@ -1,0 +1,20 @@
+{
+  "num_partidas": 1000,
+  "semilla_base": 42,
+  "desenlaces": {
+    "salida": 12,
+    "captura": 916,
+    "tiempo_agotado": 72
+  },
+  "porcentajes": {
+    "salida_pct": 1.2,
+    "captura_pct": 91.60000000000001,
+    "tiempo_agotado_pct": 7.199999999999999
+  },
+  "estadisticas": {
+    "pasos_promedio": 40.241,
+    "recompensa_promedio": -161.044,
+    "giros_promedio_por_partida": 4.525,
+    "choques_promedio_por_partida": 21.388
+  }
+}

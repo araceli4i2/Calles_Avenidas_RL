@@ -1,0 +1,6 @@
+{
+  "algoritmo": "Monte_Carlo",
+  "episodios_totales": 3000,
+  "epsilon_final": 0.050000000000004735,
+  "recompensa_final_estimada": -0.4334391348886386
+}

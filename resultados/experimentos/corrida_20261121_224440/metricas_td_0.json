@@ -1,0 +1,2016 @@
+{
+  "agente": "TD_0",
+  "resumen": {
+    "nombre": "TD_0",
+    "episodios_totales": 200,
+    "recompensa_media_global": -118.57,
+    "recompensa_media_final": -117.72,
+    "pasos_medio_global": 15.73,
+    "pasos_medio_final": 15.36,
+    "tasa_victoria_final": 0.0,
+    "tasa_derrota_final": 1.0,
+    "tasa_tiempo_final": 0.0
+  },
+  "episodios": [
+    {
+      "episodio": 1,
+      "recompensa_total": -124.0,
+      "pasos": 19,
+      "resultado": "gato",
+      "epsilon": 0.999,
+      "error_td_promedio": 6.522117092105264,
+      "rmse_vs_dp": 68.63806441321897,
+      "concordancia_dp": 5.3102873802582256
+    },
+    {
+      "episodio": 2,
+      "recompensa_total": -120.0,
+      "pasos": 19,
+      "resultado": "gato",
+      "epsilon": 0.998001,
+      "error_td_promedio": 6.2868145,
+      "rmse_vs_dp": 68.63995162360004,
+      "concordancia_dp": 5.372761349437734
+    },
+    {
+      "episodio": 3,
+      "recompensa_total": -114.0,
+      "pasos": 12,
+      "resultado": "gato",
+      "epsilon": 0.997002999,
+      "error_td_promedio": 9.4492263021875,
+      "rmse_vs_dp": 68.64187072297509,
+      "concordancia_dp": 5.372761349437734
+    },
+    {
+      "episodio": 4,
+      "recompensa_total": -111.0,
+      "pasos": 11,
+      "resultado": "gato",
+      "epsilon": 0.996005996001,
+      "error_td_promedio": 10.01912976271591,
+      "rmse_vs_dp": 68.64383285469073,
+      "concordancia_dp": 5.393586005830904
+    },
+    {
+      "episodio": 5,
+      "recompensa_total": -115.0,
+      "pasos": 10,
+      "resultado": "gato",
+      "epsilon": 0.995009990004999,
+      "error_td_promedio": 11.405343469171525,
+      "rmse_vs_dp": 68.64543081891416,
+      "concordancia_dp": 5.414410662224074
+    },
+    {
+      "episodio": 6,
+      "recompensa_total": -111.0,
+      "pasos": 12,
+      "resultado": "gato",
+      "epsilon": 0.994014980014994,
+      "error_td_promedio": 9.161763472606728,
+      "rmse_vs_dp": 68.64730826302842,
+      "concordancia_dp": 5.456059975010413
+    },
+    {
+      "episodio": 7,
+      "recompensa_total": -129.0,
+      "pasos": 21,
+      "resultado": "gato",
+      "epsilon": 0.993020965034979,
+      "error_td_promedio": 6.074157518524391,
+      "rmse_vs_dp": 68.64906918397888,
+      "concordancia_dp": 5.456059975010413
+    },
+    {
+      "episodio": 8,
+      "recompensa_total": -124.0,
+      "pasos": 17,
+      "resultado": "gato",
+      "epsilon": 0.9920279440699441,
+      "error_td_promedio": 7.21813983511853,
+      "rmse_vs_dp": 68.65141240550263,
+      "concordancia_dp": 5.435235318617243
+    },
+    {
+      "episodio": 9,
+      "recompensa_total": -112.0,
+      "pasos": 13,
+      "resultado": "gato",
+      "epsilon": 0.9910359161258742,
+      "error_td_promedio": 8.475174797372173,
+      "rmse_vs_dp": 68.65344258187777,
+      "concordancia_dp": 5.435235318617243
+    },
+    {
+      "episodio": 10,
+      "recompensa_total": -116.0,
+      "pasos": 13,
+      "resultado": "gato",
+      "epsilon": 0.9900448802097482,
+      "error_td_promedio": 8.836177463275984,
+      "rmse_vs_dp": 68.65571308388526,
+      "concordancia_dp": 5.414410662224074
+    },
+    {
+      "episodio": 11,
+      "recompensa_total": -115.0,
+      "pasos": 10,
+      "resultado": "gato",
+      "epsilon": 0.9890548353295385,
+      "error_td_promedio": 11.328298501598345,
+      "rmse_vs_dp": 68.65754717530183,
+      "concordancia_dp": 5.456059975010413
+    },
+    {
+      "episodio": 12,
+      "recompensa_total": -116.0,
+      "pasos": 15,
+      "resultado": "gato",
+      "epsilon": 0.988065780494209,
+      "error_td_promedio": 9.753432015748126,
+      "rmse_vs_dp": 68.65902070495682,
+      "concordancia_dp": 5.435235318617243
+    },
+    {
+      "episodio": 13,
+      "recompensa_total": -117.0,
+      "pasos": 15,
+      "resultado": "gato",
+      "epsilon": 0.9870777147137147,
+      "error_td_promedio": 7.665611554770419,
+      "rmse_vs_dp": 68.6607179845861,
+      "concordancia_dp": 5.497709287796751
+    },
+    {
+      "episodio": 14,
+      "recompensa_total": -108.0,
+      "pasos": 6,
+      "resultado": "gato",
+      "epsilon": 0.986090636999001,
+      "error_td_promedio": 17.850012688771816,
+      "rmse_vs_dp": 68.6622765307057,
+      "concordancia_dp": 5.5185339441899215
+    },
+    {
+      "episodio": 15,
+      "recompensa_total": -116.0,
+      "pasos": 13,
+      "resultado": "gato",
+      "epsilon": 0.9851045463620021,
+      "error_td_promedio": 11.095821829505663,
+      "rmse_vs_dp": 68.66425018294642,
+      "concordancia_dp": 5.497709287796751
+    },
+    {
+      "episodio": 16,
+      "recompensa_total": -128.0,
+      "pasos": 23,
+      "resultado": "gato",
+      "epsilon": 0.98411944181564,
+      "error_td_promedio": 6.943564096221761,
+      "rmse_vs_dp": 68.66640918513612,
+      "concordancia_dp": 5.497709287796751
+    },
+    {
+      "episodio": 17,
+      "recompensa_total": -117.0,
+      "pasos": 14,
+      "resultado": "gato",
+      "epsilon": 0.9831353223738244,
+      "error_td_promedio": 8.414616821441125,
+      "rmse_vs_dp": 68.66825577853905,
+      "concordancia_dp": 5.5185339441899215
+    },
+    {
+      "episodio": 18,
+      "recompensa_total": -118.0,
+      "pasos": 18,
+      "resultado": "gato",
+      "epsilon": 0.9821521870514506,
+      "error_td_promedio": 6.469045989408404,
+      "rmse_vs_dp": 68.67047160949373,
+      "concordancia_dp": 5.5185339441899215
+    },
+    {
+      "episodio": 19,
+      "recompensa_total": -108.0,
+      "pasos": 9,
+      "resultado": "gato",
+      "epsilon": 0.9811700348643991,
+      "error_td_promedio": 11.813977399439176,
+      "rmse_vs_dp": 68.67252939325502,
+      "concordancia_dp": 5.539358600583091
+    },
+    {
+      "episodio": 20,
+      "recompensa_total": -113.0,
+      "pasos": 11,
+      "resultado": "gato",
+      "epsilon": 0.9801888648295347,
+      "error_td_promedio": 10.099547937652321,
+      "rmse_vs_dp": 68.67441067653394,
+      "concordancia_dp": 5.56018325697626
+    },
+    {
+      "episodio": 21,
+      "recompensa_total": -140.0,
+      "pasos": 32,
+      "resultado": "gato",
+      "epsilon": 0.9792086759647052,
+      "error_td_promedio": 4.789101955394524,
+      "rmse_vs_dp": 68.6766161721637,
+      "concordancia_dp": 5.56018325697626
+    },
+    {
+      "episodio": 22,
+      "recompensa_total": -107.0,
+      "pasos": 6,
+      "resultado": "gato",
+      "epsilon": 0.9782294672887405,
+      "error_td_promedio": 17.60221560496,
+      "rmse_vs_dp": 68.67849003765998,
+      "concordancia_dp": 5.5810079133694295
+    },
+    {
+      "episodio": 23,
+      "recompensa_total": -113.0,
+      "pasos": 11,
+      "resultado": "gato",
+      "epsilon": 0.9772512378214517,
+      "error_td_promedio": 10.140116313413134,
+      "rmse_vs_dp": 68.68024255351526,
+      "concordancia_dp": 5.6018325697626
+    },
+    {
+      "episodio": 24,
+      "recompensa_total": -134.0,
+      "pasos": 31,
+      "resultado": "gato",
+      "epsilon": 0.9762739865836303,
+      "error_td_promedio": 4.256916725577866,
+      "rmse_vs_dp": 68.682692034345,
+      "concordancia_dp": 5.643481882548938
+    },
+    {
+      "episodio": 25,
+      "recompensa_total": -125.0,
+      "pasos": 20,
+      "resultado": "gato",
+      "epsilon": 0.9752977125970467,
+      "error_td_promedio": 7.01259987316742,
+      "rmse_vs_dp": 68.68488327985204,
+      "concordancia_dp": 5.685131195335277
+    },
+    {
+      "episodio": 26,
+      "recompensa_total": -113.0,
+      "pasos": 13,
+      "resultado": "gato",
+      "epsilon": 0.9743224148844496,
+      "error_td_promedio": 8.483977092235481,
+      "rmse_vs_dp": 68.68667620199956,
+      "concordancia_dp": 5.705955851728446
+    },
+    {
+      "episodio": 27,
+      "recompensa_total": -130.0,
+      "pasos": 24,
+      "resultado": "gato",
+      "epsilon": 0.9733480924695651,
+      "error_td_promedio": 6.048682466263007,
+      "rmse_vs_dp": 68.68886503513058,
+      "concordancia_dp": 5.726780508121616
+    },
+    {
+      "episodio": 28,
+      "recompensa_total": -136.0,
+      "pasos": 28,
+      "resultado": "gato",
+      "epsilon": 0.9723747443770956,
+      "error_td_promedio": 5.982543036376162,
+      "rmse_vs_dp": 68.69106173611986,
+      "concordancia_dp": 5.726780508121616
+    },
+    {
+      "episodio": 29,
+      "recompensa_total": -109.0,
+      "pasos": 10,
+      "resultado": "gato",
+      "epsilon": 0.9714023696327185,
+      "error_td_promedio": 10.710291717892465,
+      "rmse_vs_dp": 68.69295620441274,
+      "concordancia_dp": 5.747605164514785
+    },
+    {
+      "episodio": 30,
+      "recompensa_total": -117.0,
+      "pasos": 12,
+      "resultado": "gato",
+      "epsilon": 0.9704309672630859,
+      "error_td_promedio": 9.327833569273347,
+      "rmse_vs_dp": 68.69525956517829,
+      "concordancia_dp": 5.747605164514785
+    },
+    {
+      "episodio": 31,
+      "recompensa_total": -110.0,
+      "pasos": 9,
+      "resultado": "gato",
+      "epsilon": 0.9694605362958227,
+      "error_td_promedio": 12.03481360632257,
+      "rmse_vs_dp": 68.6971496393117,
+      "concordancia_dp": 5.747605164514785
+    },
+    {
+      "episodio": 32,
+      "recompensa_total": -116.0,
+      "pasos": 13,
+      "resultado": "gato",
+      "epsilon": 0.9684910757595269,
+      "error_td_promedio": 8.793580672388437,
+      "rmse_vs_dp": 68.6990594578238,
+      "concordancia_dp": 5.747605164514785
+    },
+    {
+      "episodio": 33,
+      "recompensa_total": -129.0,
+      "pasos": 25,
+      "resultado": "gato",
+      "epsilon": 0.9675225846837673,
+      "error_td_promedio": 5.05478573373709,
+      "rmse_vs_dp": 68.7017592712821,
+      "concordancia_dp": 5.726780508121616
+    },
+    {
+      "episodio": 34,
+      "recompensa_total": -126.0,
+      "pasos": 21,
+      "resultado": "gato",
+      "epsilon": 0.9665550620990835,
+      "error_td_promedio": 6.742111515022512,
+      "rmse_vs_dp": 68.70371846218774,
+      "concordancia_dp": 5.747605164514785
+    },
+    {
+      "episodio": 35,
+      "recompensa_total": -114.0,
+      "pasos": 14,
+      "resultado": "gato",
+      "epsilon": 0.9655885070369844,
+      "error_td_promedio": 8.048346677127467,
+      "rmse_vs_dp": 68.70572241992537,
+      "concordancia_dp": 5.768429820907954
+    },
+    {
+      "episodio": 36,
+      "recompensa_total": -121.0,
+      "pasos": 15,
+      "resultado": "gato",
+      "epsilon": 0.9646229185299474,
+      "error_td_promedio": 8.100447135353962,
+      "rmse_vs_dp": 68.70778363039175,
+      "concordancia_dp": 5.768429820907954
+    },
+    {
+      "episodio": 37,
+      "recompensa_total": -125.0,
+      "pasos": 22,
+      "resultado": "gato",
+      "epsilon": 0.9636582956114175,
+      "error_td_promedio": 5.678036014592501,
+      "rmse_vs_dp": 68.70993275308865,
+      "concordancia_dp": 5.768429820907954
+    },
+    {
+      "episodio": 38,
+      "recompensa_total": -114.0,
+      "pasos": 11,
+      "resultado": "gato",
+      "epsilon": 0.9626946373158061,
+      "error_td_promedio": 10.108220465568637,
+      "rmse_vs_dp": 68.71189386159278,
+      "concordancia_dp": 5.810079133694294
+    },
+    {
+      "episodio": 39,
+      "recompensa_total": -123.0,
+      "pasos": 19,
+      "resultado": "gato",
+      "epsilon": 0.9617319426784903,
+      "error_td_promedio": 7.184483649970275,
+      "rmse_vs_dp": 68.71415476600308,
+      "concordancia_dp": 5.810079133694294
+    },
+    {
+      "episodio": 40,
+      "recompensa_total": -114.0,
+      "pasos": 14,
+      "resultado": "gato",
+      "epsilon": 0.9607702107358118,
+      "error_td_promedio": 8.011903767267896,
+      "rmse_vs_dp": 68.71642655599614,
+      "concordancia_dp": 5.8517284464806325
+    },
+    {
+      "episodio": 41,
+      "recompensa_total": -104.0,
+      "pasos": 4,
+      "resultado": "gato",
+      "epsilon": 0.959809440525076,
+      "error_td_promedio": 25.648729626335225,
+      "rmse_vs_dp": 68.71809718248475,
+      "concordancia_dp": 5.8517284464806325
+    },
+    {
+      "episodio": 42,
+      "recompensa_total": -113.0,
+      "pasos": 9,
+      "resultado": "gato",
+      "epsilon": 0.9588496310845509,
+      "error_td_promedio": 12.270681827986277,
+      "rmse_vs_dp": 68.71984462682592,
+      "concordancia_dp": 5.872553102873803
+    },
+    {
+      "episodio": 43,
+      "recompensa_total": -126.0,
+      "pasos": 21,
+      "resultado": "gato",
+      "epsilon": 0.9578907814534664,
+      "error_td_promedio": 5.865874291906588,
+      "rmse_vs_dp": 68.72215678640798,
+      "concordancia_dp": 5.893377759266972
+    },
+    {
+      "episodio": 44,
+      "recompensa_total": -136.0,
+      "pasos": 27,
+      "resultado": "gato",
+      "epsilon": 0.9569328906720129,
+      "error_td_promedio": 4.936730295678358,
+      "rmse_vs_dp": 68.72521925378138,
+      "concordancia_dp": 5.893377759266972
+    },
+    {
+      "episodio": 45,
+      "recompensa_total": -113.0,
+      "pasos": 10,
+      "resultado": "gato",
+      "epsilon": 0.9559759577813409,
+      "error_td_promedio": 11.365834716761432,
+      "rmse_vs_dp": 68.7268644524145,
+      "concordancia_dp": 5.893377759266972
+    },
+    {
+      "episodio": 46,
+      "recompensa_total": -109.0,
+      "pasos": 8,
+      "resultado": "gato",
+      "epsilon": 0.9550199818235596,
+      "error_td_promedio": 13.573691331165858,
+      "rmse_vs_dp": 68.72858765540005,
+      "concordancia_dp": 5.935027072053311
+    },
+    {
+      "episodio": 47,
+      "recompensa_total": -122.0,
+      "pasos": 17,
+      "resultado": "gato",
+      "epsilon": 0.9540649618417361,
+      "error_td_promedio": 7.172391503876029,
+      "rmse_vs_dp": 68.73069029540801,
+      "concordancia_dp": 5.95585172844648
+    },
+    {
+      "episodio": 48,
+      "recompensa_total": -107.0,
+      "pasos": 7,
+      "resultado": "gato",
+      "epsilon": 0.9531108968798944,
+      "error_td_promedio": 14.977489324836982,
+      "rmse_vs_dp": 68.73240871446366,
+      "concordancia_dp": 5.95585172844648
+    },
+    {
+      "episodio": 49,
+      "recompensa_total": -115.0,
+      "pasos": 11,
+      "resultado": "gato",
+      "epsilon": 0.9521577859830145,
+      "error_td_promedio": 10.150287381517948,
+      "rmse_vs_dp": 68.73437725837046,
+      "concordancia_dp": 5.97667638483965
+    },
+    {
+      "episodio": 50,
+      "recompensa_total": -114.0,
+      "pasos": 13,
+      "resultado": "gato",
+      "epsilon": 0.9512056281970315,
+      "error_td_promedio": 10.04874944554028,
+      "rmse_vs_dp": 68.7363346264502,
+      "concordancia_dp": 5.935027072053311
+    },
+    {
+      "episodio": 51,
+      "recompensa_total": -109.0,
+      "pasos": 8,
+      "resultado": "gato",
+      "epsilon": 0.9502544225688344,
+      "error_td_promedio": 13.537871257470414,
+      "rmse_vs_dp": 68.73798725790061,
+      "concordancia_dp": 5.95585172844648
+    },
+    {
+      "episodio": 52,
+      "recompensa_total": -133.0,
+      "pasos": 25,
+      "resultado": "gato",
+      "epsilon": 0.9493041681462656,
+      "error_td_promedio": 5.259241358363413,
+      "rmse_vs_dp": 68.74018947762723,
+      "concordancia_dp": 5.99750104123282
+    },
+    {
+      "episodio": 53,
+      "recompensa_total": -115.0,
+      "pasos": 10,
+      "resultado": "gato",
+      "epsilon": 0.9483548639781193,
+      "error_td_promedio": 11.22804375855399,
+      "rmse_vs_dp": 68.74249752933727,
+      "concordancia_dp": 6.018325697625989
+    },
+    {
+      "episodio": 54,
+      "recompensa_total": -106.0,
+      "pasos": 7,
+      "resultado": "gato",
+      "epsilon": 0.9474065091141411,
+      "error_td_promedio": 14.939614449796832,
+      "rmse_vs_dp": 68.74416216182938,
+      "concordancia_dp": 6.039150354019158
+    },
+    {
+      "episodio": 55,
+      "recompensa_total": -116.0,
+      "pasos": 15,
+      "resultado": "gato",
+      "epsilon": 0.946459102605027,
+      "error_td_promedio": 7.5945688578746156,
+      "rmse_vs_dp": 68.74620850083345,
+      "concordancia_dp": 6.0599750104123284
+    },
+    {
+      "episodio": 56,
+      "recompensa_total": -105.0,
+      "pasos": 5,
+      "resultado": "gato",
+      "epsilon": 0.9455126435024219,
+      "error_td_promedio": 20.614967921106338,
+      "rmse_vs_dp": 68.74796400405141,
+      "concordancia_dp": 6.039150354019158
+    },
+    {
+      "episodio": 57,
+      "recompensa_total": -114.0,
+      "pasos": 12,
+      "resultado": "gato",
+      "epsilon": 0.9445671308589195,
+      "error_td_promedio": 10.796979949595991,
+      "rmse_vs_dp": 68.74972330426603,
+      "concordancia_dp": 6.039150354019158
+    },
+    {
+      "episodio": 58,
+      "recompensa_total": -113.0,
+      "pasos": 11,
+      "resultado": "gato",
+      "epsilon": 0.9436225637280606,
+      "error_td_promedio": 9.969793521646322,
+      "rmse_vs_dp": 68.75188188390132,
+      "concordancia_dp": 6.0599750104123284
+    },
+    {
+      "episodio": 59,
+      "recompensa_total": -125.0,
+      "pasos": 20,
+      "resultado": "gato",
+      "epsilon": 0.9426789411643326,
+      "error_td_promedio": 7.145483587826661,
+      "rmse_vs_dp": 68.75405914410229,
+      "concordancia_dp": 6.039150354019158
+    },
+    {
+      "episodio": 60,
+      "recompensa_total": -127.0,
+      "pasos": 23,
+      "resultado": "gato",
+      "epsilon": 0.9417362622231683,
+      "error_td_promedio": 5.4399278981632975,
+      "rmse_vs_dp": 68.75640505078829,
+      "concordancia_dp": 6.018325697625989
+    },
+    {
+      "episodio": 61,
+      "recompensa_total": -120.0,
+      "pasos": 17,
+      "resultado": "gato",
+      "epsilon": 0.9407945259609451,
+      "error_td_promedio": 6.931857724221992,
+      "rmse_vs_dp": 68.75875258978816,
+      "concordancia_dp": 6.039150354019158
+    },
+    {
+      "episodio": 62,
+      "recompensa_total": -126.0,
+      "pasos": 20,
+      "resultado": "gato",
+      "epsilon": 0.9398537314349842,
+      "error_td_promedio": 6.22099585284476,
+      "rmse_vs_dp": 68.76046702792583,
+      "concordancia_dp": 6.101624323198667
+    },
+    {
+      "episodio": 63,
+      "recompensa_total": -122.0,
+      "pasos": 17,
+      "resultado": "gato",
+      "epsilon": 0.9389138777035492,
+      "error_td_promedio": 7.062325842423502,
+      "rmse_vs_dp": 68.76296880558536,
+      "concordancia_dp": 6.101624323198667
+    },
+    {
+      "episodio": 64,
+      "recompensa_total": -105.0,
+      "pasos": 6,
+      "resultado": "gato",
+      "epsilon": 0.9379749638258457,
+      "error_td_promedio": 17.59517393505183,
+      "rmse_vs_dp": 68.76483457772022,
+      "concordancia_dp": 6.080799666805498
+    },
+    {
+      "episodio": 65,
+      "recompensa_total": -131.0,
+      "pasos": 24,
+      "resultado": "gato",
+      "epsilon": 0.9370369888620198,
+      "error_td_promedio": 5.349034122522826,
+      "rmse_vs_dp": 68.76731485506652,
+      "concordancia_dp": 6.039150354019158
+    },
+    {
+      "episodio": 66,
+      "recompensa_total": -113.0,
+      "pasos": 12,
+      "resultado": "gato",
+      "epsilon": 0.9360999518731578,
+      "error_td_promedio": 9.202387884685495,
+      "rmse_vs_dp": 68.76964190428883,
+      "concordancia_dp": 6.039150354019158
+    },
+    {
+      "episodio": 67,
+      "recompensa_total": -129.0,
+      "pasos": 24,
+      "resultado": "gato",
+      "epsilon": 0.9351638519212846,
+      "error_td_promedio": 5.390473243352399,
+      "rmse_vs_dp": 68.77170353059145,
+      "concordancia_dp": 6.018325697625989
+    },
+    {
+      "episodio": 68,
+      "recompensa_total": -118.0,
+      "pasos": 18,
+      "resultado": "gato",
+      "epsilon": 0.9342286880693633,
+      "error_td_promedio": 6.431530991812462,
+      "rmse_vs_dp": 68.77377916722135,
+      "concordancia_dp": 6.039150354019158
+    },
+    {
+      "episodio": 69,
+      "recompensa_total": -127.0,
+      "pasos": 23,
+      "resultado": "gato",
+      "epsilon": 0.933294459381294,
+      "error_td_promedio": 5.529949493177036,
+      "rmse_vs_dp": 68.7761146233892,
+      "concordancia_dp": 6.0599750104123284
+    },
+    {
+      "episodio": 70,
+      "recompensa_total": -113.0,
+      "pasos": 9,
+      "resultado": "gato",
+      "epsilon": 0.9323611649219127,
+      "error_td_promedio": 12.334974172596324,
+      "rmse_vs_dp": 68.77811848668118,
+      "concordancia_dp": 6.0599750104123284
+    },
+    {
+      "episodio": 71,
+      "recompensa_total": -117.0,
+      "pasos": 13,
+      "resultado": "gato",
+      "epsilon": 0.9314288037569908,
+      "error_td_promedio": 8.732832139648536,
+      "rmse_vs_dp": 68.78017478730234,
+      "concordancia_dp": 6.101624323198667
+    },
+    {
+      "episodio": 72,
+      "recompensa_total": -124.0,
+      "pasos": 21,
+      "resultado": "gato",
+      "epsilon": 0.9304973749532338,
+      "error_td_promedio": 5.85687617076808,
+      "rmse_vs_dp": 68.78250708736128,
+      "concordancia_dp": 6.101624323198667
+    },
+    {
+      "episodio": 73,
+      "recompensa_total": -121.0,
+      "pasos": 17,
+      "resultado": "gato",
+      "epsilon": 0.9295668775782806,
+      "error_td_promedio": 7.046616475051266,
+      "rmse_vs_dp": 68.78467122950539,
+      "concordancia_dp": 6.080799666805498
+    },
+    {
+      "episodio": 74,
+      "recompensa_total": -138.0,
+      "pasos": 34,
+      "resultado": "gato",
+      "epsilon": 0.9286373107007023,
+      "error_td_promedio": 8.632639944375711,
+      "rmse_vs_dp": 68.78622299850963,
+      "concordancia_dp": 6.226572261557684
+    },
+    {
+      "episodio": 75,
+      "recompensa_total": -133.0,
+      "pasos": 24,
+      "resultado": "gato",
+      "epsilon": 0.9277086733900016,
+      "error_td_promedio": 5.654370091699672,
+      "rmse_vs_dp": 68.78849885379537,
+      "concordancia_dp": 6.226572261557684
+    },
+    {
+      "episodio": 76,
+      "recompensa_total": -115.0,
+      "pasos": 12,
+      "resultado": "gato",
+      "epsilon": 0.9267809647166116,
+      "error_td_promedio": 9.655906701058896,
+      "rmse_vs_dp": 68.79076674056887,
+      "concordancia_dp": 6.226572261557684
+    },
+    {
+      "episodio": 77,
+      "recompensa_total": -123.0,
+      "pasos": 22,
+      "resultado": "gato",
+      "epsilon": 0.925854183751895,
+      "error_td_promedio": 6.313341441635362,
+      "rmse_vs_dp": 68.79345480204593,
+      "concordancia_dp": 6.184922948771345
+    },
+    {
+      "episodio": 78,
+      "recompensa_total": -119.0,
+      "pasos": 13,
+      "resultado": "gato",
+      "epsilon": 0.9249283295681431,
+      "error_td_promedio": 9.109810051028886,
+      "rmse_vs_dp": 68.79565924529534,
+      "concordancia_dp": 6.184922948771345
+    },
+    {
+      "episodio": 79,
+      "recompensa_total": -124.0,
+      "pasos": 23,
+      "resultado": "gato",
+      "epsilon": 0.9240034012385749,
+      "error_td_promedio": 5.360105700680869,
+      "rmse_vs_dp": 68.79769453011863,
+      "concordancia_dp": 6.205747605164515
+    },
+    {
+      "episodio": 80,
+      "recompensa_total": -108.0,
+      "pasos": 9,
+      "resultado": "gato",
+      "epsilon": 0.9230793978373364,
+      "error_td_promedio": 17.456578910685334,
+      "rmse_vs_dp": 68.79992196305676,
+      "concordancia_dp": 6.205747605164515
+    },
+    {
+      "episodio": 81,
+      "recompensa_total": -115.0,
+      "pasos": 11,
+      "resultado": "gato",
+      "epsilon": 0.9221563184394991,
+      "error_td_promedio": 10.631379283529029,
+      "rmse_vs_dp": 68.80204023941376,
+      "concordancia_dp": 6.226572261557684
+    },
+    {
+      "episodio": 82,
+      "recompensa_total": -115.0,
+      "pasos": 13,
+      "resultado": "gato",
+      "epsilon": 0.9212341621210596,
+      "error_td_promedio": 8.745961899943639,
+      "rmse_vs_dp": 68.80406936806337,
+      "concordancia_dp": 6.205747605164515
+    },
+    {
+      "episodio": 83,
+      "recompensa_total": -114.0,
+      "pasos": 13,
+      "resultado": "gato",
+      "epsilon": 0.9203129279589385,
+      "error_td_promedio": 9.594609172731687,
+      "rmse_vs_dp": 68.8061827130844,
+      "concordancia_dp": 6.184922948771345
+    },
+    {
+      "episodio": 84,
+      "recompensa_total": -108.0,
+      "pasos": 7,
+      "resultado": "gato",
+      "epsilon": 0.9193926150309796,
+      "error_td_promedio": 14.935210951764478,
+      "rmse_vs_dp": 68.80828796869785,
+      "concordancia_dp": 6.184922948771345
+    },
+    {
+      "episodio": 85,
+      "recompensa_total": -108.0,
+      "pasos": 8,
+      "resultado": "gato",
+      "epsilon": 0.9184732224159486,
+      "error_td_promedio": 16.569802924387183,
+      "rmse_vs_dp": 68.81000167523379,
+      "concordancia_dp": 6.205747605164515
+    },
+    {
+      "episodio": 86,
+      "recompensa_total": -114.0,
+      "pasos": 13,
+      "resultado": "gato",
+      "epsilon": 0.9175547491935327,
+      "error_td_promedio": 8.649176558725332,
+      "rmse_vs_dp": 68.81200194984076,
+      "concordancia_dp": 6.205747605164515
+    },
+    {
+      "episodio": 87,
+      "recompensa_total": -106.0,
+      "pasos": 7,
+      "resultado": "gato",
+      "epsilon": 0.9166371944443392,
+      "error_td_promedio": 14.508176256000613,
+      "rmse_vs_dp": 68.81400850953861,
+      "concordancia_dp": 6.226572261557684
+    },
+    {
+      "episodio": 88,
+      "recompensa_total": -122.0,
+      "pasos": 16,
+      "resultado": "gato",
+      "epsilon": 0.9157205572498949,
+      "error_td_promedio": 11.572857978529946,
+      "rmse_vs_dp": 68.81577271959563,
+      "concordancia_dp": 6.247396917950853
+    },
+    {
+      "episodio": 89,
+      "recompensa_total": -123.0,
+      "pasos": 17,
+      "resultado": "gato",
+      "epsilon": 0.914804836692645,
+      "error_td_promedio": 7.752192266406803,
+      "rmse_vs_dp": 68.81804686947272,
+      "concordancia_dp": 6.289046230737193
+    },
+    {
+      "episodio": 90,
+      "recompensa_total": -106.0,
+      "pasos": 7,
+      "resultado": "gato",
+      "epsilon": 0.9138900318559524,
+      "error_td_promedio": 14.74242489729422,
+      "rmse_vs_dp": 68.81995985086728,
+      "concordancia_dp": 6.2682215743440235
+    },
+    {
+      "episodio": 91,
+      "recompensa_total": -111.0,
+      "pasos": 9,
+      "resultado": "gato",
+      "epsilon": 0.9129761418240965,
+      "error_td_promedio": 12.115838728386468,
+      "rmse_vs_dp": 68.82200983447332,
+      "concordancia_dp": 6.289046230737193
+    },
+    {
+      "episodio": 92,
+      "recompensa_total": -160.0,
+      "pasos": 53,
+      "resultado": "gato",
+      "epsilon": 0.9120631656822724,
+      "error_td_promedio": 2.9984919589302415,
+      "rmse_vs_dp": 68.82478769306624,
+      "concordancia_dp": 6.43481882548938
+    },
+    {
+      "episodio": 93,
+      "recompensa_total": -117.0,
+      "pasos": 16,
+      "resultado": "gato",
+      "epsilon": 0.9111511025165902,
+      "error_td_promedio": 7.283978325538529,
+      "rmse_vs_dp": 68.82730387692672,
+      "concordancia_dp": 6.455643481882549
+    },
+    {
+      "episodio": 94,
+      "recompensa_total": -105.0,
+      "pasos": 6,
+      "resultado": "gato",
+      "epsilon": 0.9102399514140735,
+      "error_td_promedio": 21.06306582301472,
+      "rmse_vs_dp": 68.82925581225773,
+      "concordancia_dp": 6.43481882548938
+    },
+    {
+      "episodio": 95,
+      "recompensa_total": -109.0,
+      "pasos": 9,
+      "resultado": "gato",
+      "epsilon": 0.9093297114626595,
+      "error_td_promedio": 11.861799347032072,
+      "rmse_vs_dp": 68.8312918353535,
+      "concordancia_dp": 6.43481882548938
+    },
+    {
+      "episodio": 96,
+      "recompensa_total": -110.0,
+      "pasos": 9,
+      "resultado": "gato",
+      "epsilon": 0.9084203817511969,
+      "error_td_promedio": 19.332186959023392,
+      "rmse_vs_dp": 68.83313048833335,
+      "concordancia_dp": 6.43481882548938
+    },
+    {
+      "episodio": 97,
+      "recompensa_total": -125.0,
+      "pasos": 20,
+      "resultado": "gato",
+      "epsilon": 0.9075119613694457,
+      "error_td_promedio": 5.932645927856144,
+      "rmse_vs_dp": 68.8358084346722,
+      "concordancia_dp": 6.41399416909621
+    },
+    {
+      "episodio": 98,
+      "recompensa_total": -112.0,
+      "pasos": 9,
+      "resultado": "gato",
+      "epsilon": 0.9066044494080763,
+      "error_td_promedio": 11.980132557924573,
+      "rmse_vs_dp": 68.83804507081818,
+      "concordancia_dp": 6.41399416909621
+    },
+    {
+      "episodio": 99,
+      "recompensa_total": -122.0,
+      "pasos": 19,
+      "resultado": "gato",
+      "epsilon": 0.9056978449586682,
+      "error_td_promedio": 6.409375470555278,
+      "rmse_vs_dp": 68.84002869731141,
+      "concordancia_dp": 6.455643481882549
+    },
+    {
+      "episodio": 100,
+      "recompensa_total": -118.0,
+      "pasos": 14,
+      "resultado": "gato",
+      "epsilon": 0.9047921471137096,
+      "error_td_promedio": 8.168368169083198,
+      "rmse_vs_dp": 68.8420761868402,
+      "concordancia_dp": 6.43481882548938
+    },
+    {
+      "episodio": 101,
+      "recompensa_total": -109.0,
+      "pasos": 8,
+      "resultado": "gato",
+      "epsilon": 0.9038873549665959,
+      "error_td_promedio": 12.679068792665941,
+      "rmse_vs_dp": 68.84432187996767,
+      "concordancia_dp": 6.43481882548938
+    },
+    {
+      "episodio": 102,
+      "recompensa_total": -115.0,
+      "pasos": 12,
+      "resultado": "gato",
+      "epsilon": 0.9029834676116293,
+      "error_td_promedio": 9.523275481412258,
+      "rmse_vs_dp": 68.84631973495968,
+      "concordancia_dp": 6.41399416909621
+    },
+    {
+      "episodio": 103,
+      "recompensa_total": -127.0,
+      "pasos": 22,
+      "resultado": "gato",
+      "epsilon": 0.9020804841440176,
+      "error_td_promedio": 7.739985294822671,
+      "rmse_vs_dp": 68.84876579272486,
+      "concordancia_dp": 6.43481882548938
+    },
+    {
+      "episodio": 104,
+      "recompensa_total": -131.0,
+      "pasos": 22,
+      "resultado": "gato",
+      "epsilon": 0.9011784036598737,
+      "error_td_promedio": 8.017141083958883,
+      "rmse_vs_dp": 68.85130396631627,
+      "concordancia_dp": 6.455643481882549
+    },
+    {
+      "episodio": 105,
+      "recompensa_total": -125.0,
+      "pasos": 21,
+      "resultado": "gato",
+      "epsilon": 0.9002772252562138,
+      "error_td_promedio": 6.659834859441839,
+      "rmse_vs_dp": 68.8533423722113,
+      "concordancia_dp": 6.455643481882549
+    },
+    {
+      "episodio": 106,
+      "recompensa_total": -117.0,
+      "pasos": 14,
+      "resultado": "gato",
+      "epsilon": 0.8993769480309576,
+      "error_td_promedio": 10.469417231249214,
+      "rmse_vs_dp": 68.85518978471104,
+      "concordancia_dp": 6.455643481882549
+    },
+    {
+      "episodio": 107,
+      "recompensa_total": -112.0,
+      "pasos": 10,
+      "resultado": "gato",
+      "epsilon": 0.8984775710829266,
+      "error_td_promedio": 11.217312958388018,
+      "rmse_vs_dp": 68.85700809564415,
+      "concordancia_dp": 6.455643481882549
+    },
+    {
+      "episodio": 108,
+      "recompensa_total": -110.0,
+      "pasos": 10,
+      "resultado": "gato",
+      "epsilon": 0.8975790935118436,
+      "error_td_promedio": 12.708001333583315,
+      "rmse_vs_dp": 68.85890104219548,
+      "concordancia_dp": 6.476468138275718
+    },
+    {
+      "episodio": 109,
+      "recompensa_total": -114.0,
+      "pasos": 12,
+      "resultado": "gato",
+      "epsilon": 0.8966815144183318,
+      "error_td_promedio": 12.01965224455482,
+      "rmse_vs_dp": 68.86089983768998,
+      "concordancia_dp": 6.455643481882549
+    },
+    {
+      "episodio": 110,
+      "recompensa_total": -112.0,
+      "pasos": 11,
+      "resultado": "gato",
+      "epsilon": 0.8957848329039134,
+      "error_td_promedio": 15.569928984371778,
+      "rmse_vs_dp": 68.86233055084843,
+      "concordancia_dp": 6.455643481882549
+    },
+    {
+      "episodio": 111,
+      "recompensa_total": -127.0,
+      "pasos": 24,
+      "resultado": "gato",
+      "epsilon": 0.8948890480710096,
+      "error_td_promedio": 5.317413983338665,
+      "rmse_vs_dp": 68.86495004098516,
+      "concordancia_dp": 6.455643481882549
+    },
+    {
+      "episodio": 112,
+      "recompensa_total": -126.0,
+      "pasos": 21,
+      "resultado": "gato",
+      "epsilon": 0.8939941590229386,
+      "error_td_promedio": 12.251024486221521,
+      "rmse_vs_dp": 68.86700647481409,
+      "concordancia_dp": 6.41399416909621
+    },
+    {
+      "episodio": 113,
+      "recompensa_total": -141.0,
+      "pasos": 31,
+      "resultado": "gato",
+      "epsilon": 0.8931001648639156,
+      "error_td_promedio": 5.052072802082846,
+      "rmse_vs_dp": 68.86925945800002,
+      "concordancia_dp": 6.476468138275718
+    },
+    {
+      "episodio": 114,
+      "recompensa_total": -131.0,
+      "pasos": 24,
+      "resultado": "gato",
+      "epsilon": 0.8922070646990518,
+      "error_td_promedio": 8.360283219464785,
+      "rmse_vs_dp": 68.87075046703809,
+      "concordancia_dp": 6.43481882548938
+    },
+    {
+      "episodio": 115,
+      "recompensa_total": -113.0,
+      "pasos": 13,
+      "resultado": "gato",
+      "epsilon": 0.8913148576343527,
+      "error_td_promedio": 8.483184936932085,
+      "rmse_vs_dp": 68.87271909140264,
+      "concordancia_dp": 6.43481882548938
+    },
+    {
+      "episodio": 116,
+      "recompensa_total": -124.0,
+      "pasos": 18,
+      "resultado": "gato",
+      "epsilon": 0.8904235427767183,
+      "error_td_promedio": 8.953393476084566,
+      "rmse_vs_dp": 68.87494590937429,
+      "concordancia_dp": 6.455643481882549
+    },
+    {
+      "episodio": 117,
+      "recompensa_total": -107.0,
+      "pasos": 6,
+      "resultado": "gato",
+      "epsilon": 0.8895331192339416,
+      "error_td_promedio": 16.230879136832556,
+      "rmse_vs_dp": 68.87728266948197,
+      "concordancia_dp": 6.455643481882549
+    },
+    {
+      "episodio": 118,
+      "recompensa_total": -108.0,
+      "pasos": 6,
+      "resultado": "gato",
+      "epsilon": 0.8886435861147077,
+      "error_td_promedio": 17.764522445636715,
+      "rmse_vs_dp": 68.87901378345117,
+      "concordancia_dp": 6.455643481882549
+    },
+    {
+      "episodio": 119,
+      "recompensa_total": -106.0,
+      "pasos": 7,
+      "resultado": "gato",
+      "epsilon": 0.887754942528593,
+      "error_td_promedio": 17.637561175022345,
+      "rmse_vs_dp": 68.88099196136955,
+      "concordancia_dp": 6.455643481882549
+    },
+    {
+      "episodio": 120,
+      "recompensa_total": -128.0,
+      "pasos": 23,
+      "resultado": "gato",
+      "epsilon": 0.8868671875860644,
+      "error_td_promedio": 5.663708913661366,
+      "rmse_vs_dp": 68.88341865926633,
+      "concordancia_dp": 6.455643481882549
+    },
+    {
+      "episodio": 121,
+      "recompensa_total": -119.0,
+      "pasos": 12,
+      "resultado": "gato",
+      "epsilon": 0.8859803203984784,
+      "error_td_promedio": 16.901776523283758,
+      "rmse_vs_dp": 68.88532677956009,
+      "concordancia_dp": 6.455643481882549
+    },
+    {
+      "episodio": 122,
+      "recompensa_total": -128.0,
+      "pasos": 28,
+      "resultado": "gato",
+      "epsilon": 0.88509434007808,
+      "error_td_promedio": 5.828898625386468,
+      "rmse_vs_dp": 68.88779061935273,
+      "concordancia_dp": 6.559766763848396
+    },
+    {
+      "episodio": 123,
+      "recompensa_total": -121.0,
+      "pasos": 21,
+      "resultado": "gato",
+      "epsilon": 0.8842092457380019,
+      "error_td_promedio": 7.164884089573377,
+      "rmse_vs_dp": 68.88970153058148,
+      "concordancia_dp": 6.559766763848396
+    },
+    {
+      "episodio": 124,
+      "recompensa_total": -110.0,
+      "pasos": 10,
+      "resultado": "gato",
+      "epsilon": 0.8833250364922639,
+      "error_td_promedio": 12.167119998505672,
+      "rmse_vs_dp": 68.89167695345795,
+      "concordancia_dp": 6.580591420241566
+    },
+    {
+      "episodio": 125,
+      "recompensa_total": -123.0,
+      "pasos": 20,
+      "resultado": "gato",
+      "epsilon": 0.8824417114557717,
+      "error_td_promedio": 8.534209571356516,
+      "rmse_vs_dp": 68.89403660373485,
+      "concordancia_dp": 6.6014160766347345
+    },
+    {
+      "episodio": 126,
+      "recompensa_total": -130.0,
+      "pasos": 29,
+      "resultado": "gato",
+      "epsilon": 0.8815592697443159,
+      "error_td_promedio": 7.655936859922516,
+      "rmse_vs_dp": 68.89633339089929,
+      "concordancia_dp": 6.6014160766347345
+    },
+    {
+      "episodio": 127,
+      "recompensa_total": -106.0,
+      "pasos": 5,
+      "resultado": "gato",
+      "epsilon": 0.8806777104745716,
+      "error_td_promedio": 19.85889421174909,
+      "rmse_vs_dp": 68.89853356152479,
+      "concordancia_dp": 6.6014160766347345
+    },
+    {
+      "episodio": 128,
+      "recompensa_total": -122.0,
+      "pasos": 20,
+      "resultado": "gato",
+      "epsilon": 0.8797970327640969,
+      "error_td_promedio": 6.885038144670091,
+      "rmse_vs_dp": 68.90060120390169,
+      "concordancia_dp": 6.580591420241566
+    },
+    {
+      "episodio": 129,
+      "recompensa_total": -124.0,
+      "pasos": 18,
+      "resultado": "gato",
+      "epsilon": 0.8789172357313328,
+      "error_td_promedio": 10.360696090953383,
+      "rmse_vs_dp": 68.90269011826429,
+      "concordancia_dp": 6.580591420241566
+    },
+    {
+      "episodio": 130,
+      "recompensa_total": -108.0,
+      "pasos": 8,
+      "resultado": "gato",
+      "epsilon": 0.8780383184956015,
+      "error_td_promedio": 15.260677295479484,
+      "rmse_vs_dp": 68.90461724648945,
+      "concordancia_dp": 6.622240733027905
+    },
+    {
+      "episodio": 131,
+      "recompensa_total": -113.0,
+      "pasos": 11,
+      "resultado": "gato",
+      "epsilon": 0.8771602801771059,
+      "error_td_promedio": 12.349992752328781,
+      "rmse_vs_dp": 68.90652879823479,
+      "concordancia_dp": 6.622240733027905
+    },
+    {
+      "episodio": 132,
+      "recompensa_total": -133.0,
+      "pasos": 24,
+      "resultado": "gato",
+      "epsilon": 0.8762831198969288,
+      "error_td_promedio": 12.06063777092254,
+      "rmse_vs_dp": 68.90798404164536,
+      "concordancia_dp": 6.643065389421074
+    },
+    {
+      "episodio": 133,
+      "recompensa_total": -117.0,
+      "pasos": 15,
+      "resultado": "gato",
+      "epsilon": 0.8754068367770318,
+      "error_td_promedio": 7.603435163603447,
+      "rmse_vs_dp": 68.91026967817736,
+      "concordancia_dp": 6.684714702207413
+    },
+    {
+      "episodio": 134,
+      "recompensa_total": -123.0,
+      "pasos": 19,
+      "resultado": "gato",
+      "epsilon": 0.8745314299402548,
+      "error_td_promedio": 9.204301114018934,
+      "rmse_vs_dp": 68.91234770574346,
+      "concordancia_dp": 6.705539358600583
+    },
+    {
+      "episodio": 135,
+      "recompensa_total": -118.0,
+      "pasos": 16,
+      "resultado": "gato",
+      "epsilon": 0.8736568985103146,
+      "error_td_promedio": 7.251594953083584,
+      "rmse_vs_dp": 68.91485538732252,
+      "concordancia_dp": 6.7471886713869225
+    },
+    {
+      "episodio": 136,
+      "recompensa_total": -123.0,
+      "pasos": 21,
+      "resultado": "gato",
+      "epsilon": 0.8727832416118043,
+      "error_td_promedio": 5.760747296043927,
+      "rmse_vs_dp": 68.91711378858288,
+      "concordancia_dp": 6.788837984173261
+    },
+    {
+      "episodio": 137,
+      "recompensa_total": -120.0,
+      "pasos": 18,
+      "resultado": "gato",
+      "epsilon": 0.8719104583701925,
+      "error_td_promedio": 7.524948755348053,
+      "rmse_vs_dp": 68.91958006666535,
+      "concordancia_dp": 6.8096626405664304
+    },
+    {
+      "episodio": 138,
+      "recompensa_total": -117.0,
+      "pasos": 14,
+      "resultado": "gato",
+      "epsilon": 0.8710385479118223,
+      "error_td_promedio": 9.563543660573425,
+      "rmse_vs_dp": 68.92167149315024,
+      "concordancia_dp": 6.8096626405664304
+    },
+    {
+      "episodio": 139,
+      "recompensa_total": -115.0,
+      "pasos": 13,
+      "resultado": "gato",
+      "epsilon": 0.8701675093639105,
+      "error_td_promedio": 9.277419800727333,
+      "rmse_vs_dp": 68.92387245677668,
+      "concordancia_dp": 6.8096626405664304
+    },
+    {
+      "episodio": 140,
+      "recompensa_total": -108.0,
+      "pasos": 7,
+      "resultado": "gato",
+      "epsilon": 0.8692973418545467,
+      "error_td_promedio": 14.921902961747273,
+      "rmse_vs_dp": 68.92585978575971,
+      "concordancia_dp": 6.8096626405664304
+    },
+    {
+      "episodio": 141,
+      "recompensa_total": -135.0,
+      "pasos": 26,
+      "resultado": "gato",
+      "epsilon": 0.8684280445126921,
+      "error_td_promedio": 10.696667752976424,
+      "rmse_vs_dp": 68.92711700448716,
+      "concordancia_dp": 6.788837984173261
+    },
+    {
+      "episodio": 142,
+      "recompensa_total": -117.0,
+      "pasos": 14,
+      "resultado": "gato",
+      "epsilon": 0.8675596164681794,
+      "error_td_promedio": 13.624311701269407,
+      "rmse_vs_dp": 68.92880897218107,
+      "concordancia_dp": 6.8096626405664304
+    },
+    {
+      "episodio": 143,
+      "recompensa_total": -113.0,
+      "pasos": 12,
+      "resultado": "gato",
+      "epsilon": 0.8666920568517111,
+      "error_td_promedio": 12.035189923214078,
+      "rmse_vs_dp": 68.93071944427,
+      "concordancia_dp": 6.830487296959601
+    },
+    {
+      "episodio": 144,
+      "recompensa_total": -131.0,
+      "pasos": 25,
+      "resultado": "gato",
+      "epsilon": 0.8658253647948594,
+      "error_td_promedio": 5.636581548262288,
+      "rmse_vs_dp": 68.93315821193224,
+      "concordancia_dp": 6.851311953352769
+    },
+    {
+      "episodio": 145,
+      "recompensa_total": -125.0,
+      "pasos": 17,
+      "resultado": "gato",
+      "epsilon": 0.8649595394300645,
+      "error_td_promedio": 9.3629074311461,
+      "rmse_vs_dp": 68.9351156172717,
+      "concordancia_dp": 6.913785922532279
+    },
+    {
+      "episodio": 146,
+      "recompensa_total": -106.0,
+      "pasos": 6,
+      "resultado": "gato",
+      "epsilon": 0.8640945798906344,
+      "error_td_promedio": 21.98072481194534,
+      "rmse_vs_dp": 68.93685978537964,
+      "concordancia_dp": 6.913785922532279
+    },
+    {
+      "episodio": 147,
+      "recompensa_total": -117.0,
+      "pasos": 12,
+      "resultado": "gato",
+      "epsilon": 0.8632304853107438,
+      "error_td_promedio": 10.043978916501151,
+      "rmse_vs_dp": 68.93908990049907,
+      "concordancia_dp": 6.913785922532279
+    },
+    {
+      "episodio": 148,
+      "recompensa_total": -117.0,
+      "pasos": 15,
+      "resultado": "gato",
+      "epsilon": 0.862367254825433,
+      "error_td_promedio": 8.229974689058654,
+      "rmse_vs_dp": 68.94145713700085,
+      "concordancia_dp": 6.892961266139109
+    },
+    {
+      "episodio": 149,
+      "recompensa_total": -181.0,
+      "pasos": 71,
+      "resultado": "gato",
+      "epsilon": 0.8615048875706075,
+      "error_td_promedio": 2.8376716769763948,
+      "rmse_vs_dp": 68.94492950703047,
+      "concordancia_dp": 6.997084548104956
+    },
+    {
+      "episodio": 150,
+      "recompensa_total": -109.0,
+      "pasos": 8,
+      "resultado": "gato",
+      "epsilon": 0.8606433826830369,
+      "error_td_promedio": 13.512891144904303,
+      "rmse_vs_dp": 68.94710331389997,
+      "concordancia_dp": 6.997084548104956
+    },
+    {
+      "episodio": 151,
+      "recompensa_total": -119.0,
+      "pasos": 17,
+      "resultado": "gato",
+      "epsilon": 0.8597827393003539,
+      "error_td_promedio": 7.065347843852206,
+      "rmse_vs_dp": 68.94909762496981,
+      "concordancia_dp": 7.0179092044981255
+    },
+    {
+      "episodio": 152,
+      "recompensa_total": -116.0,
+      "pasos": 13,
+      "resultado": "gato",
+      "epsilon": 0.8589229565610536,
+      "error_td_promedio": 11.166988637807073,
+      "rmse_vs_dp": 68.95089330657265,
+      "concordancia_dp": 7.038733860891296
+    },
+    {
+      "episodio": 153,
+      "recompensa_total": -112.0,
+      "pasos": 11,
+      "resultado": "gato",
+      "epsilon": 0.8580640336044925,
+      "error_td_promedio": 9.707221468649365,
+      "rmse_vs_dp": 68.95325039702065,
+      "concordancia_dp": 7.0179092044981255
+    },
+    {
+      "episodio": 154,
+      "recompensa_total": -121.0,
+      "pasos": 16,
+      "resultado": "gato",
+      "epsilon": 0.857205969570888,
+      "error_td_promedio": 8.847779616941644,
+      "rmse_vs_dp": 68.95564830397781,
+      "concordancia_dp": 7.038733860891296
+    },
+    {
+      "episodio": 155,
+      "recompensa_total": -118.0,
+      "pasos": 15,
+      "resultado": "gato",
+      "epsilon": 0.8563487636013172,
+      "error_td_promedio": 11.8400659178563,
+      "rmse_vs_dp": 68.95767634150158,
+      "concordancia_dp": 7.059558517284464
+    },
+    {
+      "episodio": 156,
+      "recompensa_total": -118.0,
+      "pasos": 14,
+      "resultado": "gato",
+      "epsilon": 0.8554924148377159,
+      "error_td_promedio": 12.9099225913113,
+      "rmse_vs_dp": 68.95924289679192,
+      "concordancia_dp": 7.059558517284464
+    },
+    {
+      "episodio": 157,
+      "recompensa_total": -132.0,
+      "pasos": 27,
+      "resultado": "gato",
+      "epsilon": 0.8546369224228781,
+      "error_td_promedio": 5.10736539283805,
+      "rmse_vs_dp": 68.9619137810259,
+      "concordancia_dp": 7.101207830070804
+    },
+    {
+      "episodio": 158,
+      "recompensa_total": -137.0,
+      "pasos": 30,
+      "resultado": "gato",
+      "epsilon": 0.8537822855004553,
+      "error_td_promedio": 6.641978252414261,
+      "rmse_vs_dp": 68.96382371734937,
+      "concordancia_dp": 7.122032486463974
+    },
+    {
+      "episodio": 159,
+      "recompensa_total": -116.0,
+      "pasos": 15,
+      "resultado": "gato",
+      "epsilon": 0.8529285032149548,
+      "error_td_promedio": 7.576775293437666,
+      "rmse_vs_dp": 68.96623527016463,
+      "concordancia_dp": 7.080383173677634
+    },
+    {
+      "episodio": 160,
+      "recompensa_total": -110.0,
+      "pasos": 9,
+      "resultado": "gato",
+      "epsilon": 0.8520755747117399,
+      "error_td_promedio": 24.2583789524925,
+      "rmse_vs_dp": 68.96752387184412,
+      "concordancia_dp": 7.080383173677634
+    },
+    {
+      "episodio": 161,
+      "recompensa_total": -108.0,
+      "pasos": 8,
+      "resultado": "gato",
+      "epsilon": 0.8512234991370281,
+      "error_td_promedio": 12.882399917103728,
+      "rmse_vs_dp": 68.96972316995088,
+      "concordancia_dp": 7.080383173677634
+    },
+    {
+      "episodio": 162,
+      "recompensa_total": -116.0,
+      "pasos": 11,
+      "resultado": "gato",
+      "epsilon": 0.8503722756378911,
+      "error_td_promedio": 14.269927611696682,
+      "rmse_vs_dp": 68.97181316832963,
+      "concordancia_dp": 7.122032486463974
+    },
+    {
+      "episodio": 163,
+      "recompensa_total": -117.0,
+      "pasos": 16,
+      "resultado": "gato",
+      "epsilon": 0.8495219033622532,
+      "error_td_promedio": 7.386278634851839,
+      "rmse_vs_dp": 68.97407065180454,
+      "concordancia_dp": 7.122032486463974
+    },
+    {
+      "episodio": 164,
+      "recompensa_total": -110.0,
+      "pasos": 9,
+      "resultado": "gato",
+      "epsilon": 0.8486723814588909,
+      "error_td_promedio": 14.701138457970687,
+      "rmse_vs_dp": 68.97571347420859,
+      "concordancia_dp": 7.122032486463974
+    },
+    {
+      "episodio": 165,
+      "recompensa_total": -116.0,
+      "pasos": 15,
+      "resultado": "gato",
+      "epsilon": 0.847823709077432,
+      "error_td_promedio": 7.615355210479788,
+      "rmse_vs_dp": 68.97750949612364,
+      "concordancia_dp": 7.122032486463974
+    },
+    {
+      "episodio": 166,
+      "recompensa_total": -116.0,
+      "pasos": 12,
+      "resultado": "gato",
+      "epsilon": 0.8469758853683546,
+      "error_td_promedio": 9.535559401001146,
+      "rmse_vs_dp": 68.97943053521149,
+      "concordancia_dp": 7.122032486463974
+    },
+    {
+      "episodio": 167,
+      "recompensa_total": -121.0,
+      "pasos": 17,
+      "resultado": "gato",
+      "epsilon": 0.8461289094829862,
+      "error_td_promedio": 8.211193328846427,
+      "rmse_vs_dp": 68.98184355805745,
+      "concordancia_dp": 7.163681799250313
+    },
+    {
+      "episodio": 168,
+      "recompensa_total": -122.0,
+      "pasos": 22,
+      "resultado": "gato",
+      "epsilon": 0.8452827805735033,
+      "error_td_promedio": 5.453824835504307,
+      "rmse_vs_dp": 68.98420678991015,
+      "concordancia_dp": 7.184506455643482
+    },
+    {
+      "episodio": 169,
+      "recompensa_total": -125.0,
+      "pasos": 23,
+      "resultado": "gato",
+      "epsilon": 0.8444374977929298,
+      "error_td_promedio": 6.925458676282091,
+      "rmse_vs_dp": 68.98645246723918,
+      "concordancia_dp": 7.122032486463974
+    },
+    {
+      "episodio": 170,
+      "recompensa_total": -108.0,
+      "pasos": 9,
+      "resultado": "gato",
+      "epsilon": 0.8435930602951368,
+      "error_td_promedio": 11.831985686510663,
+      "rmse_vs_dp": 68.98866137609215,
+      "concordancia_dp": 7.122032486463974
+    },
+    {
+      "episodio": 171,
+      "recompensa_total": -121.0,
+      "pasos": 16,
+      "resultado": "gato",
+      "epsilon": 0.8427494672348417,
+      "error_td_promedio": 7.875608660984709,
+      "rmse_vs_dp": 68.99119803768968,
+      "concordancia_dp": 7.122032486463974
+    },
+    {
+      "episodio": 172,
+      "recompensa_total": -126.0,
+      "pasos": 24,
+      "resultado": "gato",
+      "epsilon": 0.8419067177676068,
+      "error_td_promedio": 5.144373104715027,
+      "rmse_vs_dp": 68.9943453650974,
+      "concordancia_dp": 7.122032486463974
+    },
+    {
+      "episodio": 173,
+      "recompensa_total": -110.0,
+      "pasos": 9,
+      "resultado": "gato",
+      "epsilon": 0.8410648110498392,
+      "error_td_promedio": 12.144012713652373,
+      "rmse_vs_dp": 68.99636578769552,
+      "concordancia_dp": 7.142857142857142
+    },
+    {
+      "episodio": 174,
+      "recompensa_total": -115.0,
+      "pasos": 12,
+      "resultado": "gato",
+      "epsilon": 0.8402237462387894,
+      "error_td_promedio": 12.055986603614786,
+      "rmse_vs_dp": 68.99864047959385,
+      "concordancia_dp": 7.142857142857142
+    },
+    {
+      "episodio": 175,
+      "recompensa_total": -112.0,
+      "pasos": 13,
+      "resultado": "gato",
+      "epsilon": 0.8393835224925505,
+      "error_td_promedio": 8.863687115599193,
+      "rmse_vs_dp": 69.0004859961176,
+      "concordancia_dp": 7.163681799250313
+    },
+    {
+      "episodio": 176,
+      "recompensa_total": -120.0,
+      "pasos": 15,
+      "resultado": "gato",
+      "epsilon": 0.838544138970058,
+      "error_td_promedio": 15.02886767760221,
+      "rmse_vs_dp": 69.00249508410572,
+      "concordancia_dp": 7.142857142857142
+    },
+    {
+      "episodio": 177,
+      "recompensa_total": -115.0,
+      "pasos": 13,
+      "resultado": "gato",
+      "epsilon": 0.8377055948310879,
+      "error_td_promedio": 10.034184207931803,
+      "rmse_vs_dp": 69.0046903351308,
+      "concordancia_dp": 7.122032486463974
+    },
+    {
+      "episodio": 178,
+      "recompensa_total": -107.0,
+      "pasos": 7,
+      "resultado": "gato",
+      "epsilon": 0.8368678892362568,
+      "error_td_promedio": 15.157107542630845,
+      "rmse_vs_dp": 69.00651632651939,
+      "concordancia_dp": 7.101207830070804
+    },
+    {
+      "episodio": 179,
+      "recompensa_total": -119.0,
+      "pasos": 18,
+      "resultado": "gato",
+      "epsilon": 0.8360310213470206,
+      "error_td_promedio": 7.460122896190697,
+      "rmse_vs_dp": 69.00898370314039,
+      "concordancia_dp": 7.101207830070804
+    },
+    {
+      "episodio": 180,
+      "recompensa_total": -129.0,
+      "pasos": 25,
+      "resultado": "gato",
+      "epsilon": 0.8351949903256736,
+      "error_td_promedio": 7.261866456089894,
+      "rmse_vs_dp": 69.0110482340086,
+      "concordancia_dp": 7.059558517284464
+    },
+    {
+      "episodio": 181,
+      "recompensa_total": -119.0,
+      "pasos": 14,
+      "resultado": "gato",
+      "epsilon": 0.8343597953353479,
+      "error_td_promedio": 9.934552849331908,
+      "rmse_vs_dp": 69.01315693502944,
+      "concordancia_dp": 7.080383173677634
+    },
+    {
+      "episodio": 182,
+      "recompensa_total": -116.0,
+      "pasos": 12,
+      "resultado": "gato",
+      "epsilon": 0.8335254355400126,
+      "error_td_promedio": 10.539440019980075,
+      "rmse_vs_dp": 69.01534358165111,
+      "concordancia_dp": 7.080383173677634
+    },
+    {
+      "episodio": 183,
+      "recompensa_total": -129.0,
+      "pasos": 24,
+      "resultado": "gato",
+      "epsilon": 0.8326919101044725,
+      "error_td_promedio": 7.015318664941027,
+      "rmse_vs_dp": 69.01744279724677,
+      "concordancia_dp": 7.142857142857142
+    },
+    {
+      "episodio": 184,
+      "recompensa_total": -122.0,
+      "pasos": 19,
+      "resultado": "gato",
+      "epsilon": 0.831859218194368,
+      "error_td_promedio": 6.29114660090604,
+      "rmse_vs_dp": 69.01972618852011,
+      "concordancia_dp": 7.142857142857142
+    },
+    {
+      "episodio": 185,
+      "recompensa_total": -124.0,
+      "pasos": 21,
+      "resultado": "gato",
+      "epsilon": 0.8310273589761736,
+      "error_td_promedio": 8.259928130372428,
+      "rmse_vs_dp": 69.02182195017308,
+      "concordancia_dp": 7.122032486463974
+    },
+    {
+      "episodio": 186,
+      "recompensa_total": -116.0,
+      "pasos": 13,
+      "resultado": "gato",
+      "epsilon": 0.8301963316171974,
+      "error_td_promedio": 11.28273620229234,
+      "rmse_vs_dp": 69.02405161458202,
+      "concordancia_dp": 7.122032486463974
+    },
+    {
+      "episodio": 187,
+      "recompensa_total": -110.0,
+      "pasos": 9,
+      "resultado": "gato",
+      "epsilon": 0.8293661352855802,
+      "error_td_promedio": 19.472942335021028,
+      "rmse_vs_dp": 69.02589789004959,
+      "concordancia_dp": 7.122032486463974
+    },
+    {
+      "episodio": 188,
+      "recompensa_total": -116.0,
+      "pasos": 15,
+      "resultado": "gato",
+      "epsilon": 0.8285367691502946,
+      "error_td_promedio": 7.49458070991464,
+      "rmse_vs_dp": 69.02798453667921,
+      "concordancia_dp": 7.122032486463974
+    },
+    {
+      "episodio": 189,
+      "recompensa_total": -127.0,
+      "pasos": 22,
+      "resultado": "gato",
+      "epsilon": 0.8277082323811443,
+      "error_td_promedio": 10.293056379523835,
+      "rmse_vs_dp": 69.03002498223829,
+      "concordancia_dp": 7.142857142857142
+    },
+    {
+      "episodio": 190,
+      "recompensa_total": -110.0,
+      "pasos": 10,
+      "resultado": "gato",
+      "epsilon": 0.8268805241487632,
+      "error_td_promedio": 11.004575760992656,
+      "rmse_vs_dp": 69.03203831089934,
+      "concordancia_dp": 7.184506455643482
+    },
+    {
+      "episodio": 191,
+      "recompensa_total": -114.0,
+      "pasos": 12,
+      "resultado": "gato",
+      "epsilon": 0.8260536436246144,
+      "error_td_promedio": 15.607119488139668,
+      "rmse_vs_dp": 69.03356714992988,
+      "concordancia_dp": 7.184506455643482
+    },
+    {
+      "episodio": 192,
+      "recompensa_total": -126.0,
+      "pasos": 21,
+      "resultado": "gato",
+      "epsilon": 0.8252275899809898,
+      "error_td_promedio": 8.583205621318783,
+      "rmse_vs_dp": 69.03598157564518,
+      "concordancia_dp": 7.184506455643482
+    },
+    {
+      "episodio": 193,
+      "recompensa_total": -116.0,
+      "pasos": 16,
+      "resultado": "gato",
+      "epsilon": 0.8244023623910088,
+      "error_td_promedio": 9.061945019906593,
+      "rmse_vs_dp": 69.03772545889005,
+      "concordancia_dp": 7.142857142857142
+    },
+    {
+      "episodio": 194,
+      "recompensa_total": -109.0,
+      "pasos": 9,
+      "resultado": "gato",
+      "epsilon": 0.8235779600286178,
+      "error_td_promedio": 11.464153904562115,
+      "rmse_vs_dp": 69.03984177606586,
+      "concordancia_dp": 7.142857142857142
+    },
+    {
+      "episodio": 195,
+      "recompensa_total": -116.0,
+      "pasos": 14,
+      "resultado": "gato",
+      "epsilon": 0.8227543820685892,
+      "error_td_promedio": 9.360370311197002,
+      "rmse_vs_dp": 69.04206279105942,
+      "concordancia_dp": 7.184506455643482
+    },
+    {
+      "episodio": 196,
+      "recompensa_total": -119.0,
+      "pasos": 17,
+      "resultado": "gato",
+      "epsilon": 0.8219316276865206,
+      "error_td_promedio": 7.914769392967681,
+      "rmse_vs_dp": 69.04407494710918,
+      "concordancia_dp": 7.163681799250313
+    },
+    {
+      "episodio": 197,
+      "recompensa_total": -122.0,
+      "pasos": 22,
+      "resultado": "gato",
+      "epsilon": 0.8211096960588341,
+      "error_td_promedio": 6.297651745826957,
+      "rmse_vs_dp": 69.04635469963293,
+      "concordancia_dp": 7.184506455643482
+    },
+    {
+      "episodio": 198,
+      "recompensa_total": -115.0,
+      "pasos": 13,
+      "resultado": "gato",
+      "epsilon": 0.8202885863627752,
+      "error_td_promedio": 8.927724652672639,
+      "rmse_vs_dp": 69.04834206544821,
+      "concordancia_dp": 7.184506455643482
+    },
+    {
+      "episodio": 199,
+      "recompensa_total": -106.0,
+      "pasos": 7,
+      "resultado": "gato",
+      "epsilon": 0.8194682977764125,
+      "error_td_promedio": 23.4245196127992,
+      "rmse_vs_dp": 69.0501679529378,
+      "concordancia_dp": 7.163681799250313
+    },
+    {
+      "episodio": 200,
+      "recompensa_total": -122.0,
+      "pasos": 17,
+      "resultado": "gato",
+      "epsilon": 0.818648829478636,
+      "error_td_promedio": 8.054183014855472,
+      "rmse_vs_dp": 69.05265505254968,
+      "concordancia_dp": 7.163681799250313
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "algoritmo": "Q_Learning",
+  "episodios_totales": 200,
+  "epsilon_final": 0.05,
+  "V_medio_final": -0.10530011879612262
+}
