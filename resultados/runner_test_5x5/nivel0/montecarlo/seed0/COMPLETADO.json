@@ -1,0 +1,19 @@
+{
+  "algoritmo": "montecarlo",
+  "nivel": "nivel0",
+  "semilla": 0,
+  "num_episodios": 3000,
+  "tiempo_computo_segundos": 18.23495864868164,
+  "tamano_tabla_bytes": 150000,
+  "evaluacion_final": {
+    "tasa_salida": 100.0,
+    "tasa_captura": 0.0,
+    "tasa_tiempo": 0.0,
+    "recompensa_media": 87.3,
+    "pasos_medios": 11.58,
+    "giros_medios": 2.12,
+    "norm_inf_v": 124.32958486593748,
+    "rmse_v": 69.57776176155124,
+    "concordancia_greedy_pct": 43.38666666666667
+  }
+}

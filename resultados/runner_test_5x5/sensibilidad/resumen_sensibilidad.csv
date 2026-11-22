@@ -1,0 +1,9 @@
+alpha,gamma,epsilon_decay,semilla,tasa_salida,recompensa_media,pasos_medios,giros_medios,rmse_v,concordancia_greedy_pct,tiempo_seg
+0.1,0.9,lineal,0,98.00,82.3600,14.92,1.30,71.522571,42.29,6.11
+0.1,0.9,por_episodio_exponencial,0,100.00,88.5600,11.32,1.12,71.249581,43.07,6.62
+0.1,0.95,lineal,0,70.00,19.2200,37.60,4.72,71.513434,42.96,6.26
+0.1,0.95,por_episodio_exponencial,0,100.00,86.6800,13.28,1.04,71.202213,43.25,6.62
+0.2,0.9,lineal,0,100.00,86.7200,13.28,1.00,71.090927,42.32,5.21
+0.2,0.9,por_episodio_exponencial,0,100.00,84.1600,15.84,1.00,70.792688,42.37,6.04
+0.2,0.95,lineal,0,100.00,85.8400,14.08,1.08,71.061052,42.91,5.56
+0.2,0.95,por_episodio_exponencial,0,100.00,86.4800,13.52,1.00,70.683473,42.80,5.83

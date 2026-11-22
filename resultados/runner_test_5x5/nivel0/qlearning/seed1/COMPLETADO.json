@@ -1,0 +1,19 @@
+{
+  "algoritmo": "qlearning",
+  "nivel": "nivel0",
+  "semilla": 1,
+  "num_episodios": 3000,
+  "tiempo_computo_segundos": 18.39153003692627,
+  "tamano_tabla_bytes": 150000,
+  "evaluacion_final": {
+    "tasa_salida": 100.0,
+    "tasa_captura": 0.0,
+    "tasa_tiempo": 0.0,
+    "recompensa_media": 88.04,
+    "pasos_medios": 11.96,
+    "giros_medios": 1.0,
+    "norm_inf_v": 100.0,
+    "rmse_v": 70.18688396571919,
+    "concordancia_greedy_pct": 45.36
+  }
+}

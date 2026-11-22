@@ -1,0 +1,19 @@
+{
+  "algoritmo": "sarsa",
+  "nivel": "nivel0",
+  "semilla": 0,
+  "num_episodios": 3000,
+  "tiempo_computo_segundos": 18.85004687309265,
+  "tamano_tabla_bytes": 150000,
+  "evaluacion_final": {
+    "tasa_salida": 100.0,
+    "tasa_captura": 0.0,
+    "tasa_tiempo": 0.0,
+    "recompensa_media": 85.76,
+    "pasos_medios": 14.24,
+    "giros_medios": 1.0,
+    "norm_inf_v": 100.0,
+    "rmse_v": 69.9878908438387,
+    "concordancia_greedy_pct": 46.53333333333333
+  }
+}
