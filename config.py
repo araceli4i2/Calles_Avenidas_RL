@@ -82,6 +82,8 @@ class HiperparametrosConfig:
     epsilon_inicio: float
     epsilon_min: float
     epsilon_decay: str
+    mc_paso: str = "promedio"
+    alpha_schedule: str = "constante"
 
 
 @dataclass
@@ -345,12 +347,23 @@ def validar_seccion_hiperparametros(hp: Dict[str, Any]) -> HiperparametrosConfig
     if not decay:
         raise ErrorConfiguracion("La clave 'epsilon_decay' no puede estar vacía.")
 
+    # Opciones de Monte Carlo y TD(0)
+    mc_paso = "promedio"
+    if "mc" in hp and isinstance(hp["mc"], dict) and "paso" in hp["mc"]:
+        mc_paso = str(hp["mc"]["paso"]).strip()
+    elif "mc_paso" in hp:
+        mc_paso = str(hp["mc_paso"]).strip()
+
+    alpha_sched = str(hp.get("alpha_schedule", "constante")).strip()
+
     return HiperparametrosConfig(
         alpha=float(alpha),
         gamma=float(gamma),
         epsilon_inicio=float(eps_ini),
         epsilon_min=float(eps_min),
         epsilon_decay=decay,
+        mc_paso=mc_paso,
+        alpha_schedule=alpha_sched,
     )
 
 

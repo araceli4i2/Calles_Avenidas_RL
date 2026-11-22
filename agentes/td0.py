@@ -23,6 +23,7 @@ class AgenteTD0(Agente):
         politica_fija: str = "codiciosa_simple",
         gamma: Optional[float] = None,
         alpha: Optional[float] = None,
+        alpha_schedule: Optional[str] = None,
     ):
         super().__init__(entorno, nombre=f"TD0_{politica_fija}")
         self.politica_fija = politica_fija.lower()
@@ -31,9 +32,16 @@ class AgenteTD0(Agente):
         if alpha is not None:
             self.alpha = float(alpha)
 
+        self.alpha_schedule = (
+            str(alpha_schedule)
+            if alpha_schedule is not None
+            else str(getattr(self.config.hiperparametros, "alpha_schedule", "constante"))
+        )
+
         # Solo estima V(s); Q se inicializa para compatibilidad
         self.V = np.zeros(self.num_estados, dtype=np.float64)
         self.Q = np.zeros((self.num_estados, self.num_acciones), dtype=np.float64)
+        self.N_s = np.zeros(self.num_estados, dtype=np.int64)
 
     def seleccionar_accion(self, estado: Any, entrenamiento: bool = True) -> int:
         """
@@ -173,8 +181,14 @@ class AgenteTD0(Agente):
                 else:
                     objetivo = r + self.gamma * self.V[s_sig_idx]
 
+                self.N_s[s_idx] += 1
+                if self.alpha_schedule in ("1/N", "1/n", "promedio"):
+                    alpha_t = 1.0 / float(self.N_s[s_idx])
+                else:
+                    alpha_t = self.alpha
+
                 delta = objetivo - self.V[s_idx]
-                self.V[s_idx] += self.alpha * delta
+                self.V[s_idx] += alpha_t * delta
                 errores_td_ep.append(abs(delta))
 
                 obs = siguiente_obs

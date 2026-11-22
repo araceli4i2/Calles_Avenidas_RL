@@ -250,6 +250,10 @@ class RegistroMetricas:
             datos["Q"] = agente.Q
         if hasattr(agente, "V"):
             datos["V"] = agente.V
+        if hasattr(agente, "N_sa"):
+            datos["N_sa"] = agente.N_sa
+        if hasattr(agente, "N_s"):
+            datos["N_s"] = agente.N_s
 
         # Guardar estado del generador pseudoaleatorio (RNG)
         if rng_state is not None:
@@ -274,6 +278,10 @@ class RegistroMetricas:
             agente.Q[:] = datos["Q"]
         if hasattr(agente, "V") and "V" in datos:
             agente.V[:] = datos["V"]
+        if hasattr(agente, "N_sa") and "N_sa" in datos:
+            agente.N_sa[:] = datos["N_sa"]
+        if hasattr(agente, "N_s") and "N_s" in datos:
+            agente.N_s[:] = datos["N_s"]
         if "visitas" in datos:
             self.visitas[:] = datos["visitas"]
 

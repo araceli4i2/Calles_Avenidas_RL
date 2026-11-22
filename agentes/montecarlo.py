@@ -25,6 +25,7 @@ class AgenteMonteCarlo(Agente):
         epsilon_inicial: Optional[float] = None,
         epsilon_minimo: Optional[float] = None,
         epsilon_decaer: Optional[str] = None,
+        mc_paso: Optional[str] = None,
     ):
         super().__init__(entorno, nombre="Monte_Carlo")
         if gamma is not None:
@@ -38,6 +39,12 @@ class AgenteMonteCarlo(Agente):
             self.epsilon_min = float(epsilon_minimo)
         if epsilon_decaer is not None:
             self.epsilon_decay = str(epsilon_decaer)
+
+        self.mc_paso = (
+            str(mc_paso)
+            if mc_paso is not None
+            else str(getattr(self.config.hiperparametros, "mc_paso", "promedio"))
+        )
 
         # Tablas de valor acción-estado y conteo
         self.Q = np.zeros((self.num_estados, self.num_acciones), dtype=np.float64)
@@ -177,8 +184,11 @@ class AgenteMonteCarlo(Agente):
 
                 if primera_visita_indices.get((s_t, a_t)) == t:
                     self.N_sa[s_t, a_t] += 1
-                    # Tasa de aprendizaje: fija de config si alpha > 0, o 1/N
-                    tasa = self.alpha if self.alpha > 0 else (1.0 / self.N_sa[s_t, a_t])
+                    # Tasa de aprendizaje: promedio muestral (1/N) o constante (alpha)
+                    if self.mc_paso == "promedio":
+                        tasa = 1.0 / float(self.N_sa[s_t, a_t])
+                    else:
+                        tasa = self.alpha
                     error = G - self.Q[s_t, a_t]
                     self.Q[s_t, a_t] += tasa * error
                     errores_td.append(abs(error))

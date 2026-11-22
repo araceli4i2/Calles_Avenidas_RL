@@ -387,3 +387,40 @@ Se propone desacoplar el horizonte de decaimiento del número total de episodios
   - En $t = 12.000$: $\varepsilon = 0.050$.
   - De $t = 12.000$ a $30.000$: $\varepsilon = 0.050$ fijo para convergencia y explotación asintótica.
 - **Estado**: Propuesta formalizada y documentada para evaluación previa; **no aplicada en código** hasta su aprobación para la ejecución del piloto 7x7.
+
+
+---
+
+## 13. Calibración y Verificación Técnica Pre-Piloto 7x7 (Tag: piloto-v1)
+
+### 13.1 Hash Canónico de Configuración Definitivo
+Con la incorporación de los hiperparámetros `alpha_schedule: constante` y `mc: paso: promedio`:
+- **Perfil Raíz (7x7)**: `1a3d156938f04947e6104f371de74b2db8ccd02cb588d6e7a3f8681b28fccbbb`
+- **Perfil Prototipo (5x5)**: `2d6c1562c8584412207348206ec945fd2a69cd3c6d1f5d3fa2adf7688e456423`
+- **Etiqueta Git asociada**: `piloto-v1`
+
+### 13.2 Validación Rigurosa de $V^*(s_0)$ frente a Simulación (300.000 Partidas en 7x7)
+Para descartar cualquier sesgo por búsqueda oportunista de semillas (*cherry-picking*), se ejecutó un protocolo de 30 lotes independientes de 10.000 partidas cada uno (semillas 1000 a 1029):
+- $V^*(s_0) = 37.976926$
+- Distribución de puntuaciones $z$: Media de $z = +0.2707$, desviación estándar de $z = 0.9133$.
+- Lotes fuera del IC al 95 % ($|z| > 1.96$): exactamente 1 de 30 (lote 8, $z = +2.1253$), lo que representa un $3.33 \%$, plenamente consistente con el $5 \%$ esperado teóricamente bajo $H_0$.
+- **Media combinada (300.000 partidas)**: $37.980263 \pm 0.004888$ ($IC_{95\%}: [37.975375, 37.985152]$, $z = +1.3381$). $V^*(s_0)$ se encuentra estrictamente dentro del intervalo de confianza del 95 %.
+
+### 13.3 Análisis de Movimientos No-BFS del Gato frente a `prob_movimiento_aleatorio`
+- **Diagnóstico del registro previo de 79.969 "movimientos aleatorios"**: Se originó por evaluar `len(distribucion_gato) > 1` en el entorno. Dado que `prob_movimiento_aleatorio > 0`, la distribución de transición asigna probabilidad no nula a todos los vecinos en casi todo el tablero, arrojando falsamente un $80\%$ de pasos como "aleatorios".
+- **Medición directa empírica**:
+  - En **5x5** ($p_{\text{aleat}} = 0.20$): Sobre 90.000 pasos de gato, 8.331 difieren de la ruta mínima BFS ($9.26\%$, concordante con la esperanza analítica de $9.31\%$).
+  - En **7x7** ($p_{\text{aleat}} = 0.58$): Sobre 130.809 pasos de gato, 39.862 difieren de la ruta mínima BFS ($30.47\%$, concordante con la esperanza analítica de $30.34\%$).
+  - La diferencia entre $p_{\text{aleat}}$ y la tasa de movimientos no-BFS se debe a que una elección aleatoria uniforme entre $|V|$ vecinos legales tiene una probabilidad $(|V| - |BFS|)/|V|$ de no seleccionar uno de los pasos óptimos.
+
+### 13.4 Monte Carlo: Transición a Promedio Muestral ($1/N(s, a)$) y Estado 311
+- En Monte Carlo con tasa constante $\alpha = 0.1$, tras $k$ visitas que terminan en captura inmediata por recompensa $-100$, el valor decae geométricamente según $Q_k = -100(1 - (1 - \alpha)^k) = -100(1 - 0.9^k)$. Para $k = 8$, esto produce exactamente $-56.953279$.
+- Con la opción `mc.paso: promedio` ($\alpha_t = 1/N(s, a)$), el estimador calcula el retorno medio estricto: $Q(311, \text{izquierda}) = -100.000000$ exacto tras 5 visitas con captura.
+- Se incorporó la columna `acciones_suicidas_pct` en `evaluaciones.csv` para registrar el porcentaje de estados visitados donde la acción codiciosa induce captura inmediata existiendo alternativas seguras ($1.1\% - 2.0\%$ entre agentes en 5x5).
+
+### 13.5 TD(0): Comparativa de Esquemas $\alpha$ y Truncamiento
+- Con $\gamma = 0.95$ en 5x5 sobre estados con $N(s) \ge 50$:
+  - $\text{RMSE}(\alpha = 0.1 \text{ constante}) = 8.286931$.
+  - $\text{RMSE}(\alpha = 1/N(s)) = 13.791516$.
+- **Prueba sin truncamiento (`limite_pasos`: 50 vs 5000)**:
+  - $\max |V_{50}^\pi - V_{5000}^\pi| = 0.00000000$. En 5x5, la política `codiciosa_simple` concluye el episodio en menos de 15 pasos, por lo que el truncamiento a 50 pasos no introduce sesgo en la función de valor analítica.

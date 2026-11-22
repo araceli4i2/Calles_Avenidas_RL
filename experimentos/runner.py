@@ -64,7 +64,7 @@ def instanciar_agente_por_nombre(nombre_algo: str, env: CallesAvenidasEnv, **kwa
         return AgenteMonteCarlo(env, **kw)
     elif "td0" in algo or "td" in algo:
         pol_fija = "aleatoria" if "aleatoria" in algo else "codiciosa_simple"
-        kw_td0 = {k: v for k, v in kw.items() if k in ("alpha", "gamma", "config")}
+        kw_td0 = {k: v for k, v in kw.items() if k in ("alpha", "gamma", "config", "alpha_schedule")}
         return AgenteTD0(env, politica_fija=pol_fija, **kw_td0)
     else:
         raise ValueError(f"Algoritmo desconocido: {nombre_algo}")
@@ -133,6 +133,7 @@ def evaluar_desempeno_agente(
     concordancia_greedy_v10 = None
     subopt_v_s0 = None
     v_pi_eps_s0 = None
+    acciones_suicidas_pct = None
 
     s0_idx = env.codificar_estado(((0, 0), env.config.tablero.inicio_gato, 0, 0))
 
@@ -192,6 +193,36 @@ def evaluar_desempeno_agente(
                 V_pi_eps = evaluacion_politica(env, pol_eps, gamma=gamma_eval)
                 v_pi_eps_s0 = float(V_pi_eps[s0_idx])
 
+        # Acciones suicidas: % de estados visitados donde la acción codiciosa lleva a captura inmediata
+        # habiendo al menos una alternativa segura disponible
+        if visitas is not None:
+            mask_vis = visitas > 0
+            if np.any(mask_vis):
+                estados_vis = np.where(mask_vis)[0]
+                suicidas_count = 0
+                r_captura = env.config.recompensas.captura
+                for s_idx_v in estados_vis:
+                    val_acc = env.acciones_validas(s_idx_v)
+                    if len(val_acc) <= 1:
+                        continue
+                    a_elegida = pol_agente[s_idx_v]
+                    dist_elegida = env.modelo_transicion(s_idx_v, a_elegida)
+                    lleva_captura = any(prob > 0 and done and r == r_captura for prob, _, r, done in dist_elegida)
+                    if not lleva_captura:
+                        continue
+                    tiene_alternativa_segura = False
+                    for a_alt in val_acc:
+                        if a_alt == a_elegida:
+                            continue
+                        dist_alt = env.modelo_transicion(s_idx_v, a_alt)
+                        alt_es_segura = not any(prob > 0 and done and r == r_captura for prob, _, r, done in dist_alt)
+                        if alt_es_segura:
+                            tiene_alternativa_segura = True
+                            break
+                    if tiene_alternativa_segura:
+                        suicidas_count += 1
+                acciones_suicidas_pct = float((suicidas_count / len(estados_vis)) * 100.0)
+
     return {
         "tasa_salida": tasa_salida,
         "tasa_captura": tasa_captura,
@@ -210,6 +241,7 @@ def evaluar_desempeno_agente(
         "concordancia_greedy_v10_pct": concordancia_greedy_v10,
         "subopt_v_s0": subopt_v_s0,
         "v_pi_eps_s0": v_pi_eps_s0,
+        "acciones_suicidas_pct": acciones_suicidas_pct,
     }
 
 
@@ -299,6 +331,7 @@ def ejecutar_entrenamiento_con_evaluaciones(
             "concordancia_greedy_v10_pct",
             "subopt_v_s0",
             "v_pi_eps_s0",
+            "acciones_suicidas_pct",
         ])
 
     # Snapshots y Replays
@@ -373,6 +406,7 @@ def ejecutar_entrenamiento_con_evaluaciones(
                 f"{res_eval['concordancia_greedy_v10_pct']:.2f}" if res_eval['concordancia_greedy_v10_pct'] is not None else "",
                 f"{res_eval['subopt_v_s0']:.6f}" if res_eval['subopt_v_s0'] is not None else "",
                 f"{res_eval['v_pi_eps_s0']:.6f}" if res_eval['v_pi_eps_s0'] is not None else "",
+                f"{res_eval['acciones_suicidas_pct']:.2f}" if res_eval['acciones_suicidas_pct'] is not None else "",
             ])
 
         ep_actual = ep_objetivo + 1
