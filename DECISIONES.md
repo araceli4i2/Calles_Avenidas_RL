@@ -424,3 +424,29 @@ Para descartar cualquier sesgo por búsqueda oportunista de semillas (*cherry-pi
   - $\text{RMSE}(\alpha = 1/N(s)) = 13.791516$.
 - **Prueba sin truncamiento (`limite_pasos`: 50 vs 5000)**:
   - $\max |V_{50}^\pi - V_{5000}^\pi| = 0.00000000$. En 5x5, la política `codiciosa_simple` concluye el episodio en menos de 15 pasos, por lo que el truncamiento a 50 pasos no introduce sesgo en la función de valor analítica.
+
+
+---
+
+## 14. Configuración Oficial Congelada y Perfil Nivel 0 Difícil (Tag: oficial-v1)
+
+### 14.1 Hiperparámetros Oficiales Congelados
+A partir de los resultados comparativos del piloto 7x7:
+- **Calendario de Exploración**: Calendario B (`exponencial_40pct`), donde $\varepsilon$ decae exponencialmente hasta alcanzar $\varepsilon_{\min} = 0.05$ en el $40\%$ de los episodios ($t = 12.000$) y se mantiene constante en $0.05$ durante el $60\%$ restante ($18.000$ episodios).
+- **Tasa de Aprendizaje**: $\alpha = 0.1$ uniforme para todos los algoritmos.
+- **Monte Carlo**: Actualización por promedio muestral estricto $\alpha_t = 1 / N(s_t, a_t)$ (`mc.paso: promedio`).
+
+### 14.2 Perfiles y Hashes Canónicos Oficiales
+1. **Nivel 0 Estándar (`default` / `nivel0`)**:
+   - Tablero 7x7, $p_{\text{aleat}} = 0.58$, $\gamma = 0.95$, $\lim = 100$.
+   - **Hash Canónico**: `3585d24747786326a7990acc3de2a327850ac10c7ee1a93f91a72fa475982b3d`
+   - $V^*(s_0) = 37.976926$.
+2. **Nivel 0 Difícil (`nivel0_dificil`)**:
+   - Tablero 7x7, $p_{\text{aleat}} = 0.38$ (gato más voraz y determinista), $\gamma = 0.95$, $\lim = 100$.
+   - **Hash Canónico**: `527874afe9eaaa20b5777a63d7d0f1d586baa3e0bb2f10d1b892ccea984a3359`
+   - $V^*(s_0) = 37.851599$.
+   - **Calibración empírica**:
+     - Política aleatoria (10.000 partidas): Tasa de salida **$3.31\%$** (objetivo: $1\% - 15\%$).
+     - BFS con giro (10.000 partidas): Tasa de salida **$62.42\%$** (objetivo: $40\% - 80\%$).
+     - Tasa de captura de $\pi^*$: **$0.00\%$** (100% éxito en 100.000 partidas de validación).
+- **Etiqueta Git asociada**: `oficial-v1`.

@@ -330,7 +330,7 @@ hiperparametros:
   gamma: 0.95
   epsilon_inicio: 1.0
   epsilon_min: 0.05
-  epsilon_decay: por_episodio_exponencial
+  epsilon_decay: exponencial_40pct
   alpha_schedule: constante
   mc:
     paso: promedio
@@ -558,5 +558,371 @@ perfiles:
       - final
       evaluar_cada: 50
       partidas_evaluacion: 20
+    rutas:
+      resultados: resultados/
+  nivel0_dificil:
+    tablero:
+      tamano: 7
+      inicio_raton:
+      - 0
+      - 0
+      inicio_gato:
+      - 1
+      - 5
+      salida:
+      - 6
+      - 6
+      mapas:
+        A:
+        - - - 0
+            - 0
+          - - 1
+            - 0
+        - - - 0
+            - 1
+          - - 1
+            - 1
+        - - - 0
+            - 2
+          - - 1
+            - 2
+        - - - 0
+            - 3
+          - - 1
+            - 3
+        - - - 0
+            - 4
+          - - 1
+            - 4
+        - - - 0
+            - 6
+          - - 1
+            - 6
+        - - - 1
+            - 0
+          - - 2
+            - 0
+        - - - 1
+            - 2
+          - - 2
+            - 2
+        - - - 1
+            - 3
+          - - 2
+            - 3
+        - - - 1
+            - 4
+          - - 2
+            - 4
+        - - - 1
+            - 5
+          - - 2
+            - 5
+        - - - 1
+            - 6
+          - - 2
+            - 6
+        - - - 2
+            - 0
+          - - 3
+            - 0
+        - - - 2
+            - 1
+          - - 3
+            - 1
+        - - - 2
+            - 2
+          - - 3
+            - 2
+        - - - 2
+            - 3
+          - - 3
+            - 3
+        - - - 2
+            - 4
+          - - 3
+            - 4
+        - - - 2
+            - 5
+          - - 3
+            - 5
+        - - - 3
+            - 0
+          - - 4
+            - 0
+        - - - 3
+            - 2
+          - - 4
+            - 2
+        - - - 3
+            - 3
+          - - 4
+            - 3
+        - - - 3
+            - 4
+          - - 4
+            - 4
+        - - - 3
+            - 5
+          - - 4
+            - 5
+        - - - 3
+            - 6
+          - - 4
+            - 6
+        - - - 4
+            - 0
+          - - 5
+            - 0
+        - - - 4
+            - 1
+          - - 5
+            - 1
+        - - - 4
+            - 2
+          - - 5
+            - 2
+        - - - 4
+            - 4
+          - - 5
+            - 4
+        - - - 4
+            - 5
+          - - 5
+            - 5
+        - - - 5
+            - 1
+          - - 6
+            - 1
+        - - - 5
+            - 2
+          - - 6
+            - 2
+        - - - 5
+            - 3
+          - - 6
+            - 3
+        - - - 5
+            - 4
+          - - 6
+            - 4
+        - - - 5
+            - 5
+          - - 6
+            - 5
+        - - - 5
+            - 6
+          - - 6
+            - 6
+        B:
+        - - - 0
+            - 0
+          - - 0
+            - 1
+        - - - 0
+            - 2
+          - - 0
+            - 3
+        - - - 0
+            - 4
+          - - 0
+            - 5
+        - - - 0
+            - 5
+          - - 0
+            - 6
+        - - - 1
+            - 0
+          - - 1
+            - 1
+        - - - 1
+            - 1
+          - - 1
+            - 2
+        - - - 1
+            - 2
+          - - 1
+            - 3
+        - - - 1
+            - 3
+          - - 1
+            - 4
+        - - - 1
+            - 4
+          - - 1
+            - 5
+        - - - 2
+            - 0
+          - - 2
+            - 1
+        - - - 2
+            - 1
+          - - 2
+            - 2
+        - - - 2
+            - 2
+          - - 2
+            - 3
+        - - - 2
+            - 4
+          - - 2
+            - 5
+        - - - 2
+            - 5
+          - - 2
+            - 6
+        - - - 3
+            - 1
+          - - 3
+            - 2
+        - - - 3
+            - 2
+          - - 3
+            - 3
+        - - - 3
+            - 3
+          - - 3
+            - 4
+        - - - 3
+            - 4
+          - - 3
+            - 5
+        - - - 3
+            - 5
+          - - 3
+            - 6
+        - - - 4
+            - 0
+          - - 4
+            - 1
+        - - - 4
+            - 1
+          - - 4
+            - 2
+        - - - 4
+            - 2
+          - - 4
+            - 3
+        - - - 4
+            - 3
+          - - 4
+            - 4
+        - - - 4
+            - 4
+          - - 4
+            - 5
+        - - - 4
+            - 5
+          - - 4
+            - 6
+        - - - 5
+            - 0
+          - - 5
+            - 1
+        - - - 5
+            - 1
+          - - 5
+            - 2
+        - - - 5
+            - 2
+          - - 5
+            - 3
+        - - - 5
+            - 3
+          - - 5
+            - 4
+        - - - 5
+            - 4
+          - - 5
+            - 5
+        - - - 5
+            - 5
+          - - 5
+            - 6
+        - - - 6
+            - 0
+          - - 6
+            - 1
+        - - - 6
+            - 1
+          - - 6
+            - 2
+        - - - 6
+            - 3
+          - - 6
+            - 4
+        - - - 6
+            - 5
+          - - 6
+            - 6
+    giro:
+      cooldown: 4
+      costo: -3
+      consume_turno: true
+    gato:
+      politica: bfs_mapa_actual
+      prob_movimiento_aleatorio: 0.38
+      mueve_cada: 1
+    orden_turno:
+    - raton
+    - gato
+    captura:
+      misma_casilla: true
+      cruce_de_posiciones: true
+    recompensas:
+      salida: 100
+      captura: -100
+      paso: -1
+      choque_pared: -2
+      tiempo_agotado: -20
+      habilidad: -2
+    limite_pasos: 100
+    terminales:
+      tiempo_agotado: truncado
+    habilidades:
+      tunel:
+        activa: false
+        cargas: 1
+      sprint:
+        activa: false
+        cargas: 1
+    niebla:
+      activa: false
+    hiperparametros:
+      alpha: 0.1
+      gamma: 0.95
+      epsilon_inicio: 1.0
+      epsilon_min: 0.05
+      epsilon_decay: exponencial_40pct
+      alpha_schedule: constante
+      mc:
+        paso: promedio
+    experimento:
+      semillas:
+      - 0
+      - 1
+      - 2
+      - 3
+      - 4
+      - 5
+      - 6
+      - 7
+      - 8
+      - 9
+      episodios:
+        nivel0: 30000
+        nivel1: 60000
+        nivel2: 100000
+      snapshots:
+      - 1
+      - 10
+      - 100
+      - 500
+      - 1000
+      - 5000
+      - 10000
+      - final
+      evaluar_cada: 100
+      partidas_evaluacion: 100
     rutas:
       resultados: resultados/

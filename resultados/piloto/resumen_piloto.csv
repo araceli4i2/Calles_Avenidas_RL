@@ -1,0 +1,13 @@
+algoritmo,calendario,alpha,ep_salida_ge90_sostenida,tasa_salida_final,recompensa_media_final,subopt_v_s0_final,capturas_primeros_1000,capturas_ultimos_1000,v_pi_eps_s0_final
+qlearning,calA,0.1,5000,100.0,79.93,6.372383,919,15,N/A
+qlearning,calA,0.2,4000,100.0,81.15,2.812258,910,6,N/A
+qlearning,calB,0.1,5000,100.0,80.16,6.647957,923,40,N/A
+qlearning,calB,0.2,3500,100.0,79.26,5.992771,898,6,N/A
+sarsa,calA,0.1,4000,100.0,82.33,0.92527,921,0,34.5008
+sarsa,calA,0.2,3500,100.0,82.09,1.568457,914,0,33.8104
+sarsa,calB,0.1,4500,100.0,81.76,3.786058,908,1,31.4815
+sarsa,calB,0.2,3500,100.0,81.21,4.776875,894,1,30.6545
+montecarlo,calA,0.1,4000,100.0,75.59,15.881748,917,2,N/A
+montecarlo,calA,0.2,4000,100.0,75.59,15.881748,917,2,N/A
+montecarlo,calB,0.1,2500,100.0,70.2,22.070934,887,3,N/A
+montecarlo,calB,0.2,2500,100.0,70.2,22.070934,887,3,N/A

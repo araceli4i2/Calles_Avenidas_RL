@@ -57,8 +57,10 @@ def instanciar_agente_por_nombre(nombre_algo: str, env: CallesAvenidasEnv, **kwa
         kw["epsilon_decaer"] = kw.pop("epsilon_decay")
 
     if algo == "qlearning":
+        kw.pop("mc_paso", None)
         return AgenteQLearning(env, **kw)
     elif algo == "sarsa":
+        kw.pop("mc_paso", None)
         return AgenteSARSA(env, **kw)
     elif algo in ("montecarlo", "mc"):
         return AgenteMonteCarlo(env, **kw)
@@ -171,7 +173,16 @@ def evaluar_desempeno_agente(
         # Métrica V*(s0) - V^pi_agente(s0) mediante evaluación analítica exacta
         if V_ref is not None:
             gamma_eval = float(getattr(env.config.hiperparametros, "gamma", 0.95))
-            V_pi_agente = evaluacion_politica(env, pol_agente, gamma=gamma_eval)
+            if not hasattr(env, "_cached_matrices_sparse") or env._cached_matrices_sparse is None:
+                ms_c, rec_c, _ = construir_matrices_transicion_sparse(env)
+                env._cached_matrices_sparse = ms_c
+                env._cached_rec_sparse = rec_c
+            ms_c = env._cached_matrices_sparse
+            rec_c = env._cached_rec_sparse
+
+            V_pi_agente = evaluacion_politica(
+                env, pol_agente, gamma=gamma_eval, matrices_sparse=ms_c, recompensas_esperadas=rec_c
+            )
             subopt_v_s0 = float(V_ref[s0_idx] - V_pi_agente[s0_idx])
 
             # Para SARSA: evaluar analíticamente también el valor bajo su política epsilon-greedy final
@@ -190,7 +201,9 @@ def evaluar_desempeno_agente(
                         for a_val in val_acc:
                             pol_eps[s_i, a_val] = 1.0 / m_val
 
-                V_pi_eps = evaluacion_politica(env, pol_eps, gamma=gamma_eval)
+                V_pi_eps = evaluacion_politica(
+                    env, pol_eps, gamma=gamma_eval, matrices_sparse=ms_c, recompensas_esperadas=rec_c
+                )
                 v_pi_eps_s0 = float(V_pi_eps[s0_idx])
 
         # Acciones suicidas: % de estados visitados donde la acción codiciosa lleva a captura inmediata

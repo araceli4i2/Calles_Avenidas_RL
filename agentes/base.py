@@ -76,6 +76,14 @@ class Agente(ABC):
             # Tasa calculada para alcanzar exactamente epsilon_min en el episodio final
             tasa = (self.epsilon_min / self.epsilon_inicio) ** (1.0 / float(total_episodios))
             self.epsilon = max(self.epsilon_min, self.epsilon_inicio * (tasa ** float(episodio)))
+        elif self.epsilon_decay in ("exponencial_40pct", "calendario_b", "40pct", "exponencial_40_pct"):
+            # Calendario B: epsilon_min alcanzado al 40 % del entrenamiento y constante después
+            ep_limite = 0.4 * float(total_episodios)
+            if float(episodio) >= ep_limite:
+                self.epsilon = self.epsilon_min
+            else:
+                tasa = (self.epsilon_min / self.epsilon_inicio) ** (1.0 / ep_limite)
+                self.epsilon = max(self.epsilon_min, self.epsilon_inicio * (tasa ** float(episodio)))
         elif self.epsilon_decay == "lineal":
             progreso = min(1.0, float(episodio) / float(total_episodios))
             self.epsilon = self.epsilon_inicio - progreso * (self.epsilon_inicio - self.epsilon_min)
