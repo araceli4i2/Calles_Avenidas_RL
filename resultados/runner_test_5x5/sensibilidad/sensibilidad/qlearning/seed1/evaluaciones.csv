@@ -1,0 +1,3 @@
+episodio,tasa_salida,tasa_captura,tasa_tiempo,recompensa_media,pasos_medios,giros_medios,diff_v_s0,norm_inf_v,rmse_v,concordancia_greedy_pct,rmse_v_pond,concordancia_greedy_pond_pct,norm_inf_v_v10,rmse_v_v10,concordancia_greedy_v10_pct
+500,44.00,44.00,12.00,-21.1800,17.92,1.74,58.840085,100.000000,71.678465,41.01,65.710303,61.54,88.660000,64.874145,60.87
+1000,100.00,0.00,0.00,84.7600,15.24,1.00,25.721894,100.000000,70.560879,42.99,50.645807,65.57,88.788000,57.920103,63.96

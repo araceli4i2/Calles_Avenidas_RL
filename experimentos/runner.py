@@ -76,11 +76,16 @@ def evaluar_desempeno_agente(
     semilla_base: int = 999_000,
     V_ref: Optional[np.ndarray] = None,
     pol_ref: Optional[np.ndarray] = None,
+    visitas: Optional[np.ndarray] = None,
 ) -> Dict[str, Any]:
     """
     Evalúa al agente en modo codicioso determinista (epsilon=0) sobre 'num_partidas'
     utilizando semillas distintas a las de entrenamiento.
-    Calcula métricas de juego y divergencia analítica frente a DP si está disponible.
+    Calcula métricas de juego y divergencia analítica frente a DP:
+    (a) global en todo el espacio,
+    (b) ponderada por frecuencia de visitas empíricas,
+    (c) restringida a estados con >= 10 visitas,
+    y error puntual |V(s0) - V*(s0)|.
     """
     conteo = {"salida": 0, "captura": 0, "tiempo_agotado": 0}
     pasos_lista = []
@@ -119,15 +124,45 @@ def evaluar_desempeno_agente(
     norm_inf_v = None
     rmse_v = None
     concordancia_greedy = None
+    diff_v_s0 = None
+    rmse_v_pond = None
+    concordancia_greedy_pond = None
+    norm_inf_v_v10 = None
+    rmse_v_v10 = None
+    concordancia_greedy_v10 = None
+
+    s0_idx = env.codificar_estado(((0, 0), env.config.tablero.inicio_gato, 0, 0))
 
     if V_ref is not None:
         diff_v = V_agente - V_ref
         norm_inf_v = float(np.max(np.abs(diff_v)))
         rmse_v = float(np.sqrt(np.mean(diff_v ** 2)))
+        diff_v_s0 = float(abs(V_agente[s0_idx] - V_ref[s0_idx]))
+
+        if visitas is not None:
+            sum_vis = float(np.sum(visitas))
+            if sum_vis > 0:
+                p_vis = visitas / sum_vis
+                rmse_v_pond = float(np.sqrt(np.sum(p_vis * (diff_v ** 2))))
+
+            mask_v10 = visitas >= 10
+            if np.any(mask_v10):
+                norm_inf_v_v10 = float(np.max(np.abs(diff_v[mask_v10])))
+                rmse_v_v10 = float(np.sqrt(np.mean(diff_v[mask_v10] ** 2)))
 
     if pol_ref is not None:
         pol_agente = agente.obtener_politica()
         concordancia_greedy = float(np.mean(pol_agente == pol_ref) * 100.0)
+
+        if visitas is not None:
+            sum_vis = float(np.sum(visitas))
+            if sum_vis > 0:
+                p_vis = visitas / sum_vis
+                concordancia_greedy_pond = float(np.sum(p_vis * (pol_agente == pol_ref)) * 100.0)
+
+            mask_v10 = visitas >= 10
+            if np.any(mask_v10):
+                concordancia_greedy_v10 = float(np.mean(pol_agente[mask_v10] == pol_ref[mask_v10]) * 100.0)
 
     return {
         "tasa_salida": tasa_salida,
@@ -136,9 +171,15 @@ def evaluar_desempeno_agente(
         "recompensa_media": rec_media,
         "pasos_medios": pasos_medios,
         "giros_medios": giros_medios,
+        "diff_v_s0": diff_v_s0,
         "norm_inf_v": norm_inf_v,
         "rmse_v": rmse_v,
         "concordancia_greedy_pct": concordancia_greedy,
+        "rmse_v_pond": rmse_v_pond,
+        "concordancia_greedy_pond_pct": concordancia_greedy_pond,
+        "norm_inf_v_v10": norm_inf_v_v10,
+        "rmse_v_v10": rmse_v_v10,
+        "concordancia_greedy_v10_pct": concordancia_greedy_v10,
     }
 
 
@@ -217,9 +258,15 @@ def ejecutar_entrenamiento_con_evaluaciones(
             "recompensa_media",
             "pasos_medios",
             "giros_medios",
+            "diff_v_s0",
             "norm_inf_v",
             "rmse_v",
             "concordancia_greedy_pct",
+            "rmse_v_pond",
+            "concordancia_greedy_pond_pct",
+            "norm_inf_v_v10",
+            "rmse_v_v10",
+            "concordancia_greedy_v10_pct",
         ])
 
     # Snapshots y Replays
@@ -270,6 +317,7 @@ def ejecutar_entrenamiento_con_evaluaciones(
             semilla_base=888_000 + ep_objetivo * 7,
             V_ref=V_ref,
             pol_ref=pol_ref,
+            visitas=registro.visitas,
         )
 
         with open(ruta_evaluaciones_csv, "a", newline="", encoding="utf-8") as f:
@@ -282,9 +330,15 @@ def ejecutar_entrenamiento_con_evaluaciones(
                 f"{res_eval['recompensa_media']:.4f}",
                 f"{res_eval['pasos_medios']:.2f}",
                 f"{res_eval['giros_medios']:.2f}",
+                f"{res_eval['diff_v_s0']:.6f}" if res_eval['diff_v_s0'] is not None else "",
                 f"{res_eval['norm_inf_v']:.6f}" if res_eval['norm_inf_v'] is not None else "",
                 f"{res_eval['rmse_v']:.6f}" if res_eval['rmse_v'] is not None else "",
                 f"{res_eval['concordancia_greedy_pct']:.2f}" if res_eval['concordancia_greedy_pct'] is not None else "",
+                f"{res_eval['rmse_v_pond']:.6f}" if res_eval['rmse_v_pond'] is not None else "",
+                f"{res_eval['concordancia_greedy_pond_pct']:.2f}" if res_eval['concordancia_greedy_pond_pct'] is not None else "",
+                f"{res_eval['norm_inf_v_v10']:.6f}" if res_eval['norm_inf_v_v10'] is not None else "",
+                f"{res_eval['rmse_v_v10']:.6f}" if res_eval['rmse_v_v10'] is not None else "",
+                f"{res_eval['concordancia_greedy_v10_pct']:.2f}" if res_eval['concordancia_greedy_v10_pct'] is not None else "",
             ])
 
         ep_actual = ep_objetivo + 1
@@ -297,6 +351,7 @@ def ejecutar_entrenamiento_con_evaluaciones(
             semilla_base=888_000 + num_episodios * 7,
             V_ref=V_ref,
             pol_ref=pol_ref,
+            visitas=registro.visitas,
         )
 
     tiempo_total_seg = time.time() - t0_corrida

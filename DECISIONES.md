@@ -348,3 +348,42 @@ Se diseñó e implementó `OrquestadorExperimentos` en `experimentos/runner.py` 
 - **Limpieza de Entornos y Agentes Duplicados**:
   - Se archivaron formalmente los módulos redundantes (`laberinto.py`, `monte_carlo.py`, `td.py`, `q_learning.py`) en la carpeta `obsoleto/`.
   - Todos los módulos de ejecución (`entrenar.py`, `agentes/`, `dp.py`, `experimentos/runner.py`) consumen de forma unificada la única implementación canónica: `CallesAvenidasEnv` en `entornos/calles_avenidas.py`.
+
+---
+
+## 15. Análisis de la Dinámica de Exploración ($\varepsilon$-Decay) y Calibración Pre-Piloto
+
+### 15.1. Definición Actual de $\varepsilon$-Decay
+En `agentes/base.py`, el método `actualizar_epsilon(episodio, total_episodios)` implementa dos esquemas parametrizados desde `reglas.yaml`:
+
+1. **Decaimiento Exponencial por Episodio (`por_episodio_exponencial`)**:
+   Calcula analíticamente la base geométrica $\beta$ para que $\varepsilon_t$ coincida exactamente con $\varepsilon_{\min}$ en el episodio final $N_{\text{total}}$:
+   $$\beta = \left( \frac{\varepsilon_{\min}}{\varepsilon_{\text{inicio}}} \right)^{\frac{1}{N_{\text{total}}}}$$
+   $$\varepsilon_t = \max\left( \varepsilon_{\min}, \, \varepsilon_{\text{inicio}} \cdot \beta^t \right)$$
+
+2. **Decaimiento Lineal (`lineal`)**:
+   $$\varepsilon_t = \varepsilon_{\text{inicio}} - \min\left(1.0, \frac{t}{N_{\text{total}}}\right) (\varepsilon_{\text{inicio}} - \varepsilon_{\min})$$
+
+### 15.2. Evaluación Crítica de $\varepsilon_{10.000} \approx 0.368$ en Entrenamiento de 30.000 Episodios
+Para la configuración oficial de 7x7 con $N_{\text{total}} = 30.000$, $\varepsilon_{\text{inicio}} = 1.0$ y $\varepsilon_{\min} = 0.05$:
+$$\varepsilon_{10.000} = 1.0 \cdot (0.05)^{\frac{10.000}{30.000}} = (0.05)^{1/3} \approx 0.3684 \quad (\approx 36.8\%)$$
+
+**Diagnóstico sobre su idoneidad**:
+- **Inconveniente**: Un valor de $\varepsilon \approx 0.37$ en el episodio 10.000 (un tercio completo del entrenamiento) es **excesivamente exploratorio**. Significa que tras 10.000 episodios de experiencia, más de una de cada tres acciones continúa siendo completamente aleatoria.
+- **Efectos negativos en el aprendizaje**:
+  1. *Inestabilidad en algoritmos on-policy (SARSA)*: Dado que SARSA evalúa la política bajo exploración activa ($A_{t+1} \sim \pi_\varepsilon$), un $37\%$ de acciones espurias degrada persistentemente el objetivo de Bellman y distorsiona el valor de estados prometedores.
+  2. *Retardo en la estabilización de Q-Learning*: Aunque Q-Learning es off-policy (usa $\max_{a'} Q$), una exploración tan elevada introduce una gran varianza en las trayectorias de muestreo y retrasa la recolección de recompensas terminales positivas (+100 de salida).
+  3. *Penalizaciones innecesarias*: En un laberinto con un gato perseguidor activo, una acción aleatoria cerca del adversario conduce a captura inmediata, penalizando artificialmente secuencias de escape que ya habían sido descubiertas.
+
+### 15.3. Propuesta Alternativa: Decaimiento Acelerado al 40% del Entrenamiento
+Se propone desacoplar el horizonte de decaimiento del número total de episodios:
+- **Estrategia**: Concentrar la reducción de $\varepsilon$ durante el primer $40\%$ de los episodios ($t_{\text{fin\_decay}} = 0.4 \times N_{\text{total}} = 12.000$ episodios), y mantener $\varepsilon_t = \varepsilon_{\min} = 0.05$ constante durante el $60\%$ restante ($18.000$ episodios).
+- **Formulación**:
+  $$\text{Para } t \le 0.4 N_{\text{total}}: \quad \beta = \left( \frac{\varepsilon_{\min}}{\varepsilon_{\text{inicio}}} \right)^{\frac{1}{0.4 N_{\text{total}}}}, \quad \varepsilon_t = \varepsilon_{\text{inicio}} \cdot \beta^t$$
+  $$\text{Para } t > 0.4 N_{\text{total}}: \quad \varepsilon_t = \varepsilon_{\min} = 0.05$$
+- **Comportamiento resultante en 30.000 episodios**:
+  - En $t = 5.000$: $\varepsilon \approx 0.288$.
+  - En $t = 10.000$: $\varepsilon \approx 0.083$ (en vez de $0.368$).
+  - En $t = 12.000$: $\varepsilon = 0.050$.
+  - De $t = 12.000$ a $30.000$: $\varepsilon = 0.050$ fijo para convergencia y explotación asintótica.
+- **Estado**: Propuesta formalizada y documentada para evaluación previa; **no aplicada en código** hasta su aprobación para la ejecución del piloto 7x7.

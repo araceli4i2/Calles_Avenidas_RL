@@ -1,0 +1,18 @@
+{
+  "hash_sha256": "6b23d4df03d6424d8c79b0b4b2e71ce08bbecc57e32ca7a6acfe1fb78f973090",
+  "nivel": "sensibilidad",
+  "algoritmo": "qlearning",
+  "semilla": 1,
+  "num_episodios": 1000,
+  "tamano_tablero": 5,
+  "num_estados": 3750,
+  "num_acciones": 5,
+  "tamano_tabla_bytes": 150000,
+  "hiperparametros": {
+    "alpha": 0.1,
+    "gamma": 0.9,
+    "epsilon_inicio": 1.0,
+    "epsilon_min": 0.05,
+    "epsilon_decay": "lineal"
+  }
+}
