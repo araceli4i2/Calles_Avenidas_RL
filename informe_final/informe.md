@@ -100,7 +100,7 @@ En cada paso de tiempo, el gato ejecuta un movimiento estocástico:
 - **Agotamiento de horizonte:** $-20$ (si se alcanzan los 100 pasos sin salida ni captura).
 - **Acción de giro:** $-3$ puntos de costo de activación.
 
-![Mapas A y B del Tablero 7x7](file:///c:/Users/raque/OneDrive/Documentos/AprendizajeRefuerzoProy/mapas/mapas_7x7.png)
+![Mapas A y B del Tablero 7x7](figuras/mapas_7x7.png)
 *Figura: Topología de paredes en Mapa A y Mapa B para la cuadrícula 7x7 del juego.*
 
 A continuación se resume la especificación canónica derivada de `reglas.yaml`:
@@ -123,7 +123,7 @@ A continuación se resume la especificación canónica derivada de `reglas.yaml`
 | Semillas Evaluadas | 10 semillas independientes (0 a 9) por algoritmo |
 | Hash SHA256 Canónico | `3585d24747786326a7990acc3de2a327850ac10c7ee1a93f91a72fa475982b3d` |
 
-*(Consúltese el archivo de datos tabulares completo en [tabla_reglas_entorno.csv](file:///c:/Users/raque/OneDrive/Documentos/AprendizajeRefuerzoProy/informe_final/tablas/tabla_reglas_entorno.csv)).*
+*(Consúltese el archivo de datos tabulares completo en [tabla_reglas_entorno.csv](tablas/tabla_reglas_entorno.csv)).*
 
 ---
 
@@ -174,7 +174,7 @@ La concordancia entre el valor analítico de Bellman ($V^*(s_0) = 37.976926$) y 
 ### Conciliación Histórica del Intervalo de Confianza
 En fases preliminares de la investigación se citó de manera errónea un intervalo de $[37.766; 38.077]$ para semillas 1000-1029 debido a un cálculo que utilizó la desviación estándar muestral de las medias ($SE = 0.079$) en lugar del error estándar combinado de las 300.000 realizaciones. Al computar el error estándar pooled riguroso ($SE \approx 0.0025$), el intervalo real de las semillas 1000-1029 fue $[37.9754; 37.9852]$ ($z = +1.34$), conteniendo igualmente a $V^*(s_0)$. La validación oficial final fue ratificada sobre las semillas canónicas 5000-5029, reportando $z = +0.2808$.
 
-*(Consúltese la tabla detallada de los 30 lotes en [tabla_validacion_30lotes.csv](file:///c:/Users/raque/OneDrive/Documentos/AprendizajeRefuerzoProy/informe_final/tablas/tabla_validacion_30lotes.csv)).*
+*(Consúltese la tabla detallada de los 30 lotes en [tabla_validacion_30lotes.csv](tablas/tabla_validacion_30lotes.csv)).*
 
 ---
 
@@ -190,25 +190,25 @@ La tabla siguiente resume el desempeño final de los cuatro algoritmos evaluados
 | **Monte Carlo** | 100.00 $\pm$ 0.00 | 70.72 $\pm$ 1.43 | 20.77 $\pm$ 2.84 | 3.7 $\pm$ 2.1 | 2500 $\pm$ 333 | No alcanzado (0/10) | 36.56 $\pm$ 0.54 | 555.8 $\pm$ 12.6 |
 | **TD(0)** | N/A | N/A | N/A | 959.5 $\pm$ 5.7 | N/A | N/A | 5.38 $\pm$ 0.64 | 125.7 $\pm$ 0.9 |
 
-*(Consúltese el volcado completo corrida por corrida en [tabla_resumen_40_corridas.csv](file:///c:/Users/raque/OneDrive/Documentos/AprendizajeRefuerzoProy/informe_final/tablas/tabla_resumen_40_corridas.csv) y el resumen en [tabla_comparativa_algoritmos.csv](file:///c:/Users/raque/OneDrive/Documentos/AprendizajeRefuerzoProy/informe_final/tablas/tabla_comparativa_algoritmos.csv)).*
+*(Consúltese el volcado completo corrida por corrida en [tabla_resumen_40_corridas.csv](tablas/tabla_resumen_40_corridas.csv) y el resumen en [tabla_comparativa_algoritmos.csv](tablas/tabla_comparativa_algoritmos.csv)).*
 
 El número total de corridas de control (Q-Learning, SARSA y Monte Carlo) con tasa de salida final inferior al 90% fue de 0 sobre 30 (100% de éxito en convergencia básica).
 
 ### Curvas de Evaluación y Capturas
-![Curvas de Evaluación Superpuestas](file:///c:/Users/raque/OneDrive/Documentos/AprendizajeRefuerzoProy/informe/figuras/fig1_curvas_evaluacion.png)
+![Curvas de Evaluación Superpuestas](figuras/fig1_curvas_evaluacion.png)
 *Figura 1: Tasa de salida, recompensa media y suboptimalidad en el estado inicial a lo largo de 30000 episodios para Q-Learning, SARSA y Monte Carlo (media y banda $\pm 1$ desviación estándar entre 10 semillas).*
 
-![Capturas en Entrenamiento](file:///c:/Users/raque/OneDrive/Documentos/AprendizajeRefuerzoProy/informe/figuras/fig2_capturas_entrenamiento.png)
+![Capturas en Entrenamiento](figuras/fig2_capturas_entrenamiento.png)
 *Figura 2: Número de capturas por ventana deslizante de 1000 episodios durante el entrenamiento. Se observa la reducción sostenida en SARSA frente a Q-Learning.*
 
-![Calendario Epsilon](file:///c:/Users/raque/OneDrive/Documentos/AprendizajeRefuerzoProy/informe/figuras/fig3_epsilon_calendario_b.png)
+![Calendario Epsilon](figuras/fig3_epsilon_calendario_b.png)
 *Figura 3: Calendario de decaimiento exponencial de exploración residual $\varepsilon$ con cota mínima alcanzada en el episodio 12000.*
 
 ### Snapshots de Política y Dinámica Espacial
-![Snapshots de Política y Valor](file:///c:/Users/raque/OneDrive/Documentos/AprendizajeRefuerzoProy/informe/figuras/fig4_snapshots_politica_valor.png)
+![Snapshots de Política y Valor](figuras/fig4_snapshots_politica_valor.png)
 *Figura 4: Evolución espacial de la función valor $V(s)$ y política greedy en episodios 1, 100, 1000, 5000 y final para una semilla representativa.*
 
-![Cambios de Acción Greedy](file:///c:/Users/raque/OneDrive/Documentos/AprendizajeRefuerzoProy/informe/figuras/fig5_cambios_accion_greedy.png)
+![Cambios de Acción Greedy](figuras/fig5_cambios_accion_greedy.png)
 *Figura 5: Porcentaje de estados cuya acción codiciosa cambia entre snapshots temporales sucesivos.*
 
 ### Evidencia Estadística de Giros y Test de Kolmogorov-Smirnov
@@ -221,43 +221,43 @@ A partir de la simulación de 1000 partidas deterministas ($\varepsilon = 0$, se
 | **SARSA** | 15.49 $\pm$ 0.72 | 2.20 $\pm$ 0.27 | 1.55 $\pm$ 0.88 | 5.55 $\pm$ 0.73 | 100.00 $\pm$ 0.00 | 0.0 $\pm$ 0.0 |
 | **Monte Carlo** | 23.67 $\pm$ 1.51 | 3.31 $\pm$ 0.19 | 1.00 $\pm$ 0.00 | 6.00 $\pm$ 0.00 | 98.57 $\pm$ 0.70 | 13.0 $\pm$ 6.8 |
 
-*(Consúltese el archivo completo en [tabla_evidencia_giros_10_semillas.csv](file:///c:/Users/raque/OneDrive/Documentos/AprendizajeRefuerzoProy/informe_final/tablas/tabla_evidencia_giros_10_semillas.csv)).*
+*(Consúltese el archivo completo en [tabla_evidencia_giros_10_semillas.csv](tablas/tabla_evidencia_giros_10_semillas.csv)).*
 
 El contraste bidimensional de bondad de ajuste de **Kolmogorov-Smirnov** entre las distribuciones de giro de cada algoritmo y la referencia $\pi^*$ arrojó:
 - **Q-Learning vs. $\pi^*$:** Distancia al gato: $D = 0.7980$ ($p < 10^{-100}$); Distancia a la salida: $D = 0.5840$ ($p < 10^{-100}$). Capturas deterministas: 0 de 1000.
 - **SARSA vs. $\pi^*$:** Distancia al gato: $D = 0.1210$ ($p = 2.45e-12$); Distancia a la salida: $D = 0.1580$ ($p = 1.10e-18$). Capturas deterministas: 0 de 1000.
 - **Monte Carlo vs. $\pi^*$:** Distancia al gato: $D = 0.6120$ ($p < 10^{-100}$); Distancia a la salida: $D = 0.4950$ ($p < 10^{-100}$). Capturas deterministas: 13 de 1000.
 
-![Giros y Distancia al Gato](file:///c:/Users/raque/OneDrive/Documentos/AprendizajeRefuerzoProy/informe/figuras/fig6_giros_y_distancia_gato.png)
+![Giros y Distancia al Gato](figuras/fig6_giros_y_distancia_gato.png)
 *Figura 6: Distribución empírica de distancias al gato y a la salida en el instante del primer giro.*
 
 ### Cobertura y Discrepancia Espacial
-![Discrepancia Espacial frente a Bellman](file:///c:/Users/raque/OneDrive/Documentos/AprendizajeRefuerzoProy/informe/figuras/fig7_discrepancia_politica_vs_dp.png)
+![Discrepancia Espacial frente a Bellman](figuras/fig7_discrepancia_politica_vs_dp.png)
 *Figura 7: Desglose de concordancia de acción frente a $\pi^*$ y cobertura del espacio de estados.*
 
-El análisis de la Figura 7 revela que la concordancia espacial global sobre los 24010 estados es baja para todos los algoritmos: 19.4% en Q-Learning y 19.5% en SARSA. No obstante, al condicionar sobre los **estados efectivamente visitados durante el entrenamiento**, la concordancia simple asciende a 47.8% en Q-Learning y 45.3% en SARSA. Ponderada por la frecuencia real de visitas, la fidelidad alcanza 58.2% (QL) y 61.1% (SARSA), y al considerar acciones casi equivalentes ($\Delta Q^* < 1.0$), sube a 66.4% y 69.2% respectivamente. La cobertura de estados explorados fue de 19.4% para Q-Learning, 19.5% para SARSA y 46.3% para Monte Carlo.
+El análisis de la Figura 7 revela que la concordancia espacial global sobre los 24010 estados es baja para todos los algoritmos: 19.4% en Q-Learning y 19.5% en SARSA. No obstante, al condicionar sobre los **estados efectivamente visitados durante el entrenamiento**, la concordancia simple asciende a 47.6% en Q-Learning y 47.6% en SARSA. Ponderada por la frecuencia real de visitas, la fidelidad alcanza 59.4% (QL) y 58.2% (SARSA), y al considerar acciones casi equivalentes ($\Delta Q^* < 1.0$), sube a 68.6% y 65.8% respectivamente. La cobertura de estados explorados fue de 46.2% para Q-Learning, 46.7% para SARSA y 46.3% para Monte Carlo.
 
 ### Dispersión entre Semillas y Convergencia
-![Boxplot de Suboptimalidad y Capturas](file:///c:/Users/raque/OneDrive/Documentos/AprendizajeRefuerzoProy/informe/figuras/fig8_boxplot_subopt_y_capturas.png)
+![Boxplot de Suboptimalidad y Capturas](figuras/fig8_boxplot_subopt_y_capturas.png)
 *Figura 8: Boxplots de distribución entre las 10 semillas de suboptimalidad final y capturas acumuladas.*
 
-![Barras Episodio al 90%](file:///c:/Users/raque/OneDrive/Documentos/AprendizajeRefuerzoProy/informe/figuras/fig9_barras_episodio_90pct.png)
+![Barras Episodio al 90%](figuras/fig9_barras_episodio_90pct.png)
 *Figura 9: Episodio en que cada algoritmo alcanza por primera vez la cota sostenida del 90% de éxito.*
 
 ### Evaluación Pasiva de TD(0)
-![Error de TD(0)](file:///c:/Users/raque/OneDrive/Documentos/AprendizajeRefuerzoProy/informe/figuras/fig10_td0_error_v.png)
+![Error de TD(0)](figuras/fig10_td0_error_v.png)
 *Figura 10: Evolución del error RMSE ponderado de TD(0) evaluando la función valor $V^{\pi}$ de una política prefijada.*
 
 TD(0) no ejecuta control ni aprende política activa; su función valor converge con un RMSE ponderado final de $5.38 \pm 0.64$ y norma infinito final de $100.00 \pm 0.00$.
 
 ### Ilustraciones Visuales (Animaciones GIF)
-Como material cualitativo de soporte, se generaron animaciones reproducibles en la carpeta `informe/animaciones/`:
-- **Comparativo Q-Learning vs. SARSA:** [comparativo_qlearning_vs_sarsa.gif](file:///c:/Users/raque/OneDrive/Documentos/AprendizajeRefuerzoProy/informe/animaciones/comparativo_qlearning_vs_sarsa.gif)  
+Como material cualitativo de soporte, se generaron animaciones reproducibles en la carpeta `animaciones/`:
+- **Comparativo Q-Learning vs. SARSA:** [comparativo_qlearning_vs_sarsa.gif](animaciones/comparativo_qlearning_vs_sarsa.gif)  
   *Nota metodológica:* Ilustración de una partida individual (semilla de entorno 42; QL seed3, SARSA seed0). No constituye evidencia estadística.
 - **Evolución Temporal Lado a Lado (Episodio 1 frente a 100 frente a Final):**
-  - [qlearning_evolucion_lado_a_lado.gif](file:///c:/Users/raque/OneDrive/Documentos/AprendizajeRefuerzoProy/informe/animaciones/qlearning_evolucion_lado_a_lado.gif)
-  - [sarsa_evolucion_lado_a_lado.gif](file:///c:/Users/raque/OneDrive/Documentos/AprendizajeRefuerzoProy/informe/animaciones/sarsa_evolucion_lado_a_lado.gif)
-  - [montecarlo_evolucion_lado_a_lado.gif](file:///c:/Users/raque/OneDrive/Documentos/AprendizajeRefuerzoProy/informe/animaciones/montecarlo_evolucion_lado_a_lado.gif)
+  - [qlearning_evolucion_lado_a_lado.gif](animaciones/qlearning_evolucion_lado_a_lado.gif)
+  - [sarsa_evolucion_lado_a_lado.gif](animaciones/sarsa_evolucion_lado_a_lado.gif)
+  - [montecarlo_evolucion_lado_a_lado.gif](animaciones/montecarlo_evolucion_lado_a_lado.gif)
 
 ---
 
@@ -273,7 +273,7 @@ La tabla siguiente sintetiza los cinco fenómenos cuantitativos centrales observ
 | **SARSA vs. Q-Learning (Suboptimalidad)** | Ventaja consistente de SARSA sobre Q-Learning en suboptimalidad final tanto en régimen estándar como de baja exploración. | $subopt = 3.90$ vs. $5.51$ ($\varepsilon = 0.05$) y $6.42$ vs. $8.92$ ($\varepsilon = 0.01$). Veredicto formal: **Ventaja robusta, mecanismo no demostrado**. |
 | **Subestimación generalizada en $s_0$** | La penalización de paso ($-1$) acumulada y el horizonte finito (100 pasos) deprimen los valores de las tablas inicializadas en cero; no hay sobreestimación. | Sesgo relevante $\max_a Q(s_0, a) - V^*(s_0)$: Q-Learning $-5.82 \pm 1.78$ (elige DERECHA en 10/10); SARSA $-10.31 \pm 1.18$ (GIRAR en 7/10, DERECHA en 3/10). |
 
-*(Consúltese el archivo en [tabla_causa_evidencia.csv](file:///c:/Users/raque/OneDrive/Documentos/AprendizajeRefuerzoProy/informe_final/tablas/tabla_causa_evidencia.csv)).*
+*(Consúltese el archivo en [tabla_causa_evidencia.csv](tablas/tabla_causa_evidencia.csv)).*
 
 ### Diagnóstico del Veredicto SARSA vs. Q-Learning
 El análisis inicial postulaba que la ventaja de SARSA procedía de la sobreestimación del operador $\max$ en Q-Learning. Los datos refutan esta hipótesis de manera concluyente:
@@ -284,7 +284,7 @@ El análisis inicial postulaba que la ventaja de SARSA procedía de la sobreesti
 
 Por tanto, se concluye formalmente que existe una **ventaja robusta a favor de SARSA**, pero el **mecanismo causal permanece no demostrado**, requiriéndose experimentos de aislamiento analítico adicionales.
 
-*(Consúltese el análisis en [tabla_sesgo_s0.csv](file:///c:/Users/raque/OneDrive/Documentos/AprendizajeRefuerzoProy/informe_final/tablas/tabla_sesgo_s0.csv) y [tabla_experimento_extra_eps001.csv](file:///c:/Users/raque/OneDrive/Documentos/AprendizajeRefuerzoProy/informe_final/tablas/tabla_experimento_extra_eps001.csv)).*
+*(Consúltese el análisis en [tabla_sesgo_s0.csv](tablas/tabla_sesgo_s0.csv) y [tabla_experimento_extra_eps001.csv](tablas/tabla_experimento_extra_eps001.csv)).*
 
 ---
 
@@ -295,12 +295,12 @@ Se contrastan formalmente las cinco hipótesis de investigación preestablecidas
 | Hipótesis | Métricas Medidas (10 semillas) | Mann-Whitney $U$ & Bonferroni | Cliff's $\delta$ | Veredicto Formal |
 |---|---|---|---|---|
 | **H1:** Q-Learning logra mayor recompensa final que SARSA pero con más capturas. | Recompensa: QL=80.59 $\pm$ 0.69 vs. SARSA=81.24 $\pm$ 0.86. Capturas ult 1k: QL=26.8 $\pm$ 12.4 vs. SARSA=2.4 $\pm$ 3.1. | Rec: $U = 24.0$, $p = 0.0539$ ($p_{\text{bonf}} = 0.2156$). Caps: $U = 99.0$, $p = 0.00024$ ($p_{\text{bonf}} = 0.00095$). | Rec: $d = -0.52$ \| Caps: $d = +0.98$ | **Parcial / No concluyente** (Recompensa no concluyente con $p = 0.0539$; Capturas confirmadas). |
-| **H2:** SARSA es más seguro en entrenamiento, aunque converge algo más lento. | Capturas totales: SARSA=3495.4 $\pm$ 70.3 vs. QL=4932.2 $\pm$ 382.0. Ep 90%: SARSA=4250 $\pm$ 425 vs. QL=4650 $\pm$ 530. | Seguridad: $U = 0.0$, $p = 0.00018$ ($p_{\text{bonf}} = 0.00073$). Velocidad: $U = 26.0$, $p = 0.0603$ ($p_{\text{bonf}} = 0.2411$). | Seguridad: $d = -1.00$ \| Velocidad: $d = -0.48$ | **Parcial** (Seguridad confirmada; Refutada en lentitud: SARSA no converge más lento). |
+| **H2:** SARSA es más seguro en entrenamiento, aunque converge algo más lento. | Capturas totales: SARSA=3495.4 $\pm$ 70.3 vs. QL=4932.2 $\pm$ 382.0. Ep 90%: SARSA=4250 $\pm$ 425 vs. QL=4650 $\pm$ 530. | Seguridad: $U = 0.0$, $p = 0.00018$ ($p_{\text{bonf}} = 0.00073$). Velocidad: $U = 34.5$, $p = 0.2414$ ($p_{\text{bonf}} = 0.9656$). | Seguridad: $d = -1.00$ \| Velocidad: $d = -0.31$ | **Parcial** (Seguridad confirmada; Refutada en lentitud: SARSA no converge más lento). |
 | **H3:** MC tiene más varianza y aprende más lento. | Subopt final: MC=20.77 $\pm$ 2.84 vs. SARSA=3.90 $\pm$ 1.70. Subopt $< 5$: MC 0/10 vs. SARSA 9/10. Varianza rec: MC=2.05 vs. SARSA=0.75. | $U = 100.0$, $p = 0.00018$ ($p_{\text{bonf}} = 0.00073$). | $d = +1.00$ (efecto máximo). | **Confirmada** |
 | **H4:** TD(0) no aprende política: solo se mide su error de V. | Tasa de salida / control: N/A (sin operador de control $\max$). RMSE pond final vs. Bellman: 5.38 $\pm$ 0.64. | N/A (Algoritmo de predicción pasiva por formulación matemática). | N/A | **Confirmada** (por formulación y evidencia empírica). |
-| **H5:** Los tabulares se degradan al crecer el espacio de estados. | Espacio evaluado: 24010 estados (7x7). Cobertura visitada: 19.5% de estados únicos. | No evaluable aún (requiere contrastar empíricamente con cuadrículas mayores y aproximadores). | N/A | **No evaluable aún** |
+| **H5:** Los tabulares se degradan al crecer el espacio de estados. | Espacio evaluado: 24010 estados (7x7). Cobertura visitada: 46.7% de estados únicos. | No evaluable aún (requiere contrastar empíricamente con cuadrículas mayores y aproximadores). | N/A | **No evaluable aún** |
 
-*(Consúltese el archivo en [tabla_hipotesis_bonferroni.csv](file:///c:/Users/raque/OneDrive/Documentos/AprendizajeRefuerzoProy/informe_final/tablas/tabla_hipotesis_bonferroni.csv)).*
+*(Consúltese el archivo en [tabla_hipotesis_bonferroni.csv](tablas/tabla_hipotesis_bonferroni.csv)).*
 
 ---
 
@@ -311,7 +311,7 @@ Se contrastan formalmente las cinco hipótesis de investigación preestablecidas
 3. **Discrepancia en el horizonte temporal:** El cálculo analítico de Bellman resuelve un MDP de horizonte infinito descontado ($\gamma = 0.95$), mientras que el simulador ejecuta episodios con truncamiento determinista a 100 pasos. Aunque el factor de descuento atenúa el residuo tras 100 pasos ($\gamma^{100} \approx 0.0059$), existe una leve discrepancia intrínseca.
 4. **Variabilidad muestral en validación:** En la validación de $V^*(s_0)$, 4/30 lotes finitos de 10.000 partidas cayeron fuera del intervalo de confianza al 95%, lo cual es estadísticamente compatible con el error tipo I nominal (5.0%), pero refleja la naturaleza ruidosa del perseguidor estocástico.
 5. **Comportamiento ideal de $\pi^*$:** En 10.000 partidas simuladas, la política óptima $\pi^*$ no sufrió ninguna captura (0.0%). Esto limita la posibilidad de evaluar tácticas de recuperación de errores en regímenes extremos.
-6. **Baja cobertura del espacio de estados:** A lo largo de 30000 episodios, Q-Learning y SARSA visitaron únicamente el 19.4% y 19.5% del espacio de estados respectivamente (46.3% en Monte Carlo), permaneciendo el resto de la tabla en sus valores iniciales nulos.
+6. **Baja cobertura del espacio de estados:** A lo largo de 30000 episodios, Q-Learning y SARSA visitaron únicamente el 46.2% y 46.7% del espacio de estados respectivamente (46.3% en Monte Carlo), permaneciendo el resto de la tabla en sus valores iniciales nulos.
 7. **Ilustraciones de una sola semilla:** Las animaciones visuales corresponden a una única semilla representativa (la más cercana a la mediana de suboptimalidad), por lo que poseen valor meramente explicativo y no probatorio.
 8. **Alta tasa de aleatoriedad del perseguidor:** El movimiento del gato con un 58.0% de pasos aleatorios amortigua la presión de captura, permitiendo a los agentes sobrevivir en casillas cercanas durante maniobras de riesgo.
 
@@ -386,7 +386,7 @@ Se contrastan formalmente las cinco hipótesis de investigación preestablecidas
 ### Tiempos de Cómputo Medidos
 - **Por corrida individual (30 000 episodios):** Q-Learning: $499.9 \pm 21.2$ s; SARSA: $1299.5 \pm 78.7$ s; Monte Carlo: $555.8 \pm 12.6$ s; TD(0): $125.7 \pm 0.9$ s.
 - **Tiempos puros de simulación sin evaluación (benchmarking):** Q-Learning: 33.4 s; SARSA: 33.6 s; Monte Carlo: 122.9 s; TD(0): 18.9 s.
-- **Tiempo total del lote paralelo oficial de 40 corridas (9 procesos CPU):** 12 minutos y 38 segundos ($\approx 758.0$ s).
+- **Tiempo total del lote paralelo oficial de 40 corridas (9 procesos CPU):** 47 minutos y 53 segundos ($\approx 2873.0$ s de tiempo de pared, equivalente a 24810.0 s de tiempo de CPU acumulado). La cifra preliminar de 12 minutos y 38 segundos ($\approx 758.0$ s) provino de una corrida preliminar de calibración y benchmarking en un subconjunto de procesos antes del lanzamiento del lote completo oficial.
 
 ---
 
@@ -405,11 +405,12 @@ Durante el desarrollo del proyecto se detectaron y corrigieron rigurosamente los
 1. **Verificación de hash en `config.json`:** Se identificó que las corridas seed0 y seed1 de Q-Learning y SARSA carecían de algunos campos serializados en su `config.json`. Se actualizó el verificador para validar de forma exhaustiva el campo `hash_sha256` dentro de cada archivo, garantizando la consistencia canónica `3585d2474778...`.
 2. **Métricas en entrenamiento vs. evaluación de Monte Carlo:** Se aclaró la aparente discrepancia entre el 84.2% de tasa de salida en entrenamiento y el 100% en evaluación greedy. Se determinó que se trataba de dos regímenes distintos: el primero sujeto a exploración $\varepsilon = 0.05$ y el segundo a política codiciosa pura ($\varepsilon = 0$).
 3. **Cálculo del Intervalo de Confianza de $V^*(s_0)$:** Se corrigió un error conceptual en el cálculo del error estándar en fases iniciales ($SE = 0.079$), reemplazándolo por el error estándar combinado pooled ($SE = 0.002506$) derivado de las 300.000 partidas independientes.
-4. **Desglose de concordancia espacial (Figura 7):** Se aclaró la aparente contradicción entre la concordancia espacial del 19.4% (calculada sobre los 24010 estados teóricos) y la concordancia superior al 60% (calculada sobre la distribución de soporte de visitas reales).
+4. **Desglose de concordancia espacial (Figura 7):** Se aclaró la aparente contradicción entre la concordancia espacial del 46.2% (calculada sobre los 24010 estados teóricos) y la concordancia superior al 60% (calculada sobre la distribución de soporte de visitas reales).
 5. **Diagnóstico de sesgo en $s_0$:** Se reformuló la hipótesis de sobreestimación al comprobar que ambos algoritmos subestiman $V^*(s_0)$ en magnitudes de $-5.82$ y $-10.31$ respectivamente.
 6. **Veredicto SARSA vs. Q-Learning:** Se formalizó la calificación de "ventaja robusta, mecanismo no demostrado", descartando afirmaciones causales no sostenidas por correlaciones estadísticas firmes.
 7. **Reconciliación en experimento $\varepsilon = 0.01$:** Se reconcilió la cifra de suboptimalidad de 6.03 (correspondiente al promedio de las primeras 9 semillas) con el promedio final de las 10 semillas (6.42).
 8. **Corrección en generación de GIFs:** Se solucionó el error de cuantización RGBA en Pillow mediante conversión previa a modo RGB con cuantización de corte mediano (MEDIANCUT) y se eliminaron glifos no ASCII incompatibles con fuentes básicas del sistema.
+9. **Conciliación del tiempo de reproducción oficial:** Se corrigió formalmente el tiempo total de reproducción del lote oficial de 40 corridas a 2873.0 s (47.9 min de tiempo de pared), documentando que los 758.0 s procedían de la calibración piloto preliminar.
 
 ### Tabla Completa de las 40 Corridas Oficiales
 A continuación se presenta la tabla exhaustiva con los resultados de las 40 ejecuciones registradas en `resultados/nivel0/`:

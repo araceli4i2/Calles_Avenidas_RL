@@ -101,5 +101,117 @@ def main():
         print(f"VERIFICACIÓN EXITOSA: Todos los números con decimales provienen de cifras.json.")
         print(f"{ruta_verificacion} ha sido generado con tamaño: {tamano} bytes (completamente vacío).")
 
+    # 5. Auditoría de claves críticas y enteros relevantes
+    print("\n--- AUDITORÍA DE CLAVES CRÍTICAS Y ENTEROS RELEVANTES ---")
+    errores_criticos = []
+    
+    # 1. V*(s0) == 37.976926
+    v_s0 = float(cifras.get("v_opt_s0", cifras.get("v_star_s0", 0.0)))
+    if abs(v_s0 - 37.976926) > 1e-5:
+        errores_criticos.append(f"Clave crítica V*(s0) esperada 37.976926, obtenida: {v_s0}")
+    else:
+        print(f"  [OK] V*(s0) = {v_s0:.6f} coincide con 37.976926")
+        
+    # 2. Hash SHA256 inicia con 3585d247
+    h_sha = str(cifras.get("hash_sha256", ""))
+    if not h_sha.startswith("3585d247"):
+        errores_criticos.append(f"Clave crítica 'hash_sha256' esperada iniciando con 3585d247, obtenida: {h_sha}")
+    else:
+        print(f"  [OK] Hash SHA256 prefijo = {h_sha[:12]} coincide con 3585d247...")
+        
+    # 3. 24.010 estados
+    n_est = int(cifras.get("num_estados", 0))
+    if n_est != 24010:
+        errores_criticos.append(f"Clave crítica 'num_estados' esperada 24010, obtenida: {n_est}")
+    else:
+        print(f"  [OK] Número de estados = {n_est} coincide con 24.010")
+        
+    # 4. Subopt: SARSA 3.90, QL 5.51, MC 20.77
+    s_sarsa = float(cifras.get("sarsa_subopt_mean", 0.0))
+    s_ql = float(cifras.get("ql_subopt_mean", 0.0))
+    s_mc = float(cifras.get("mc_subopt_mean", 0.0))
+    if abs(s_sarsa - 3.90) > 0.01:
+        errores_criticos.append(f"Clave crítica 'sarsa_subopt_mean' esperada 3.90, obtenida: {s_sarsa}")
+    else:
+        print(f"  [OK] Subopt SARSA = {s_sarsa:.2f} coincide con 3.90")
+        
+    if abs(s_ql - 5.51) > 0.01:
+        errores_criticos.append(f"Clave crítica 'ql_subopt_mean' esperada 5.51, obtenida: {s_ql}")
+    else:
+        print(f"  [OK] Subopt Q-Learning = {s_ql:.2f} coincide con 5.51")
+        
+    if abs(s_mc - 20.77) > 0.01:
+        errores_criticos.append(f"Clave crítica 'mc_subopt_mean' esperada 20.77, obtenida: {s_mc}")
+    else:
+        print(f"  [OK] Subopt Monte Carlo = {s_mc:.2f} coincide con 20.77")
+        
+    # 5. Capturas finales (últimos 1000): SARSA 2.4, QL 26.8, MC 3.7
+    c_sarsa = float(cifras.get("sarsa_caps_ult1k_mean", -1))
+    c_ql = float(cifras.get("ql_caps_ult1k_mean", -1))
+    c_mc = float(cifras.get("mc_caps_ult1k_mean", -1))
+    if abs(c_sarsa - 2.4) > 0.01:
+        errores_criticos.append(f"Clave crítica 'sarsa_caps_ult1k_mean' esperada 2.4, obtenida: {c_sarsa}")
+    else:
+        print(f"  [OK] Capturas finales SARSA = {c_sarsa:.1f} coincide con 2.4")
+        
+    if abs(c_ql - 26.8) > 0.01:
+        errores_criticos.append(f"Clave crítica 'ql_caps_ult1k_mean' esperada 26.8, obtenida: {c_ql}")
+    else:
+        print(f"  [OK] Capturas finales Q-Learning = {c_ql:.1f} coincide con 26.8")
+        
+    if abs(c_mc - 3.7) > 0.01:
+        errores_criticos.append(f"Clave crítica 'mc_caps_ult1k_mean' esperada 3.7, obtenida: {c_mc}")
+    else:
+        print(f"  [OK] Capturas finales Monte Carlo = {c_mc:.1f} coincide con 3.7")
+        
+    # 6. MC evidencia de salida: 98.57% ± 0.70%
+    mc_sal_mean = float(cifras.get("mc_evid_salida_mean", 0.0))
+    mc_sal_std = float(cifras.get("mc_evid_salida_std", 0.0))
+    if abs(mc_sal_mean - 98.57) > 0.01 or abs(mc_sal_std - 0.70) > 0.01:
+        errores_criticos.append(f"Clave crítica MC evidencia salida esperada 98.57% ± 0.70%, obtenida: {mc_sal_mean}% ± {mc_sal_std}%")
+    else:
+        print(f"  [OK] MC evidencia salida codiciosa = {mc_sal_mean:.2f}% ± {mc_sal_std:.2f}% coincide con 98.57% ± 0.70%")
+
+    # 7. Enteros relevantes
+    enteros_esperados = {
+        "num_estados": 24010,
+        "episodios_totales": 30000,
+        "eps_ep_decay": 12000,
+        "tamano_tablero": 7,
+        "num_acciones": 5,
+        "cooldown_giro": 4,
+        "rec_giro": -3,
+        "horizonte_max": 100,
+        "total_corridas": 40,
+        "semillas_por_algo": 10
+    }
+    for k, v_esp in enteros_esperados.items():
+        v_act = int(float(cifras.get(k, -9999)))
+        if v_act != v_esp:
+            errores_criticos.append(f"Entero relevante '{k}' esperado {v_esp}, obtenido {v_act}")
+        else:
+            print(f"  [OK] Entero '{k}' = {v_act}")
+            
+    # Verificar total de corridas en tabla_resumen_40_corridas.csv
+    p_tab40 = dir_informe / "tablas" / "tabla_resumen_40_corridas.csv"
+    if p_tab40.exists():
+        import csv
+        with open(p_tab40, "r", encoding="utf-8") as f:
+            n_filas = len(list(csv.DictReader(f)))
+        if n_filas != 40:
+            errores_criticos.append(f"Número de filas en {p_tab40.name} esperado 40, obtenido {n_filas}")
+        else:
+            print(f"  [OK] Filas en tabla_resumen_40_corridas.csv = {n_filas}")
+    else:
+        errores_criticos.append(f"No se encontró archivo {p_tab40}")
+        
+    if errores_criticos:
+        print(f"\nFALLO EN AUDITORÍA DE CLAVES CRÍTICAS ({len(errores_criticos)} errores):")
+        for err in errores_criticos:
+            print(f"  - {err}")
+        sys.exit(1)
+    else:
+        print("\nAUDITORÍA DE CLAVES CRÍTICAS: EXITOSA. Todos los valores coinciden con los esperados.")
+
 if __name__ == "__main__":
     main()

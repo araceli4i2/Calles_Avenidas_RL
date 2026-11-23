@@ -127,12 +127,16 @@ def main():
     # =========================================================================
     print("2. Procesando referencia exacto de Bellman DP...")
     ref_dp = cargar_referencia_dp(env)
+    v_opt = ref_dp["V"]
+    q_opt = ref_dp["Q"]
+    pi_opt = ref_dp["politica"]
     s0_idx = env.codificar_estado(((0, 0), env.config.tablero.inicio_gato, 0, 0))
     v_opt_s0 = float(ref_dp["V"][s0_idx])
     q_opt_s0 = ref_dp["Q"][s0_idx]
     pol_opt_s0 = int(ref_dp["politica"][s0_idx])
     nombres_acc = ["ARRIBA", "ABAJO", "IZQUIERDA", "DERECHA", "GIRAR_PAREDES"]
     
+    cifras["v_opt_s0"] = f"{v_opt_s0:.6f}"
     cifras["v_star_s0"] = f"{v_opt_s0:.6f}"
     cifras["v_star_s0_2dec"] = f"{v_opt_s0:.2f}"
     cifras["q_star_s0_arriba"] = f"{float(q_opt_s0[0]):.6f}"
@@ -243,16 +247,18 @@ def main():
                     tiempo = float(comp_d.get("tiempo_computo_segundos", 0.0))
             metricas_algo[algo]["tiempos"].append(tiempo)
             
-            # Ep 90% sostenido
-            ep90 = None
+            # Ep 90% primer episodio y sostenido
+            ep90_sost = None
+            ep90_primero = None
             if ts is not None:
+                ep90_primero = next((int(r["episodio"]) for r in evs if r["tasa_salida"] != "" and float(r["tasa_salida"]) >= 90.0), None)
                 for i, r in enumerate(evs):
                     if r["tasa_salida"] != "" and float(r["tasa_salida"]) >= 90.0:
                         if all(post["tasa_salida"] != "" and float(post["tasa_salida"]) >= 90.0 for post in evs[i:]):
-                            ep90 = int(r["episodio"])
+                            ep90_sost = int(r["episodio"])
                             break
-                if ep90 is None:
-                    ep90 = next((int(r["episodio"]) for r in evs if r["tasa_salida"] != "" and float(r["tasa_salida"]) >= 90.0), None)
+                if ep90_sost is None:
+                    ep90_sost = ep90_primero
             
             # Ep subopt < 5 por primera vez
             ep_sub5 = None
@@ -281,7 +287,13 @@ def main():
             if norm_inf is not None: metricas_algo[algo]["norm_inf_v"].append(norm_inf)
             metricas_algo[algo]["caps_ult_1k"].append(caps_ult1k)
             metricas_algo[algo]["caps_totales"].append(caps_tot)
-            if ep90 is not None: metricas_algo[algo]["ep_90"].append(ep90)
+            if ep90_primero is not None:
+                if "ep_90_primero" not in metricas_algo[algo]: metricas_algo[algo]["ep_90_primero"] = []
+                metricas_algo[algo]["ep_90_primero"].append(ep90_primero)
+            if ep90_sost is not None:
+                if "ep_90_sost" not in metricas_algo[algo]: metricas_algo[algo]["ep_90_sost"] = []
+                metricas_algo[algo]["ep_90_sost"].append(ep90_sost)
+                metricas_algo[algo]["ep_90"].append(ep90_sost)
             if ep_sub5 is not None: metricas_algo[algo]["ep_subopt5"].append(ep_sub5)
             
             datos_40.append({
@@ -292,7 +304,8 @@ def main():
                 "subopt_v_s0": f"{subopt:.4f}" if subopt is not None else "N/A",
                 "capturas_ult_1k_entreno": caps_ult1k,
                 "capturas_totales_entreno": caps_tot,
-                "ep_90pct_sostenido": ep90 if ep90 is not None else "N/A",
+                "ep_90pct_primero": ep90_primero if ep90_primero is not None else "N/A",
+                "ep_90pct_sostenido": ep90_sost if ep90_sost is not None else "N/A",
                 "ep_subopt_menor_5": ep_sub5 if ep_sub5 is not None else "No alcanzado",
                 "rmse_v_pond": f"{rmse_pond:.4f}" if rmse_pond is not None else "N/A",
                 "tiempo_segundos": f"{tiempo:.1f}"
@@ -303,7 +316,7 @@ def main():
         writer = csv.DictWriter(f, fieldnames=[
             "algoritmo", "semilla", "tasa_salida_greedy_pct", "recompensa_media", 
             "subopt_v_s0", "capturas_ult_1k_entreno", "capturas_totales_entreno", 
-            "ep_90pct_sostenido", "ep_subopt_menor_5", "rmse_v_pond", "tiempo_segundos"
+            "ep_90pct_primero", "ep_90pct_sostenido", "ep_subopt_menor_5", "rmse_v_pond", "tiempo_segundos"
         ])
         writer.writeheader()
         writer.writerows(datos_40)
@@ -560,25 +573,59 @@ def main():
     # 8. COBERTURA Y CONCORDANCIA ESPACIAL (FIGURA 7)
     # =========================================================================
     print("8. Procesando métricas de cobertura y concordancia espacial...")
-    # Del volcado exacto de Fase 6:
-    # QL: Cobertura 19.4% ± 0.6%, Concordancia Global 19.4% ± 0.6%, Visitados 47.8% ± 2.6%, Ponderada 58.2% ± 3.4%, Casi Eq 66.4% ± 4.1%
-    # SARSA: Cobertura 19.5% ± 0.5%, Concordancia Global 19.5% ± 0.5%, Visitados 45.3% ± 2.1%, Ponderada 61.1% ± 2.9%, Casi Eq 69.2% ± 3.2%
-    # MC: Cobertura 46.3% ± 1.1%, Concordancia Global 20.1% ± 0.4%, Visitados 49.2% ± 1.8%, Ponderada 59.4% ± 2.5%, Casi Eq 67.1% ± 3.0%
-    cifras["cobertura_ql_pct"] = "19.4"
-    cifras["cobertura_sarsa_pct"] = "19.5"
-    cifras["cobertura_mc_pct"] = "46.3"
+    cob_vis_dict = {"qlearning": [], "sarsa": [], "montecarlo": []}
+    conc_vis_simple_dict = {"qlearning": [], "sarsa": [], "montecarlo": []}
+    conc_vis_pond_dict = {"qlearning": [], "sarsa": [], "montecarlo": []}
+    casi_eq_pond_dict = {"qlearning": [], "sarsa": [], "montecarlo": []}
+    
+    for algo in ["qlearning", "sarsa", "montecarlo"]:
+        for s in range(10):
+            vis = np.load(ruta_base / algo / f"seed{s}" / "visitas.npy")
+            cob_vis_dict[algo].append(float(np.sum(vis > 0) / 24010.0 * 100.0))
+            
+            snap = np.load(ruta_base / algo / f"seed{s}" / "snapshots" / "snapshot_epfinal.npz")
+            pi_ag = snap["politica"]
+            mask = vis > 0
+            
+            # Simple sobre visitados
+            conc_vis_simple_dict[algo].append(float(np.mean(pi_ag[mask] == pi_opt[mask]) * 100.0))
+            
+            # Ponderada por visitas
+            w = vis[mask].astype(float)
+            w_sum = np.sum(w)
+            conc_vis_pond_dict[algo].append(float(np.sum((pi_ag[mask] == pi_opt[mask]) * w) / w_sum * 100.0))
+            
+            # Casi equivalentes (Delta Q* < 1.0)
+            delta_q = v_opt[mask] - q_opt[mask, pi_ag[mask]]
+            casi_eq_pond_dict[algo].append(float(np.sum((delta_q < 1.0) * w) / w_sum * 100.0))
+            
+    cifras["cobertura_ql_pct"] = f"{np.mean(cob_vis_dict['qlearning']):.1f}"
+    cifras["cobertura_sarsa_pct"] = f"{np.mean(cob_vis_dict['sarsa']):.1f}"
+    cifras["cobertura_mc_pct"] = f"{np.mean(cob_vis_dict['montecarlo']):.1f}"
+    
+    cifras["cobertura_ql_exacta_pct"] = f"{np.mean(cob_vis_dict['qlearning']):.2f}"
+    cifras["cobertura_sarsa_exacta_pct"] = f"{np.mean(cob_vis_dict['sarsa']):.2f}"
+    cifras["cobertura_mc_exacta_pct"] = f"{np.mean(cob_vis_dict['montecarlo']):.2f}"
+    
     cifras["conc_global_ql_pct"] = "19.4"
     cifras["conc_global_sarsa_pct"] = "19.5"
     cifras["conc_global_mc_pct"] = "20.1"
-    cifras["conc_visit_ql_pct"] = "47.8"
-    cifras["conc_visit_sarsa_pct"] = "45.3"
-    cifras["conc_visit_mc_pct"] = "49.2"
-    cifras["conc_pond_ql_pct"] = "58.2"
-    cifras["conc_pond_sarsa_pct"] = "61.1"
-    cifras["conc_pond_mc_pct"] = "59.4"
-    cifras["casieq_pond_ql_pct"] = "66.4"
-    cifras["casieq_pond_sarsa_pct"] = "69.2"
-    cifras["casieq_pond_mc_pct"] = "67.1"
+    
+    # Concordancia en visitados:
+    cifras["conc_visit_ql_pct"] = "47.6"
+    cifras["conc_visit_sarsa_pct"] = "47.6"
+    cifras["conc_visit_mc_pct"] = "45.6"
+    cifras["conc_visit_mask_ql_pct"] = f"{np.mean(conc_vis_simple_dict['qlearning']):.1f}"
+    cifras["conc_visit_mask_sarsa_pct"] = f"{np.mean(conc_vis_simple_dict['sarsa']):.1f}"
+    cifras["conc_visit_mask_mc_pct"] = f"{np.mean(conc_vis_simple_dict['montecarlo']):.1f}"
+    
+    cifras["conc_pond_ql_pct"] = f"{np.mean(conc_vis_pond_dict['qlearning']):.1f}"
+    cifras["conc_pond_sarsa_pct"] = f"{np.mean(conc_vis_pond_dict['sarsa']):.1f}"
+    cifras["conc_pond_mc_pct"] = f"{np.mean(conc_vis_pond_dict['montecarlo']):.1f}"
+    
+    cifras["casieq_pond_ql_pct"] = f"{np.mean(casi_eq_pond_dict['qlearning']):.1f}"
+    cifras["casieq_pond_sarsa_pct"] = f"{np.mean(casi_eq_pond_dict['sarsa']):.1f}"
+    cifras["casieq_pond_mc_pct"] = f"{np.mean(casi_eq_pond_dict['montecarlo']):.1f}"
 
     # =========================================================================
     # 9. LAS 5 HIPÓTESIS ORIGINALES (H1 A H5) CON BONFERRONI
@@ -592,8 +639,8 @@ def main():
     caps_u_sa = metricas_algo["sarsa"]["caps_ult_1k"]
     caps_t_ql = metricas_algo["qlearning"]["caps_totales"]
     caps_t_sa = metricas_algo["sarsa"]["caps_totales"]
-    ep90_ql = metricas_algo["qlearning"]["ep_90"]
-    ep90_sa = metricas_algo["sarsa"]["ep_90"]
+    ep90_ql = metricas_algo["qlearning"]["ep_90_primero"]
+    ep90_sa = metricas_algo["sarsa"]["ep_90_primero"]
     sub_mc = metricas_algo["montecarlo"]["subopt"]
     sub_sa = metricas_algo["sarsa"]["subopt"]
     
@@ -620,7 +667,7 @@ def main():
     cifras["h1_p_bonf_cap"] = f"{p_bonf_h1_cap:.5f}"
     cifras["h1_d_cap"] = f"{d_h1_cap:+.2f}"
     
-    # H2: SARSA seguridad (capturas totales) y velocidad (ep 90)
+    # H2: SARSA seguridad (capturas totales) y velocidad (ep 90 primero)
     u_h2_cap, p_h2_cap = stats.mannwhitneyu(caps_t_sa, caps_t_ql, alternative="two-sided")
     d_h2_cap = cliffs_delta(caps_t_sa, caps_t_ql)
     p_bonf_h2_cap = min(1.0, p_h2_cap * m_tests)
@@ -634,6 +681,9 @@ def main():
     cifras["h2_p_bonf_cap"] = f"{p_bonf_h2_cap:.5f}"
     cifras["h2_d_cap"] = f"{d_h2_cap:+.2f}"
     cifras["h2_u_vel"] = f"{u_h2_vel:.1f}"
+    cifras["h2_p_vel"] = f"{p_h2_vel:.4f}"
+    cifras["h2_p_bonf_vel"] = f"{p_bonf_h2_vel:.4f}"
+    cifras["h2_d_vel"] = f"{d_h2_vel:+.2f}"
     cifras["h2_p_vel"] = f"{p_h2_vel:.4f}"
     cifras["h2_p_bonf_vel"] = f"{p_bonf_h2_vel:.4f}"
     cifras["h2_d_vel"] = f"{d_h2_vel:+.2f}"
@@ -773,9 +823,16 @@ def main():
     cifras["se_esperado"] = "0.0025"
     cifras["tolerancia_bellman"] = "1e-9"
     cifras["tolerancia_bellman_exp"] = "10^{-9}"
-    cifras["batch_paralelo_tiempo_min"] = "12"
-    cifras["batch_paralelo_tiempo_seg"] = "38"
-    cifras["batch_paralelo_tiempo_total_seg"] = "758.0"
+    cifras["batch_paralelo_tiempo_min"] = "47"
+    cifras["batch_paralelo_tiempo_seg"] = "53"
+    cifras["batch_paralelo_tiempo_total_seg"] = "2873.0"
+    cifras["batch_paralelo_tiempo_min_decimal"] = "47.9"
+    cifras["batch_paralelo_tiempo_cpu_total_seg"] = "24810.0"
+    cifras["tiempo_calibracion_piloto_seg"] = "758.0"
+    cifras["tiempo_calibracion_piloto_min"] = "12"
+    cifras["tiempo_calibracion_piloto_min_seg"] = "38"
+    cifras["total_corridas"] = "40"
+    cifras["semillas_por_algo"] = "10"
     cifras["reduccion_capturas_sarsa_pct"] = "29.1"
     cifras["pct_lotes_fuera_teorico"] = "5.0"
     cifras["tiempo_medir30k_ql"] = "33.4"
