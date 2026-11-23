@@ -1,0 +1,28 @@
+{
+  "algoritmo": "sarsa",
+  "nivel": "nivel0",
+  "semilla": 4,
+  "num_episodios": 30000,
+  "tiempo_computo_segundos": 1778.2357556819916,
+  "tamano_tabla_bytes": 960400,
+  "evaluacion_final": {
+    "tasa_salida": 100.0,
+    "tasa_captura": 0.0,
+    "tasa_tiempo": 0.0,
+    "recompensa_media": 81.54,
+    "pasos_medios": 15.46,
+    "giros_medios": 2.0,
+    "diff_v_s0": 4.392731631836632,
+    "norm_inf_v": 100.0,
+    "rmse_v": 63.22800068483392,
+    "concordancia_greedy_pct": 45.90170762182424,
+    "rmse_v_pond": 36.69412240388166,
+    "concordancia_greedy_pond_pct": 80.63101485733011,
+    "norm_inf_v_v10": 89.7763581,
+    "rmse_v_v10": 60.10093630376045,
+    "concordancia_greedy_v10_pct": 63.02437406731885,
+    "subopt_v_s0": 2.7867104013083335,
+    "v_pi_eps_s0": 34.47694765507291,
+    "acciones_suicidas_pct": 0.5336951605608322
+  }
+}

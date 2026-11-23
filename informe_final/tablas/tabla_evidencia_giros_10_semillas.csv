@@ -1,0 +1,5 @@
+algoritmo,semillas_evaluadas,partidas_por_semilla,pasos_medios_mean,pasos_medios_std,giros_medios_mean,giros_medios_std,paso_primer_giro_mean,paso_primer_giro_std,dist_gato_primer_giro_mean,dist_gato_primer_giro_std,tasa_salida_mean_pct,tasa_salida_std_pct,capturas_mean_por_1000,capturas_std_por_1000
+pi* DP (Referencia),1,1000,14.0860,0.0000,2.0000,0.0000,1.0000,0.0000,6.0000,0.0000,100.0000,0.0000,0.0000,0.0000
+Q-Learning,10,1000,16.2667,0.7136,2.1505,0.1015,3.9958,0.6325,2.6458,0.6898,100.0000,0.0000,0.0000,0.0000
+SARSA,10,1000,15.4902,0.7160,2.2048,0.2715,1.5466,0.8801,5.5470,0.7294,100.0000,0.0000,0.0000,0.0000
+Monte Carlo,10,1000,23.6736,1.5111,3.3128,0.1880,1.0000,0.0000,6.0000,0.0000,98.5700,0.7009,13.0000,6.7823

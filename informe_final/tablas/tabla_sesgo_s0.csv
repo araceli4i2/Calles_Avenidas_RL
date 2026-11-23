@@ -1,0 +1,4 @@
+Algoritmo,Accion s0,max_a Q(s0) Aprendido,V*(s0) Bellman,Sesgo max_a Q - V*,Diagnostico
+Q-Learning,DERECHA: 10/10,32.16 ± 1.78,37.98,-5.82 ± 1.78,Subestimacion fuerte; elige DERECHA en 10/10
+SARSA,"GIRAR: 7/10, DERECHA: 3/10",27.67 ± 1.18,37.98,-10.31 ± 1.18,Subestimacion severa; preserva GIRAR en 7/10
+Monte Carlo,GIRAR: 10/10,6.38 ± 2.08,37.98,-31.60 ± 2.08,Subestimacion extrema por promedio de retornos con ruido

@@ -1,0 +1,19 @@
+Parametro,Valor
+Dimensiones del Tablero,7x7 casillas bidimensionales
+Espacio de Estados |S|,24010 (49 raton x 49 gato x 2 mapas x 5 cooldown)
+Espacio de Acciones |A|,"5 (ARRIBA, ABAJO, IZQUIERDA, DERECHA, GIRAR_PAREDES)"
+Posicion Inicial Raton,"[0, 0]"
+Posicion Inicial Gato,"[1, 5]"
+Casilla de Salida (Meta),"[6, 6]"
+Mecanica de Giro de Paredes,Alterna mapa A <-> B; cooldown de 4 pasos; costo -3
+Dinamica del Gato,"Estocastico: 58.0% aleatorio uniforme, 42.0% ruta BFS mas corta"
+Recompensa Salida,+100
+Recompensa Captura,-100
+Recompensa Paso,-1
+Recompensa Choque Pared,-2
+Recompensa Timeout,-20
+Horizonte Maximo,100 pasos por episodio
+Factor de Descuento (gamma),0.95
+Tasa de Aprendizaje (alpha),0.10
+Calendario Epsilon,Exponencial decay de 1.00 a 0.05 en ep 12.000
+Hash SHA256,3585d24747786326a7990acc3de2a327850ac10c7ee1a93f91a72fa475982b3d

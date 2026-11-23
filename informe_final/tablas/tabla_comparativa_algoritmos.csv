@@ -1,0 +1,5 @@
+Algoritmo,Tasa Salida Final (%),Recompensa Media Final,Subopt V*(s0) Final,Capturas Ultimos 1k,Episodio Salida >= 90%,Episodio Subopt < 5,RMSE V Pond Final,Tiempo Computo (s)
+Q-Learning,100.00 ± 0.00,80.59 ± 0.69,5.51 ± 1.84,26.8 ± 12.4,4650 ± 530,24125 (4/10 sem),34.64 ± 0.44,499.9 ± 21.2
+SARSA,100.00 ± 0.00,81.24 ± 0.86,3.90 ± 1.70,2.4 ± 3.1,4250 ± 425,17500 (9/10 sem),38.28 ± 0.36,1299.5 ± 78.7
+Monte Carlo,100.00 ± 0.00,70.72 ± 1.43,20.77 ± 2.84,3.7 ± 2.1,2500 ± 333,No alcanzado (0/10),36.56 ± 0.54,555.8 ± 12.6
+TD(0),N/A,N/A,N/A,959.5 ± 5.7,N/A,N/A,5.38 ± 0.64,125.7 ± 0.9
