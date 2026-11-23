@@ -1,18 +1,18 @@
 {
-  "hash_sha256": "6b23d4df03d6424d8c79b0b4b2e71ce08bbecc57e32ca7a6acfe1fb78f973090",
+  "hash_sha256": "3585d24747786326a7990acc3de2a327850ac10c7ee1a93f91a72fa475982b3d",
   "nivel": "nivel0",
   "algoritmo": "sarsa",
   "semilla": 0,
-  "num_episodios": 40,
-  "tamano_tablero": 5,
-  "num_estados": 3750,
+  "num_episodios": 30000,
+  "tamano_tablero": 7,
+  "num_estados": 24010,
   "num_acciones": 5,
-  "tamano_tabla_bytes": 150000,
+  "tamano_tabla_bytes": 960400,
   "hiperparametros": {
     "alpha": 0.1,
     "gamma": 0.95,
     "epsilon_inicio": 1.0,
     "epsilon_min": 0.05,
-    "epsilon_decay": "por_episodio_exponencial"
+    "epsilon_decay": "exponencial_40pct"
   }
 }
