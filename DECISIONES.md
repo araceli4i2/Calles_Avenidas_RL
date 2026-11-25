@@ -610,4 +610,17 @@ Para verificar la convergencia y calibración estocástica antes del entrenamien
   - Puntuación combinada: $z_{\text{comb}} = +1.2830$. Lotes fuera de $\pm 1.96$: 1 de 30 ($3.3\%$).
 En ambos niveles, el valor analítico cae dentro del intervalo de confianza al $95\%$, confirmando la consistencia entre el simulador y el operador de transición.
 
+### 17.4 Optimización de `evaluacion_politica` y Alcance de Métricas
+En `agentes/dp.py`, se implementó una regla de conmutación automática en `evaluacion_politica`:
+- **Condición de Activación**: Se activa cuando `metodo == "lineal"` pero la política evaluada es estocástica (matriz 2D, `pol_raw.ndim > 1`) y el espacio de estados supera el umbral crítico (`num_estados > 25.000`, como ocurre en Nivel 1 con 48.020 estados y Nivel 2 con 96.040 estados).
+- **Justificación Numérica**: La factorización LU directa de SuperLU (`scipy.sparse.linalg.spsolve`) sobre matrices inducidas por políticas estocásticas sufre un severo *fill-in*, demorando **134,2 segundos** por llamada en Nivel 1 (lo que acumularía más de 2,2 horas por corrida en 60 evaluaciones). En contraste, el método iterativo de Bellman vectorizado ($V_{k+1} = R_\pi + \gamma P_\pi V_k$) converge con tolerancia $10^{-7}$ en solo **0,13 segundos** ($>1.000\times$ más rápido), con una diferencia analítica máxima despreciable respecto a `spsolve` de $\|\mathbf{V}_{\text{lineal}} - \mathbf{V}_{\text{iterativo}}\|_\infty = 2.7661 \times 10^{-8}$.
+- **Métricas Afectadas**:
+  - Afecta **exclusivamente** al cómputo de `v_pi_eps_s0` (el valor analítico de la política estocástica $\varepsilon$-greedy con $\varepsilon$ remanente), evaluado de forma accesoria para SARSA.
+  - **No afecta** a `subopt_v_s0`, `diff_v_s0`, `norm_inf_v`, `rmse_v`, `concordancia_greedy_pct` ni `acciones_suicidas_pct`, ya que todas estas métricas evalúan la política codiciosa determinista $\pi_{\text{greedy}}$ (vector 1D), para la cual la matriz $P_\pi$ tiene solo 1 elemento no nulo por fila y `spsolve` resuelve el sistema en $0,29\text{ s}$ con error respecto al iterativo de $3.75 \times 10^{-9}$.
+
+### 17.5 Naturaleza de los Tags y Configuración de Habilidades
+- **Tag `piloto-nivel1-v1`**: Etiqueta el estado previo al lanzamiento del primer piloto de 30.000 episodios en Nivel 1.
+- **Tag `oficial-v4-pre`**: Etiqueta de punto de control experimental ("piloto") para el análisis comparativo de 30k vs 60k episodios, validación de contención de 9 procesos y comprobación de pendientes de convergencia. **No constituye la congelación oficial definitiva**; el tag oficial formal (`oficial-v4`) se reservará exclusivamente para la configuración consolidada tras la decisión final.
+
+
 
