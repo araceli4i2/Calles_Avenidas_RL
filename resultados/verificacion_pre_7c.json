@@ -1,0 +1,176 @@
+{
+  "punto1_validacion_varianza": {
+    "nivel1": {
+      "v_s0_teo": 14.517425027242343,
+      "media_comb": 14.512572187556705,
+      "std_comb": 33.36480531316627,
+      "se_comb": 0.060915521655964616,
+      "z_comb": -0.07966507638308662,
+      "ic_95": [
+        14.393177765111014,
+        14.631966610002396
+      ],
+      "lotes_fuera_196": 3,
+      "z_min": -2.398015045615377,
+      "z_max": 2.5540887140763284
+    },
+    "nivel2": {
+      "v_s0_teo": 11.851846310221742,
+      "media_comb": 11.943016145590875,
+      "std_comb": 38.92203647013044,
+      "se_comb": 0.07106159119576398,
+      "z_comb": 1.2829692360529001,
+      "ic_95": [
+        11.803735426847178,
+        12.082296864334571
+      ],
+      "lotes_fuera_196": 1,
+      "z_min": -1.4128721097287273,
+      "z_max": 2.0996125263224306
+    }
+  },
+  "punto2_distancia_minima": {
+    "nivel1": {
+      "media_d_min": 1.9719,
+      "min_absoluto": 1,
+      "max_d_min": 2,
+      "std_d_min": 0.16525855499791833,
+      "distancia_media_global": 4.517157142857143,
+      "distribucion": {
+        "2": 9719,
+        "1": 281
+      }
+    },
+    "nivel2": {
+      "media_d_min": 1.9719,
+      "min_absoluto": 1,
+      "max_d_min": 2,
+      "std_d_min": 0.16525855499791833,
+      "distancia_media_global": 4.428230769230769,
+      "distribucion": {
+        "2": 9719,
+        "1": 281
+      }
+    }
+  },
+  "punto3_aleatoria_primera_salida": {
+    "todas_las_acciones": {
+      "Nivel 0 (Todas las acciones)": {
+        "salidas": 83,
+        "total": 10000,
+        "p": 0.0083,
+        "tasa_pct": 0.83,
+        "ic_wilson_pct": [
+          0.6700971847285051,
+          1.0276650615635996
+        ],
+        "ic_wald_pct": [
+          0.6521817176128344,
+          1.0078182823871655
+        ],
+        "en_rango_1_15": false,
+        "esperanza_primera_salida": 120.48192771084337,
+        "eps_mediana_50pct": 83.16465348397655,
+        "eps_confianza_95pct": 359.4316523939704,
+        "eps_confianza_99pct": 552.5339978199877
+      },
+      "Nivel 1 (Todas las acciones)": {
+        "salidas": 22,
+        "total": 10000,
+        "p": 0.0022,
+        "tasa_pct": 0.22,
+        "ic_wilson_pct": [
+          0.14533507858447786,
+          0.332895643815786
+        ],
+        "ic_wald_pct": [
+          0.12817090625284244,
+          0.3118290937471576
+        ],
+        "en_rango_1_15": false,
+        "esperanza_primera_salida": 454.5454545454545,
+        "eps_mediana_50pct": 314.72019944728066,
+        "eps_confianza_95pct": 1360.1980720197562,
+        "eps_confianza_99pct": 2090.9557451449514
+      },
+      "Nivel 2 (Todas las acciones)": {
+        "salidas": 8,
+        "total": 10000,
+        "p": 0.0008,
+        "tasa_pct": 0.08,
+        "ic_wilson_pct": [
+          0.040543425954988145,
+          0.15779481555206643
+        ],
+        "ic_wald_pct": [
+          0.024586138578592306,
+          0.1354138614214077
+        ],
+        "en_rango_1_15": false,
+        "esperanza_primera_salida": 1250.0,
+        "eps_mediana_50pct": 866.0873558813215,
+        "eps_confianza_95pct": 3743.167276010193,
+        "eps_confianza_99pct": 5754.159840257742
+      }
+    },
+    "solo_acciones_validas": {
+      "Nivel 0 (Solo válidas, Fase 3)": {
+        "salidas": 417,
+        "total": 10000,
+        "p": 0.0417,
+        "tasa_pct": 4.17,
+        "ic_wilson_pct": [
+          3.7954772948231734,
+          4.579719852778355
+        ],
+        "ic_wald_pct": [
+          3.778198603450818,
+          4.561801396549183
+        ],
+        "en_rango_1_15": true,
+        "esperanza_primera_salida": 23.980815347721823,
+        "eps_mediana_50pct": 16.27320068102947,
+        "eps_confianza_95pct": 70.33160321708142,
+        "eps_confianza_99pct": 108.1168050721039
+      },
+      "Nivel 1 (Solo válidas)": {
+        "salidas": 459,
+        "total": 10000,
+        "p": 0.0459,
+        "tasa_pct": 4.590000000000001,
+        "ic_wilson_pct": [
+          4.196988136480965,
+          5.017886453800193
+        ],
+        "ic_wald_pct": [
+          4.17984264970395,
+          5.000157350296051
+        ],
+        "en_rango_1_15": true,
+        "esperanza_primera_salida": 21.78649237472767,
+        "eps_mediana_50pct": 14.751958209926215,
+        "eps_confianza_95pct": 63.75690264208439,
+        "eps_confianza_99pct": 98.00988886431634
+      },
+      "Nivel 2 (Solo válidas)": {
+        "salidas": 461,
+        "total": 10000,
+        "p": 0.0461,
+        "tasa_pct": 4.61,
+        "ic_wilson_pct": [
+          4.216132177483651,
+          5.038727052925108
+        ],
+        "ic_wald_pct": [
+          4.1989931167397705,
+          5.021006883260229
+        ],
+        "en_rango_1_15": true,
+        "esperanza_primera_salida": 21.691973969631235,
+        "eps_mediana_50pct": 14.68643093577563,
+        "eps_confianza_95pct": 63.4736984749516,
+        "eps_confianza_99pct": 97.57453507835193
+      }
+    }
+  }
+}

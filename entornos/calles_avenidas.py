@@ -7,7 +7,7 @@ Todas las reglas, recompensas, dimensiones y parámetros se obtienen exclusivame
 de reglas.yaml a través del módulo config.py.
 """
 
-from collections import deque, namedtuple
+from collections import deque
 from typing import Any, Dict, List, Optional, Set, Tuple, Union
 import matplotlib.pyplot as plt
 import numpy as np
@@ -15,52 +15,154 @@ import numpy as np
 from config import ReglasConfig, cargar_config
 
 
-class Estado(namedtuple("Estado", ["pos_raton", "pos_gato", "mapa", "cooldown_restante"])):
+class Estado(tuple):
     """
     Representa el estado observable discreto del juego Calles y Avenidas:
     - pos_raton: (fila, col) de la posición del ratón.
     - pos_gato: (fila, col) de la posición del gato.
     - mapa: 0 para configuración 'A', 1 para configuración 'B'.
     - cooldown_restante: pasos restantes que debe esperar el ratón antes de volver a girar.
-    Soporta instanciación con 4 argumentos o 6 argumentos (rm, cm, rg, cg, w, cd).
+    - cargas_tunel (opcional): cargas disponibles de túnel (solo si la habilidad está activa).
+    - cargas_sprint (opcional): cargas disponibles de sprint (solo si la habilidad está activa).
+
+    Hereda de tuple para garantizar inmutabilidad, hashabilidad y compatibilidad hacia atrás.
     """
 
     def __new__(cls, *args, **kwargs):
-        if len(args) == 6:
-            rm, cm, rg, cg, w, cd = args
-            return super().__new__(cls, pos_raton=(rm, cm), pos_gato=(rg, cg), mapa=int(w), cooldown_restante=int(cd))
-        return super().__new__(cls, *args, **kwargs)
+        if kwargs:
+            pos_raton = kwargs.get("pos_raton")
+            pos_gato = kwargs.get("pos_gato")
+            mapa = kwargs.get("mapa", 0)
+            cooldown_restante = kwargs.get("cooldown_restante", 0)
+            cargas_tunel = kwargs.get("cargas_tunel", None)
+            cargas_sprint = kwargs.get("cargas_sprint", None)
+
+            if pos_raton is not None:
+                pos_raton = (int(pos_raton[0]), int(pos_raton[1]))
+            if pos_gato is not None:
+                pos_gato = (int(pos_gato[0]), int(pos_gato[1]))
+            w = 0 if str(mapa).upper() == "A" else (1 if str(mapa).upper() == "B" else int(mapa))
+
+            elems = [pos_raton, pos_gato, w, int(cooldown_restante)]
+            if cargas_tunel is not None:
+                elems.append(int(cargas_tunel))
+                if cargas_sprint is not None:
+                    elems.append(int(cargas_sprint))
+            elif cargas_sprint is not None:
+                elems.append(int(cargas_sprint))
+            return super().__new__(cls, tuple(elems))
+
+        if len(args) == 1 and isinstance(args[0], (tuple, list)):
+            args = tuple(args[0])
+
+        if len(args) == 4:
+            # (pos_raton, pos_gato, mapa, cd)
+            pr = (int(args[0][0]), int(args[0][1]))
+            pg = (int(args[1][0]), int(args[1][1]))
+            w = 0 if str(args[2]).upper() == "A" else (1 if str(args[2]).upper() == "B" else int(args[2]))
+            return super().__new__(cls, (pr, pg, w, int(args[3])))
+
+        elif len(args) == 5:
+            # (pos_raton, pos_gato, mapa, cd, cargas_tunel)
+            pr = (int(args[0][0]), int(args[0][1]))
+            pg = (int(args[1][0]), int(args[1][1]))
+            w = 0 if str(args[2]).upper() == "A" else (1 if str(args[2]).upper() == "B" else int(args[2]))
+            return super().__new__(cls, (pr, pg, w, int(args[3]), int(args[4])))
+
+        elif len(args) == 6:
+            # Si el primer elemento es tupla/lista -> (pos_raton, pos_gato, mapa, cd, c_tunel, c_sprint)
+            if isinstance(args[0], (tuple, list)):
+                pr = (int(args[0][0]), int(args[0][1]))
+                pg = (int(args[1][0]), int(args[1][1]))
+                w = 0 if str(args[2]).upper() == "A" else (1 if str(args[2]).upper() == "B" else int(args[2]))
+                return super().__new__(cls, (pr, pg, w, int(args[3]), int(args[4]), int(args[5])))
+            else:
+                # 6 enteros planos para nivel 0: (rm, cm, rg, cg, w, cd)
+                w = 0 if str(args[4]).upper() == "A" else (1 if str(args[4]).upper() == "B" else int(args[4]))
+                return super().__new__(
+                    cls,
+                    ((int(args[0]), int(args[1])), (int(args[2]), int(args[3])), w, int(args[5])),
+                )
+
+        elif len(args) == 7:
+            # 7 enteros planos para nivel 1: (rm, cm, rg, cg, w, cd, c_tun)
+            w = 0 if str(args[4]).upper() == "A" else (1 if str(args[4]).upper() == "B" else int(args[4]))
+            return super().__new__(
+                cls,
+                ((int(args[0]), int(args[1])), (int(args[2]), int(args[3])), w, int(args[5]), int(args[6])),
+            )
+
+        elif len(args) == 8:
+            # 8 enteros planos para nivel 2: (rm, cm, rg, cg, w, cd, c_tun, c_spr)
+            w = 0 if str(args[4]).upper() == "A" else (1 if str(args[4]).upper() == "B" else int(args[4]))
+            return super().__new__(
+                cls,
+                (
+                    (int(args[0]), int(args[1])),
+                    (int(args[2]), int(args[3])),
+                    w,
+                    int(args[5]),
+                    int(args[6]),
+                    int(args[7]),
+                ),
+            )
+
+        return super().__new__(cls, args)
+
+    @property
+    def pos_raton(self) -> Tuple[int, int]:
+        return self[0]
+
+    @property
+    def pos_gato(self) -> Tuple[int, int]:
+        return self[1]
+
+    @property
+    def mapa(self) -> int:
+        return self[2]
+
+    @property
+    def cooldown_restante(self) -> int:
+        return self[3]
+
+    @property
+    def cargas_tunel(self) -> int:
+        return self[4] if len(self) > 4 else 0
+
+    @property
+    def cargas_sprint(self) -> int:
+        return self[5] if len(self) > 5 else 0
 
     @property
     def raton_fila(self) -> int:
-        return self.pos_raton[0]
+        return self[0][0]
 
     @property
     def raton_col(self) -> int:
-        return self.pos_raton[1]
+        return self[0][1]
 
     @property
     def gato_fila(self) -> int:
-        return self.pos_gato[0]
+        return self[1][0]
 
     @property
     def gato_col(self) -> int:
-        return self.pos_gato[1]
+        return self[1][1]
 
     @property
     def config_paredes(self) -> int:
-        return self.mapa
+        return self[2]
 
     @property
     def cooldown_giro(self) -> int:
-        return self.cooldown_restante
+        return self[3]
 
     @property
     def nombre_mapa(self) -> str:
-        return "A" if self.mapa == 0 else "B"
+        return "A" if self[2] == 0 else "B"
 
-    def como_tupla(self) -> Tuple[int, int, int, int, int, int]:
-        return (
+    def como_tupla(self) -> Tuple:
+        base = (
             self.raton_fila,
             self.raton_col,
             self.gato_fila,
@@ -68,6 +170,45 @@ class Estado(namedtuple("Estado", ["pos_raton", "pos_gato", "mapa", "cooldown_re
             self.mapa,
             self.cooldown_restante,
         )
+        if len(self) == 5:
+            return base + (self[4],)
+        elif len(self) == 6:
+            return base + (self[4], self[5])
+        return base
+
+    def _replace(self, **kwargs):
+        pos_raton = kwargs.get("pos_raton", self.pos_raton)
+        pos_gato = kwargs.get("pos_gato", self.pos_gato)
+        mapa = kwargs.get("mapa", self.mapa)
+        cooldown_restante = kwargs.get("cooldown_restante", self.cooldown_restante)
+        if len(self) == 4:
+            return Estado(pos_raton=pos_raton, pos_gato=pos_gato, mapa=mapa, cooldown_restante=cooldown_restante)
+        elif len(self) == 5:
+            cargas_tunel = kwargs.get("cargas_tunel", self.cargas_tunel)
+            return Estado(pos_raton=pos_raton, pos_gato=pos_gato, mapa=mapa, cooldown_restante=cooldown_restante, cargas_tunel=cargas_tunel)
+        elif len(self) == 6:
+            cargas_tunel = kwargs.get("cargas_tunel", self.cargas_tunel)
+            cargas_sprint = kwargs.get("cargas_sprint", self.cargas_sprint)
+            return Estado(pos_raton=pos_raton, pos_gato=pos_gato, mapa=mapa, cooldown_restante=cooldown_restante, cargas_tunel=cargas_tunel, cargas_sprint=cargas_sprint)
+        return self
+
+    def __repr__(self) -> str:
+        if len(self) == 4:
+            return (
+                f"Estado(pos_raton={self[0]}, pos_gato={self[1]}, mapa={self[2]}, "
+                f"cooldown_restante={self[3]})"
+            )
+        elif len(self) == 5:
+            return (
+                f"Estado(pos_raton={self[0]}, pos_gato={self[1]}, mapa={self[2]}, "
+                f"cooldown_restante={self[3]}, cargas_tunel={self[4]})"
+            )
+        elif len(self) == 6:
+            return (
+                f"Estado(pos_raton={self[0]}, pos_gato={self[1]}, mapa={self[2]}, "
+                f"cooldown_restante={self[3]}, cargas_tunel={self[4]}, cargas_sprint={self[5]})"
+            )
+        return super().__repr__()
 
 
 class CallesAvenidasEnv:
@@ -84,6 +225,18 @@ class CallesAvenidasEnv:
     ACCION_IZQUIERDA: int = 2
     ACCION_DERECHA: int = 3
     ACCION_GIRAR: int = 4
+
+    # Acciones de habilidad Túnel (5..8)
+    ACCION_TUNEL_ARRIBA: int = 5
+    ACCION_TUNEL_ABAJO: int = 6
+    ACCION_TUNEL_IZQUIERDA: int = 7
+    ACCION_TUNEL_DERECHA: int = 8
+
+    # Acciones de habilidad Sprint (9..12)
+    ACCION_SPRINT_ARRIBA: int = 9
+    ACCION_SPRINT_ABAJO: int = 10
+    ACCION_SPRINT_IZQUIERDA: int = 11
+    ACCION_SPRINT_DERECHA: int = 12
 
     NOMBRES_ACCIONES: List[str] = ["arriba", "abajo", "izquierda", "derecha", "girar"]
 
@@ -126,6 +279,32 @@ class CallesAvenidasEnv:
             1: set(self.config.tablero.mapas.get("B", [])),
         }
 
+        # Habilidades activas según perfil/configuración
+        self.tunel_activo: bool = bool(self.config.habilidades.tunel.activa)
+        self.sprint_activo: bool = bool(self.config.habilidades.sprint.activa)
+        self.cargas_max_tunel: int = int(self.config.habilidades.tunel.cargas)
+        self.cargas_max_sprint: int = int(self.config.habilidades.sprint.cargas)
+
+        # Configurar nombres de acciones según habilidades activas
+        self.nombres_acciones: List[str] = ["arriba", "abajo", "izquierda", "derecha", "girar"]
+        if self.tunel_activo:
+            self.nombres_acciones.extend([
+                "tunel_arriba",
+                "tunel_abajo",
+                "tunel_izquierda",
+                "tunel_derecha",
+            ])
+        if self.sprint_activo:
+            self.nombres_acciones.extend([
+                "sprint_arriba",
+                "sprint_abajo",
+                "sprint_izquierda",
+                "sprint_derecha",
+            ])
+
+        self.num_acciones: int = len(self.nombres_acciones)
+        self.NOMBRES_ACCIONES = self.nombres_acciones  # Compatibilidad con accesos de instancia
+
         # Desplazamientos espaciales para las acciones de movimiento
         self.deltas_accion: Dict[int, Tuple[int, int]] = {
             self.ACCION_ARRIBA: (-1, 0),
@@ -133,14 +312,30 @@ class CallesAvenidasEnv:
             self.ACCION_IZQUIERDA: (0, -1),
             self.ACCION_DERECHA: (0, 1),
         }
+        self.deltas_tunel: Dict[int, Tuple[int, int]] = {
+            self.ACCION_TUNEL_ARRIBA: (-1, 0),
+            self.ACCION_TUNEL_ABAJO: (1, 0),
+            self.ACCION_TUNEL_IZQUIERDA: (0, -1),
+            self.ACCION_TUNEL_DERECHA: (0, 1),
+        }
+        self.deltas_sprint: Dict[int, Tuple[int, int]] = {
+            self.ACCION_SPRINT_ARRIBA: (-1, 0),
+            self.ACCION_SPRINT_ABAJO: (1, 0),
+            self.ACCION_SPRINT_IZQUIERDA: (0, -1),
+            self.ACCION_SPRINT_DERECHA: (0, 1),
+        }
 
-        self.num_acciones: int = len(self.NOMBRES_ACCIONES)
         self.cooldown_max: int = self.config.giro.cooldown
 
-        # Total de estados discretos: N x N x N x N x 2 x (cooldown_max + 1)
-        self.num_estados: int = (
+        # Total de estados discretos: N x N x N x N x 2 x (cooldown_max + 1) [* (cargas_tunel + 1)] [* (cargas_sprint + 1)]
+        self.num_estados_base: int = (
             self.filas * self.columnas * self.filas * self.columnas * 2 * (self.cooldown_max + 1)
         )
+        self.num_estados: int = self.num_estados_base
+        if self.tunel_activo:
+            self.num_estados *= (self.cargas_max_tunel + 1)
+        if self.sprint_activo:
+            self.num_estados *= (self.cargas_max_sprint + 1)
 
         # Generador de números aleatorios reproducible
         primera_semilla = (
@@ -159,13 +354,38 @@ class CallesAvenidasEnv:
         self.estado_actual: Estado = self._crear_estado_inicial()
         self.pasos_actuales: int = 0
 
+    def _crear_estado(
+        self,
+        pos_raton: Tuple[int, int],
+        pos_gato: Tuple[int, int],
+        mapa: int,
+        cooldown_restante: int,
+        cargas_tunel: Optional[int] = None,
+        cargas_sprint: Optional[int] = None,
+    ) -> Estado:
+        """Crea una instancia de Estado con la longitud exacta requerida por el perfil activo."""
+        if self.tunel_activo and self.sprint_activo:
+            c_tun = self.cargas_max_tunel if cargas_tunel is None else int(cargas_tunel)
+            c_spr = self.cargas_max_sprint if cargas_sprint is None else int(cargas_sprint)
+            return Estado(pos_raton, pos_gato, mapa, cooldown_restante, c_tun, c_spr)
+        elif self.tunel_activo:
+            c_tun = self.cargas_max_tunel if cargas_tunel is None else int(cargas_tunel)
+            return Estado(pos_raton, pos_gato, mapa, cooldown_restante, c_tun)
+        elif self.sprint_activo:
+            c_spr = self.cargas_max_sprint if cargas_sprint is None else int(cargas_sprint)
+            return Estado(pos_raton, pos_gato, mapa, cooldown_restante, c_spr)
+        else:
+            return Estado(pos_raton, pos_gato, mapa, cooldown_restante)
+
     def _crear_estado_inicial(self) -> Estado:
         """Crea el estado inicial del episodio según reglas.yaml."""
-        return Estado(
+        return self._crear_estado(
             pos_raton=self.inicio_raton,
             pos_gato=self.inicio_gato,
             mapa=0,  # Inicia en mapa A
             cooldown_restante=0,  # Disponible para girar inmediatamente
+            cargas_tunel=self.cargas_max_tunel if self.tunel_activo else None,
+            cargas_sprint=self.cargas_max_sprint if self.sprint_activo else None,
         )
 
     def es_celda_valida(self, fila: int, col: int) -> bool:
@@ -190,24 +410,47 @@ class CallesAvenidasEnv:
     def codificar_estado(self, estado: Union[Estado, Tuple, int]) -> int:
         """
         Codifica un estado a un índice entero único en el rango [0, num_estados - 1].
-        Soporta Estado, tupla de 4 ((rm, cm), (rg, cg), mapa, cd) o tupla de 6.
+        Soporta Estado, tuplas estructuradas o tuplas de coordenadas planas.
         """
         if isinstance(estado, (int, np.integer)):
             if not (0 <= estado < self.num_estados):
                 raise ValueError(f"Índice de estado {estado} fuera del rango [0, {self.num_estados - 1}].")
             return int(estado)
 
+        c_tunel = self.cargas_max_tunel if self.tunel_activo else 0
+        c_sprint = self.cargas_max_sprint if self.sprint_activo else 0
+
         if hasattr(estado, "pos_raton") and hasattr(estado, "pos_gato"):
             rm, cm = estado.pos_raton
             rg, cg = estado.pos_gato
             w = estado.mapa
             cd = estado.cooldown_restante
-        elif len(estado) == 4:
-            pos_r, pos_g, w, cd = estado
-            rm, cm = pos_r[0], pos_r[1]
-            rg, cg = pos_g[0], pos_g[1]
-        elif len(estado) == 6:
-            rm, cm, rg, cg, w, cd = estado
+            if self.tunel_activo:
+                c_tunel = estado.cargas_tunel
+            if self.sprint_activo:
+                c_sprint = estado.cargas_sprint
+        elif isinstance(estado, (tuple, list)):
+            if len(estado) == 4:
+                pos_r, pos_g, w, cd = estado
+                rm, cm = pos_r[0], pos_r[1]
+                rg, cg = pos_g[0], pos_g[1]
+            elif len(estado) == 5:
+                pos_r, pos_g, w, cd, c_tunel = estado
+                rm, cm = pos_r[0], pos_r[1]
+                rg, cg = pos_g[0], pos_g[1]
+            elif len(estado) == 6:
+                if isinstance(estado[0], (tuple, list)):
+                    pos_r, pos_g, w, cd, c_tunel, c_sprint = estado
+                    rm, cm = pos_r[0], pos_r[1]
+                    rg, cg = pos_g[0], pos_g[1]
+                else:
+                    rm, cm, rg, cg, w, cd = estado
+            elif len(estado) == 7:
+                rm, cm, rg, cg, w, cd, c_tunel = estado
+            elif len(estado) == 8:
+                rm, cm, rg, cg, w, cd, c_tunel, c_sprint = estado
+            else:
+                raise ValueError(f"Formato de estado no reconocido: {estado}")
         else:
             raise ValueError(f"Formato de estado no reconocido: {estado}")
 
@@ -215,22 +458,48 @@ class CallesAvenidasEnv:
         if isinstance(w, str):
             w = 0 if w.upper() == "A" else 1
 
-        return int(
-            ((((rm * self.columnas + cm) * self.filas + rg) * self.columnas + cg) * 2 + w)
+        base_idx = int(
+            ((((rm * self.columnas + cm) * self.filas + rg) * self.columnas + cg) * 2 + int(w))
             * (self.cooldown_max + 1)
-            + cd
+            + int(cd)
         )
+
+        if self.tunel_activo and self.sprint_activo:
+            idx = (base_idx * (self.cargas_max_tunel + 1) + int(c_tunel)) * (self.cargas_max_sprint + 1) + int(c_sprint)
+        elif self.tunel_activo:
+            idx = base_idx * (self.cargas_max_tunel + 1) + int(c_tunel)
+        elif self.sprint_activo:
+            idx = base_idx * (self.cargas_max_sprint + 1) + int(c_sprint)
+        else:
+            idx = base_idx
+
+        return int(idx)
 
     def decodificar_estado(self, indice: int) -> Estado:
         """
-        Decodifica un índice entero en un objeto Estado:
-        Estado(pos_raton=(rm, cm), pos_gato=(rg, cg), mapa=w, cooldown_restante=cd).
+        Decodifica un índice entero en un objeto Estado según las habilidades activas.
         """
         if not (0 <= indice < self.num_estados):
             raise ValueError(f"Índice {indice} fuera de rango [0, {self.num_estados - 1}].")
 
-        cd = indice % (self.cooldown_max + 1)
-        resto = indice // (self.cooldown_max + 1)
+        resto = indice
+        c_sprint = None
+        c_tunel = None
+
+        if self.tunel_activo and self.sprint_activo:
+            c_sprint = resto % (self.cargas_max_sprint + 1)
+            resto = resto // (self.cargas_max_sprint + 1)
+            c_tunel = resto % (self.cargas_max_tunel + 1)
+            resto = resto // (self.cargas_max_tunel + 1)
+        elif self.tunel_activo:
+            c_tunel = resto % (self.cargas_max_tunel + 1)
+            resto = resto // (self.cargas_max_tunel + 1)
+        elif self.sprint_activo:
+            c_sprint = resto % (self.cargas_max_sprint + 1)
+            resto = resto // (self.cargas_max_sprint + 1)
+
+        cd = resto % (self.cooldown_max + 1)
+        resto = resto // (self.cooldown_max + 1)
         w = resto % 2
         resto = resto // 2
         cg = resto % self.columnas
@@ -240,11 +509,13 @@ class CallesAvenidasEnv:
         cm = resto % self.columnas
         rm = resto // self.columnas
 
-        return Estado(
+        return self._crear_estado(
             pos_raton=(rm, cm),
             pos_gato=(rg, cg),
             mapa=w,
             cooldown_restante=cd,
+            cargas_tunel=c_tunel,
+            cargas_sprint=c_sprint,
         )
 
     # Alias de compatibilidad con versiones anteriores
@@ -278,6 +549,9 @@ class CallesAvenidasEnv:
             "derrota": False,
             "truncado": False,
             "hash_config": self.config.hash_sha256,
+            "habilidad_usada": None,
+            "cargas_tunel": self.estado_actual.cargas_tunel,
+            "cargas_sprint": self.estado_actual.cargas_sprint,
         }
         return self.estado_actual, info
 
@@ -286,6 +560,8 @@ class CallesAvenidasEnv:
         Retorna la lista de acciones válidas para el agente en el estado dado:
         - Movimientos (0, 1, 2, 3): válidos si no hay pared ni límite de tablero en esa dirección.
         - Giro (4): válido únicamente si cooldown_restante == 0.
+        - Túnel (5, 6, 7, 8): válido si hay pared en esa dirección y no es borde, y cargas_tunel > 0.
+        - Sprint (9, 10, 11, 12): válido si ambos tramos están libres y dentro del tablero, y cargas_sprint > 0.
         """
         if estado is None:
             est = self.estado_actual
@@ -300,15 +576,33 @@ class CallesAvenidasEnv:
         rm, cm = est.pos_raton
         mapa = est.mapa
 
-        # Comprobar movimientos direccionales
+        # 1. Movimientos direccionales ordinarios
         for a, (dr, dc) in self.deltas_accion.items():
             nr, nc = rm + dr, cm + dc
             if self.es_celda_valida(nr, nc) and not self.hay_pared((rm, cm), (nr, nc), mapa):
                 acciones.append(a)
 
-        # Comprobar giro de paredes
+        # 2. Giro de paredes
         if est.cooldown_restante == 0:
             acciones.append(self.ACCION_GIRAR)
+
+        # 3. Túnel (5..8)
+        if self.tunel_activo and est.cargas_tunel > 0:
+            for a, (dr, dc) in self.deltas_tunel.items():
+                nr, nc = rm + dr, cm + dc
+                if self.es_celda_valida(nr, nc) and self.hay_pared((rm, cm), (nr, nc), mapa):
+                    acciones.append(a)
+
+        # 4. Sprint (9..12)
+        if self.sprint_activo and est.cargas_sprint > 0:
+            for a, (dr, dc) in self.deltas_sprint.items():
+                mid_r, mid_c = rm + dr, cm + dc
+                end_r, end_c = rm + 2 * dr, cm + 2 * dc
+                if self.es_celda_valida(mid_r, mid_c) and self.es_celda_valida(end_r, end_c):
+                    if not self.hay_pared((rm, cm), (mid_r, mid_c), mapa) and not self.hay_pared(
+                        (mid_r, mid_c), (end_r, end_c), mapa
+                    ):
+                        acciones.append(a)
 
         return sorted(acciones)
 
@@ -400,6 +694,8 @@ class CallesAvenidasEnv:
         rg, cg = est.pos_gato
         w = est.mapa
         cd = est.cooldown_restante
+        c_tun = est.cargas_tunel
+        c_spr = est.cargas_sprint
 
         pos_raton_inicial = (rm, cm)
         pos_gato_inicial = (rg, cg)
@@ -414,6 +710,8 @@ class CallesAvenidasEnv:
         nuevo_rm, nuevo_cm = rm, cm
         nuevo_w = w
         nuevo_cd = max(0, cd - 1)
+        nuevo_c_tun = c_tun
+        nuevo_c_spr = c_spr
         recompensa_paso = self.config.recompensas.paso
 
         if accion == self.ACCION_GIRAR:
@@ -424,6 +722,7 @@ class CallesAvenidasEnv:
             else:
                 # Intento de girar con cooldown activo: penalización de choque
                 recompensa_paso = self.config.recompensas.choque_pared
+
         elif accion in self.deltas_accion:
             dr, dc = self.deltas_accion[accion]
             dest_r, dest_c = rm + dr, cm + dc
@@ -433,19 +732,68 @@ class CallesAvenidasEnv:
                 nuevo_rm, nuevo_cm = rm, cm
             else:
                 nuevo_rm, nuevo_cm = dest_r, dest_c
+
+        elif self.tunel_activo and accion in self.deltas_tunel:
+            dr, dc = self.deltas_tunel[accion]
+            dest_r, dest_c = rm + dr, cm + dc
+            # Válido solo si no es borde, hay pared en esa dirección y tiene cargas
+            if (c_tun > 0) and self.es_celda_valida(dest_r, dest_c) and self.hay_pared((rm, cm), (dest_r, dest_c), w):
+                nuevo_rm, nuevo_cm = dest_r, dest_c
+                nuevo_c_tun = c_tun - 1
+                recompensa_paso = self.config.recompensas.habilidad
+            else:
+                # Acción inválida o sin carga: choque, no se consume carga
+                recompensa_paso = self.config.recompensas.choque_pared
+                nuevo_rm, nuevo_cm = rm, cm
+
+        elif self.sprint_activo and accion in self.deltas_sprint:
+            dr, dc = self.deltas_sprint[accion]
+            mid_r, mid_c = rm + dr, cm + dc
+            end_r, end_c = rm + 2 * dr, cm + 2 * dc
+            # Válido solo si ambos tramos están dentro del tablero, libres de pared y tiene cargas
+            es_valido = (
+                (c_spr > 0)
+                and self.es_celda_valida(mid_r, mid_c)
+                and self.es_celda_valida(end_r, end_c)
+                and not self.hay_pared((rm, cm), (mid_r, mid_c), w)
+                and not self.hay_pared((mid_r, mid_c), (end_r, end_c), w)
+            )
+            if es_valido:
+                nuevo_c_spr = c_spr - 1
+                recompensa_paso = self.config.recompensas.habilidad
+
+                pos_mid = (mid_r, mid_c)
+                pos_end = (end_r, end_c)
+
+                # Si pasa por la salida en el primer tramo -> Victoria inmediata
+                if pos_mid == self.salida:
+                    sig = self._crear_estado(pos_mid, pos_gato_inicial, nuevo_w, nuevo_cd, nuevo_c_tun, nuevo_c_spr)
+                    return [(1.0, sig, self.config.recompensas.salida, True)]
+
+                # Si pasa por la casilla del gato en el primer tramo -> Derrota inmediata
+                if self.config.captura.misma_casilla and pos_mid == pos_gato_inicial:
+                    sig = self._crear_estado(pos_mid, pos_gato_inicial, nuevo_w, nuevo_cd, nuevo_c_tun, nuevo_c_spr)
+                    return [(1.0, sig, self.config.recompensas.captura, True)]
+
+                nuevo_rm, nuevo_cm = end_r, end_c
+            else:
+                # Acción inválida o sin carga: choque, no se consume carga
+                recompensa_paso = self.config.recompensas.choque_pared
+                nuevo_rm, nuevo_cm = rm, cm
+
         else:
-            raise ValueError(f"Acción inválida {accion}. Debe ser 0, 1, 2, 3 o 4.")
+            raise ValueError(f"Acción inválida {accion}. Debe estar entre 0 y {self.num_acciones - 1}.")
 
         nueva_pos_raton = (nuevo_rm, nuevo_cm)
 
         # Chequeo 1: Ratón llega a la salida -> Victoria inmediata (el gato no mueve)
         if nueva_pos_raton == self.salida:
-            sig = Estado(nueva_pos_raton, pos_gato_inicial, nuevo_w, nuevo_cd)
+            sig = self._crear_estado(nueva_pos_raton, pos_gato_inicial, nuevo_w, nuevo_cd, nuevo_c_tun, nuevo_c_spr)
             return [(1.0, sig, self.config.recompensas.salida, True)]
 
         # Chequeo 2: Ratón camina hacia la casilla del gato -> Derrota inmediata
         if self.config.captura.misma_casilla and nueva_pos_raton == pos_gato_inicial:
-            sig = Estado(nueva_pos_raton, pos_gato_inicial, nuevo_w, nuevo_cd)
+            sig = self._crear_estado(nueva_pos_raton, pos_gato_inicial, nuevo_w, nuevo_cd, nuevo_c_tun, nuevo_c_spr)
             return [(1.0, sig, self.config.recompensas.captura, True)]
 
         # ----------------------------------------------------
@@ -478,10 +826,10 @@ class CallesAvenidasEnv:
             misma = self.config.captura.misma_casilla and (nueva_pos_gato == nueva_pos_raton)
 
             if cruce or misma:
-                sig = Estado(nueva_pos_raton, nueva_pos_gato, nuevo_w, nuevo_cd)
+                sig = self._crear_estado(nueva_pos_raton, nueva_pos_gato, nuevo_w, nuevo_cd, nuevo_c_tun, nuevo_c_spr)
                 transiciones.append((prob_gato, sig, self.config.recompensas.captura, True))
             else:
-                sig = Estado(nueva_pos_raton, nueva_pos_gato, nuevo_w, nuevo_cd)
+                sig = self._crear_estado(nueva_pos_raton, nueva_pos_gato, nuevo_w, nuevo_cd, nuevo_c_tun, nuevo_c_spr)
                 transiciones.append((prob_gato, sig, recompensa_paso, False))
 
         return transiciones
@@ -507,6 +855,18 @@ class CallesAvenidasEnv:
         giro_usado = (
             accion == self.ACCION_GIRAR and self.estado_actual.cooldown_restante == 0
         )
+        tunel_usado = (
+            self.tunel_activo
+            and accion in self.deltas_tunel
+            and siguiente_estado.cargas_tunel < self.estado_actual.cargas_tunel
+        )
+        sprint_usado = (
+            self.sprint_activo
+            and accion in self.deltas_sprint
+            and siguiente_estado.cargas_sprint < self.estado_actual.cargas_sprint
+        )
+        habilidad_usada = "tunel" if tunel_usado else ("sprint" if sprint_usado else None)
+
         if accion == self.ACCION_GIRAR:
             choque = self.estado_actual.cooldown_restante > 0
         elif accion in self.deltas_accion:
@@ -514,6 +874,10 @@ class CallesAvenidasEnv:
                 siguiente_estado.pos_raton == self.estado_actual.pos_raton
                 and siguiente_estado.pos_raton != self.salida
             )
+        elif self.tunel_activo and accion in self.deltas_tunel:
+            choque = not tunel_usado
+        elif self.sprint_activo and accion in self.deltas_sprint:
+            choque = not sprint_usado
         else:
             choque = False
 
@@ -552,6 +916,9 @@ class CallesAvenidasEnv:
             "derrota": derrota,
             "truncado": truncado,
             "hash_config": self.config.hash_sha256,
+            "habilidad_usada": habilidad_usada,
+            "cargas_tunel": siguiente_estado.cargas_tunel,
+            "cargas_sprint": siguiente_estado.cargas_sprint,
         }
 
         return self.estado_actual, recompensa, terminado, truncado, info
@@ -571,9 +938,15 @@ class CallesAvenidasEnv:
 
         if modo in ["ascii", "human", "ansi"]:
             lineas = []
+            info_hab = ""
+            if self.tunel_activo:
+                info_hab += f" | T: {self.estado_actual.cargas_tunel}"
+            if self.sprint_activo:
+                info_hab += f" | S: {self.estado_actual.cargas_sprint}"
+
             encabezado = (
                 f"┌{'─' * (self.columnas * 4 - 1)}┐\n"
-                f"│ Calles y Avenidas [{nombre_m}] | Cooldown: {cd} | Paso: {self.pasos_actuales:3d} │\n"
+                f"│ Calles y Avenidas [{nombre_m}] | Cooldown: {cd}{info_hab} | Paso: {self.pasos_actuales:3d} │\n"
                 f"├{'─' * (self.columnas * 4 - 1)}┤"
             )
             lineas.append(encabezado)
@@ -682,8 +1055,14 @@ class CallesAvenidasEnv:
                 zorder=6,
             )
 
+            info_hab_plot = ""
+            if self.tunel_activo:
+                info_hab_plot += f" | T: {self.estado_actual.cargas_tunel}"
+            if self.sprint_activo:
+                info_hab_plot += f" | S: {self.estado_actual.cargas_sprint}"
+
             ax.set_title(
-                f"Calles y Avenidas - Mapa {nombre_m} | Cooldown: {cd} | Paso: {self.pasos_actuales}",
+                f"Calles y Avenidas - Mapa {nombre_m} | Cooldown: {cd}{info_hab_plot} | Paso: {self.pasos_actuales}",
                 fontsize=12,
                 fontweight="bold",
             )
@@ -707,4 +1086,3 @@ EntornoCallesYAvenidas = CallesAvenidasEnv
 EstadoJuego = Estado
 
 __all__ = ["CallesAvenidasEnv", "Estado", "EntornoCallesYAvenidas", "EstadoJuego"]
-

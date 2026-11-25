@@ -479,3 +479,135 @@ Se evaluó el comportamiento del entorno 7x7 variando sistemáticamente la proba
   - $z_{\text{combinado}} = +0.2808$
   - Distribución de $z$ por lote: Media de $z = +0.0947$, desviación estándar = $1.0733$. Lotes fuera del IC al 95%: 4 de 30 ($13.3\%$).
   - $V^*(s_0)$ cae estrictamente dentro del intervalo de confianza del 95 % de la simulación empírica.
+
+---
+
+## 16. Fase 7A: Arquitectura y Reglas de Habilidades Especiales (Túnel y Sprint)
+
+### 16.1 Definición de Perfiles y Preservación de Invarianza
+Para enriquecer la dinámica estratégica sin alterar en absoluto la línea base del nivel canónico, se introducen perfiles modulares en `reglas.yaml`:
+1. **`nivel0` (o perfil por defecto `None`)**:
+   - Ambas habilidades inactivas (`tunel.activa: false`, `sprint.activa: false`).
+   - Hash canónico inalterado: `3585d24747786326a7990acc3de2a327850ac10c7ee1a93f91a72fa475982b3d`.
+   - Cardinalidad: $|\mathcal{S}| = 24.010$, $|\mathcal{A}| = 5$.
+2. **`nivel1`**:
+   - Habilidad **Túnel** activa con 1 carga inicial (`tunel.activa: true`, `cargas: 1`).
+   - Habilidad **Sprint** inactiva.
+   - Cardinalidad: $|\mathcal{S}| = 48.020$ ($24.010 \times 2$), $|\mathcal{A}| = 9$.
+3. **`nivel2`**:
+   - Habilidades **Túnel** y **Sprint** activas con 1 carga inicial cada una.
+   - Cardinalidad: $|\mathcal{S}| = 96.040$ ($24.010 \times 2 \times 2$), $|\mathcal{A}| = 13$.
+
+### 16.2 Espacio de Acciones por Nivel
+Las acciones se ordenan de forma canónica y aditiva:
+- **0 a 4 (Acciones Base)**:
+  - `0`: Arriba, `1`: Abajo, `2`: Izquierda, `3`: Derecha, `4`: Girar paredes.
+- **5 a 8 (Habilidad Túnel)**:
+  - `5`: Túnel Arriba, `6`: Túnel Abajo, `7`: Túnel Izquierda, `8`: Túnel Derecha.
+- **9 a 12 (Habilidad Sprint)**:
+  - `9`: Sprint Arriba, `10`: Sprint Abajo, `11`: Sprint Izquierda, `12`: Sprint Derecha.
+
+### 16.3 Estructura del Estado (`Estado(tuple)`)
+El estado se extiende de manera compatible hacia atrás:
+- **Nivel 0**: Tupla de 4 elementos $\big((r_m, c_m), (r_g, c_g), m, cd\big)$.
+- **Nivel 1**: Tupla de 5 elementos $\big((r_m, c_m), (r_g, c_g), m, cd, c_{\text{túnel}}\big)$, con $c_{\text{túnel}} \in \{0, 1\}$.
+- **Nivel 2**: Tupla de 6 elementos $\big((r_m, c_m), (r_g, c_g), m, cd, c_{\text{túnel}}, c_{\text{sprint}}\big)$, con $c_{\text{túnel}}, c_{\text{sprint}} \in \{0, 1\}$.
+- La indexación radicular mixta garantiza una biyección formal y exacta entre enteros en $[0, |\mathcal{S}|-1]$ y los objetos `Estado`.
+
+### 16.4 Reglas de Validez y Mecánicas de Habilidades
+1. **Túnel (Acciones 5..8)**:
+   - **Condiciones de validez**:
+     1. Disponer de carga disponible ($c_{\text{túnel}} > 0$).
+     2. La celda destino $(r_m + dr, c_m + dc)$ se encuentra dentro del tablero (no es el borde exterior).
+     3. Existe una pared interna entre la celda actual y la celda destino en la topología activa del laberinto.
+   - **Efecto al ejecutarse**:
+     - El ratón atraviesa la pared y se sitúa en la celda destino.
+     - Se descuenta una carga de túnel ($c_{\text{túnel}} \leftarrow c_{\text{túnel}} - 1$).
+     - Recompensa inmediata de paso: `recompensas.habilidad` (-2.0).
+     - El cooldown de giro se decrementa en 1 ($cd \leftarrow \max(0, cd - 1)$).
+   - **Intento inválido (sin pared, fuera de tablero o sin carga)**:
+     - Se trata como choque contra pared: el ratón permanece en su casilla, no consume carga y recibe penalización `recompensas.choque_pared` (-2.0).
+2. **Sprint (Acciones 9..12)**:
+   - **Condiciones de validez**:
+     1. Disponer de carga disponible ($c_{\text{sprint}} > 0$).
+     2. Tanto la celda intermedia $(r_m + dr, c_m + dc)$ como la celda final $(r_m + 2dr, c_m + 2dc)$ están dentro del tablero.
+     3. Ambos tramos están completamente libres de pared: no hay pared entre origen e intermedia, ni entre intermedia y final.
+   - **Efecto al ejecutarse**:
+     - Se descuenta una carga de sprint ($c_{\text{sprint}} \leftarrow c_{\text{sprint}} - 1$).
+     - Recompensa inmediata de paso: `recompensas.habilidad` (-2.0).
+     - El cooldown de giro se decrementa en 1 ($cd \leftarrow \max(0, cd - 1)$).
+     - **Interacción con casillas críticas en trayectoria**:
+       - Si la casilla intermedia coincide con la salida: victoria inmediata (+100.0, terminal).
+       - Si la casilla intermedia coincide con la posición inicial del gato: captura inmediata (-100.0, terminal).
+       - Si no hay evento terminal en la casilla intermedia, el ratón alcanza la casilla final; si esta es la salida o la posición del gato, se produce victoria o derrota inmediata, respectivamente.
+       - Si no se producen eventos terminales en el turno del ratón, el gato ejecuta su movimiento estocástico sobre la nueva posición del ratón.
+   - **Intento inválido (pared en cualquier tramo, fuera de tablero o sin carga)**:
+     - Se trata como choque contra pared: el ratón permanece en su casilla, no consume carga y recibe penalización `recompensas.choque_pared` (-2.0).
+
+### 16.5 Protocolo de Validación Empírica y Cero Regresión
+- **Comparación exhaustiva contra `oficial-v3`**: La diferencia absoluta máxima en probabilidades y recompensas en todos los 120.050 pares estado-acción de Nivel 0 es estrictamente **0.0**.
+- **Equivalencia de `acciones_validas` y `modelo_transicion`**: Comprobada al 100% de coincidencia en 6.000 estados no terminales (66.000 evaluaciones estado-acción) en Nivel 1 y Nivel 2.
+- **Batería $\chi^2$ con corrección de Bonferroni**: 44 pruebas de bondad de ajuste superan holgadamente el umbral ajustado $\alpha_{\text{bonf}} = 0.001136$ con $p_{\min} = 0.013160$.
+- **Capturas en habilidades**: Confirmadas con retorno -100.0 y estado terminal en túnel directo, sprint a casilla del gato, sprint por casilla intermedia y cruce de aristas.
+
+---
+
+## 17. Fase 7B y Calibración Pre-7C: Política Aleatoria, Habilidades y Evaluación Exacta
+
+### 17.1 Definición Canónica de Política Aleatoria: "Uniforme sobre Acciones Válidas"
+En el marco metodológico del proyecto, la política aleatoria de referencia se define canónicamente como:
+$$\pi_{\text{aleat}}(a \mid s) = \begin{cases} \dfrac{1}{|\mathcal{A}_{\text{val}}(s)|} & \text{si } a \in \mathcal{A}_{\text{val}}(s) \\ 0 & \text{en caso contrario} \end{cases}$$
+donde $\mathcal{A}_{\text{val}}(s) = \text{acciones\_validas}(s)$ filtra movimientos libres de choques contra paredes y giros con cooldown activo.
+
+#### Comparativa Empírica (10.000 partidas por configuración, Semilla 42):
+- **Nivel 0 (Definición Canónica: Solo Acciones Válidas)**:
+  - Tasa de salida: **$4.17\%$** (417/10.000), con Intervalo de Confianza de Wilson al 95 %: **$[3.80\%, 4.58\%]$**.
+  - Pasos medios: $47.3$, Recompensa media: $-115.42$.
+  - Cumple estrictamente el rango de calibración canónico fijado en la Fase 3 ($1\% - 15\%$).
+- **Nivel 1 (Túnel activo, Solo Válidas)**:
+  - Tasa de salida: **$4.59\%$** (459/10.000), IC 95 % Wilson: **$[4.20\%, 5.02\%]$**.
+  - Pasos medios: $47.7$, Recompensa media: $-116.74$.
+- **Nivel 2 (Túnel y Sprint activos, Solo Válidas)**:
+  - Tasa de salida: **$4.61\%$** (461/10.000), IC 95 % Wilson: **$[4.22\%, 5.04\%]$**.
+  - Pasos medios: $47.6$, Recompensa media: $-117.07$.
+
+#### Degradación sin Máscara de Acciones Válidas (Espacio Global Completo $0..4$):
+- Si el agente muestrea uniformemente sobre el conjunto no filtrado de acciones $\{0, 1, 2, 3, 4\}$:
+  - Tasa de salida en Nivel 0: **$0.83\%$** (83/10.000), IC 95 % Wilson: **$[0.67\%, 1.03\%]$**.
+  - Pasos medios: $47.3$, Recompensa media: $-150.91$.
+- **Diagnóstico mecánico**: Al no enmascarar, una fracción sustancial de los pasos ejecuta intentos de atravesar muros o solicitar el giro de paredes con cooldown remanente ($cd > 0$). El entorno penaliza estos intentos como choques contra pared ($-2.0$) y mantiene al ratón inmóvil en su casilla. Esta inmovilización recurrente impide el progreso hacia la salida y concede turnos adicionales al gato estocástico, el cual converge por BFS hacia el ratón e incrementa drásticamente la tasa de captura ($90.89\%$ frente a $88.08\%$), haciendo descender la tasa de salida por debajo del umbral mínimo del $1\%$.
+
+#### Esperanza de Episodios para Observar la Primera Salida en Entrenamiento:
+Modelando las salidas bajo una distribución geométrica con parámetro $p$:
+- **Con Selección Válida ($p = 4.17\%$)**:
+  - Esperanza matemática ($1/p$): **$24$ episodios**.
+  - Mediana ($50\%$ de certeza): **$16$ episodios** ($n = \ln(0.5)/\ln(1-p)$).
+  - Umbral del $95\%$ de certeza: **$70$ episodios**.
+  - Umbral del $99\%$ de certeza: **$108$ episodios**.
+- **Sin Máscara ($p = 0.83\%$)**:
+  - Esperanza matemática ($1/p$): **$120$ episodios**.
+  - Mediana ($50\%$ de certeza): **$83$ episodios**.
+  - Umbral del $95\%$ de certeza: **$359$ episodios**.
+
+### 17.2 Monotonicidad del Valor Óptimo de Habilidades
+El cómputo de Programación Dinámica (Iteración de Valor sobre matrices dispersas CSR) confirma la monotonicidad estricta y el valor marginal de cada habilidad sobre el estado inicial $s_0$:
+- **Nivel 0**: $V^*(s_0) = 37.976926$ ($|\mathcal{S}| = 24.010$)
+- **Nivel 1 (Túnel)**: $V^*(s_0) = 42.632712$ ($|\mathcal{S}| = 48.020$)
+  - Valor marginal del Túnel: $\Delta V^*_{\text{túnel}} = V^*(s_0)_{\text{N1}} - V^*(s_0)_{\text{N0}} = \mathbf{+4.655785} \ge 0$.
+- **Nivel 2 (Túnel + Sprint)**: $V^*(s_0) = 46.045512$ ($|\mathcal{S}| = 96.040$)
+  - Valor marginal del Sprint: $\Delta V^*_{\text{sprint}} = V^*(s_0)_{\text{N2}} - V^*(s_0)_{\text{N1}} = \mathbf{+3.412801} \ge 0$.
+Ambas habilidades aportan incrementos positivos estrictos en $V^*(s_0)$, descartando inconsistencias o penalizaciones excesivas en la formulación de las recompensas.
+
+### 17.3 Validación de Simulación con Varianza ($\varepsilon = 0.3$)
+Para verificar la convergencia y calibración estocástica antes del entrenamiento en 7C, se simularon 30 lotes independientes de 10.000 partidas (semillas 7000 a 7029) con una política $\varepsilon$-greedy ($\varepsilon = 0.3$) sobre $\pi^*$:
+- **Nivel 1**:
+  - $V^{\pi_{0.3}}(s_0)$ exacto (Bellman iterativo): $14.517425$.
+  - Media empírica (300.000 partidas): $14.512572 \pm 0.060916$ ($IC_{95\%}: [14.393178, 14.631967]$).
+  - Puntuación combinada: $z_{\text{comb}} = -0.0797$. Lotes fuera de $\pm 1.96$: 3 de 30 ($10.0\%$).
+- **Nivel 2**:
+  - $V^{\pi_{0.3}}(s_0)$ exacto (Bellman iterativo): $11.851846$.
+  - Media empírica (300.000 partidas): $11.943016 \pm 0.071062$ ($IC_{95\%}: [11.803735, 12.082297]$).
+  - Puntuación combinada: $z_{\text{comb}} = +1.2830$. Lotes fuera de $\pm 1.96$: 1 de 30 ($3.3\%$).
+En ambos niveles, el valor analítico cae dentro del intervalo de confianza al $95\%$, confirmando la consistencia entre el simulador y el operador de transición.
+
+

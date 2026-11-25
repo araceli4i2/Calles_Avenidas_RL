@@ -1,0 +1,28 @@
+{
+  "algoritmo": "td0",
+  "nivel": "bench_tiempos",
+  "semilla": 99,
+  "num_episodios": 30000,
+  "tiempo_computo_segundos": 34.21816658973694,
+  "tamano_tabla_bytes": 960400,
+  "evaluacion_final": {
+    "tasa_salida": null,
+    "tasa_captura": null,
+    "tasa_tiempo": null,
+    "recompensa_media": null,
+    "pasos_medios": null,
+    "giros_medios": null,
+    "diff_v_s0": 1.991477013896315,
+    "norm_inf_v": 100.0,
+    "rmse_v": 63.862837870603606,
+    "concordancia_greedy_pct": null,
+    "rmse_v_pond": 4.516411863371184,
+    "concordancia_greedy_pond_pct": null,
+    "norm_inf_v_v10": 80.79404077637022,
+    "rmse_v_v10": 27.00648501560704,
+    "concordancia_greedy_v10_pct": null,
+    "subopt_v_s0": null,
+    "v_pi_eps_s0": null,
+    "acciones_suicidas_pct": null
+  }
+}

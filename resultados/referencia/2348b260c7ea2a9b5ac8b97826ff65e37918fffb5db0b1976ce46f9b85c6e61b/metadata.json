@@ -1,0 +1,38 @@
+{
+  "hash_config": "2348b260c7ea2a9b5ac8b97826ff65e37918fffb5db0b1976ce46f9b85c6e61b",
+  "perfil": "nivel1",
+  "tamano_tablero": 7,
+  "num_estados": 48020,
+  "num_acciones": 9,
+  "gamma": 0.95,
+  "tolerancia_convergencia": 1e-06,
+  "iteraciones_convergencia": 40,
+  "delta_final": 7.352760178491735e-07,
+  "tiempo_computo_segundos": 102.76819989999058,
+  "inicio_raton": [
+    0,
+    0
+  ],
+  "inicio_gato": [
+    1,
+    5
+  ],
+  "salida": [
+    6,
+    6
+  ],
+  "simulacion_1000_partidas": {
+    "num_partidas": 10000,
+    "semilla": 42,
+    "tasa_salida_pct": 100.0,
+    "tasa_captura_pct": 0.0,
+    "tasa_tiempo_agotado_pct": 0.0,
+    "pasos_promedio": 13.0,
+    "giros_promedio": 1.0,
+    "recompensa_promedio": 85.0,
+    "tunel_usos_media": 1.0,
+    "tunel_fraccion_partidas_pct": 100.0,
+    "sprint_usos_media": 0.0,
+    "sprint_fraccion_partidas_pct": 0.0
+  }
+}

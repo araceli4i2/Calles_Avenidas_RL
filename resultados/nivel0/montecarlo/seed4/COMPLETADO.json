@@ -1,0 +1,28 @@
+{
+  "algoritmo": "montecarlo",
+  "nivel": "nivel0",
+  "semilla": 4,
+  "num_episodios": 30000,
+  "tiempo_computo_segundos": 543.8504848480225,
+  "tamano_tabla_bytes": 960400,
+  "evaluacion_final": {
+    "tasa_salida": 100.0,
+    "tasa_captura": 0.0,
+    "tasa_tiempo": 0.0,
+    "recompensa_media": 71.93,
+    "pasos_medios": 22.25,
+    "giros_medios": 3.41,
+    "diff_v_s0": 30.170421402792087,
+    "norm_inf_v": 180.5,
+    "rmse_v": 61.26645867289179,
+    "concordancia_greedy_pct": 45.36026655560183,
+    "rmse_v_pond": 35.84592201536848,
+    "concordancia_greedy_pond_pct": 68.90766949470681,
+    "norm_inf_v_v10": 162.18736447400565,
+    "rmse_v_v10": 52.026837347406456,
+    "concordancia_greedy_v10_pct": 61.37855579868708,
+    "subopt_v_s0": 20.13425145191742,
+    "v_pi_eps_s0": null,
+    "acciones_suicidas_pct": 0.6099201722127545
+  }
+}

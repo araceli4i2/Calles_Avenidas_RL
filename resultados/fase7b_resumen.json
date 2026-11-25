@@ -1,0 +1,135 @@
+{
+  "nivel0": {
+    "hash": "3585d24747786326a7990acc3de2a327850ac10c7ee1a93f91a72fa475982b3d",
+    "v_s0": 37.97692626910125
+  },
+  "nivel1": {
+    "hash": "2348b260c7ea2a9b5ac8b97826ff65e37918fffb5db0b1976ce46f9b85c6e61b",
+    "v_s0": 42.63271170006719,
+    "iteraciones": 40,
+    "tiempo_s": 102.76819989999058,
+    "memoria_mb": 174.88701152801514,
+    "delta_v": 4.655785430965942,
+    "sim_pi": {
+      "num_partidas": 10000,
+      "semilla": 42,
+      "tasa_salida_pct": 100.0,
+      "tasa_captura_pct": 0.0,
+      "tasa_tiempo_agotado_pct": 0.0,
+      "pasos_promedio": 13.0,
+      "giros_promedio": 1.0,
+      "recompensa_promedio": 85.0,
+      "tunel_usos_media": 1.0,
+      "tunel_fraccion_partidas_pct": 100.0,
+      "sprint_usos_media": 0.0,
+      "sprint_fraccion_partidas_pct": 0.0
+    },
+    "validacion_30_lotes": {
+      "media_comb": 42.63271170006717,
+      "se_comb": 1.2972697769422283e-17,
+      "z_comb": -1643.1649339004287,
+      "ic_95": [
+        42.63271170006717,
+        42.63271170006717
+      ],
+      "lotes_fuera_196": 30
+    },
+    "calibracion": {
+      "Aleatoria": {
+        "salida_pct": 0.22,
+        "captura_pct": 91.39,
+        "tiempo_agotado_pct": 8.39,
+        "pasos_promedio": 40.1944,
+        "giros_promedio": 3.1438,
+        "recompensa_promedio": -166.8493,
+        "tunel_promedio": 0.8751,
+        "sprint_promedio": 0.0
+      },
+      "BFS Con Giro": {
+        "salida_pct": 80.45,
+        "captura_pct": 19.55,
+        "tiempo_agotado_pct": 0.0,
+        "pasos_promedio": 19.6767,
+        "giros_promedio": 2.0,
+        "recompensa_promedio": 38.3109,
+        "tunel_promedio": 0.0,
+        "sprint_promedio": 0.0
+      },
+      "BFS Con Habilidades": {
+        "salida_pct": 63.36000000000001,
+        "captura_pct": 36.64,
+        "tiempo_agotado_pct": 0.0,
+        "pasos_promedio": 17.3974,
+        "giros_promedio": 1.7762,
+        "recompensa_promedio": 5.8204,
+        "tunel_promedio": 1.0,
+        "sprint_promedio": 0.0
+      }
+    }
+  },
+  "nivel2": {
+    "hash": "68af4c369b590efa278a68e5f69f8bf15c10b7e1bc5dc7fcb6eceff9a712233a",
+    "v_s0": 46.04551225372595,
+    "iteraciones": 40,
+    "tiempo_s": 334.35216049995506,
+    "memoria_mb": 485.1804962158203,
+    "delta_v": 3.4128005536587622,
+    "delta_v_total": 8.068585984624704,
+    "sim_pi": {
+      "num_partidas": 10000,
+      "semilla": 42,
+      "tasa_salida_pct": 100.0,
+      "tasa_captura_pct": 0.0,
+      "tasa_tiempo_agotado_pct": 0.0,
+      "pasos_promedio": 12.0,
+      "giros_promedio": 1.0,
+      "recompensa_promedio": 86.0,
+      "tunel_usos_media": 1.0,
+      "tunel_fraccion_partidas_pct": 100.0,
+      "sprint_usos_media": 1.0,
+      "sprint_fraccion_partidas_pct": 100.0
+    },
+    "validacion_30_lotes": {
+      "media_comb": 46.045512253725924,
+      "se_comb": 2.5945395538844567e-17,
+      "z_comb": -1095.4432892669524,
+      "ic_95": [
+        46.045512253725924,
+        46.045512253725924
+      ],
+      "lotes_fuera_196": 30
+    },
+    "calibracion": {
+      "Aleatoria": {
+        "salida_pct": 0.08,
+        "captura_pct": 94.01,
+        "tiempo_agotado_pct": 5.91,
+        "pasos_promedio": 32.5719,
+        "giros_promedio": 1.9244,
+        "recompensa_promedio": -155.8944,
+        "tunel_promedio": 0.7392,
+        "sprint_promedio": 0.8226
+      },
+      "BFS Con Giro": {
+        "salida_pct": 79.89,
+        "captura_pct": 20.11,
+        "tiempo_agotado_pct": 0.0,
+        "pasos_promedio": 19.6085,
+        "giros_promedio": 2.0,
+        "recompensa_promedio": 37.2603,
+        "tunel_promedio": 0.0,
+        "sprint_promedio": 0.0
+      },
+      "BFS Con Habilidades": {
+        "salida_pct": 67.5,
+        "captura_pct": 32.5,
+        "tiempo_agotado_pct": 0.0,
+        "pasos_promedio": 18.5449,
+        "giros_promedio": 1.7432,
+        "recompensa_promedio": 12.4385,
+        "tunel_promedio": 1.0,
+        "sprint_promedio": 1.0
+      }
+    }
+  }
+}

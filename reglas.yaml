@@ -1,4 +1,4 @@
-tablero:
+tablero: &tablero_canonico
   tamano: 7
   inicio_raton:
   - 0
@@ -292,21 +292,21 @@ tablero:
         - 5
       - - 6
         - 6
-giro:
+giro: &giro_canonico
   cooldown: 4
   costo: -3
   consume_turno: true
-gato:
+gato: &gato_canonico
   politica: bfs_mapa_actual
   prob_movimiento_aleatorio: 0.58
   mueve_cada: 1
-orden_turno:
+orden_turno: &orden_turno_canonico
 - raton
 - gato
-captura:
+captura: &captura_canonico
   misma_casilla: true
   cruce_de_posiciones: true
-recompensas:
+recompensas: &recompensas_canonico
   salida: 100
   captura: -100
   paso: -1
@@ -314,18 +314,18 @@ recompensas:
   tiempo_agotado: -20
   habilidad: -2
 limite_pasos: 100
-terminales:
+terminales: &terminales_canonico
   tiempo_agotado: truncado
-habilidades:
+habilidades: &habilidades_canonico
   tunel:
     activa: false
     cargas: 1
   sprint:
     activa: false
     cargas: 1
-niebla:
+niebla: &niebla_canonico
   activa: false
-hiperparametros:
+hiperparametros: &hiperparametros_canonico
   alpha: 0.1
   gamma: 0.95
   epsilon_inicio: 1.0
@@ -334,7 +334,7 @@ hiperparametros:
   alpha_schedule: constante
   mc:
     paso: promedio
-experimento:
+experimento: &experimento_canonico
   semillas:
   - 0
   - 1
@@ -361,9 +361,63 @@ experimento:
   - final
   evaluar_cada: 100
   partidas_evaluacion: 100
-rutas:
+rutas: &rutas_canonico
   resultados: resultados/
 perfiles:
+  nivel0:
+    tablero: *tablero_canonico
+    giro: *giro_canonico
+    gato: *gato_canonico
+    orden_turno: *orden_turno_canonico
+    captura: *captura_canonico
+    recompensas: *recompensas_canonico
+    limite_pasos: 100
+    terminales: *terminales_canonico
+    habilidades: *habilidades_canonico
+    niebla: *niebla_canonico
+    hiperparametros: *hiperparametros_canonico
+    experimento: *experimento_canonico
+    rutas: *rutas_canonico
+  nivel1:
+    tablero: *tablero_canonico
+    giro: *giro_canonico
+    gato: *gato_canonico
+    orden_turno: *orden_turno_canonico
+    captura: *captura_canonico
+    recompensas: *recompensas_canonico
+    limite_pasos: 100
+    terminales: *terminales_canonico
+    habilidades:
+      tunel:
+        activa: true
+        cargas: 1
+      sprint:
+        activa: false
+        cargas: 1
+    niebla: *niebla_canonico
+    hiperparametros: *hiperparametros_canonico
+    experimento: *experimento_canonico
+    rutas: *rutas_canonico
+  nivel2:
+    tablero: *tablero_canonico
+    giro: *giro_canonico
+    gato: *gato_canonico
+    orden_turno: *orden_turno_canonico
+    captura: *captura_canonico
+    recompensas: *recompensas_canonico
+    limite_pasos: 100
+    terminales: *terminales_canonico
+    habilidades:
+      tunel:
+        activa: true
+        cargas: 1
+      sprint:
+        activa: true
+        cargas: 1
+    niebla: *niebla_canonico
+    hiperparametros: *hiperparametros_canonico
+    experimento: *experimento_canonico
+    rutas: *rutas_canonico
   prototipo_5x5:
     tablero:
       tamano: 5
