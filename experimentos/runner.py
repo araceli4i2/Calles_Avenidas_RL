@@ -311,6 +311,7 @@ def ejecutar_entrenamiento_con_evaluaciones(
     hiperparametros_extra: Optional[Dict[str, Any]] = None,
     frecuencia_checkpoint: int = 500,
     forzar: bool = False,
+    tag: str = "oficial-v4",
 ) -> Dict[str, Any]:
     """
     Ejecuta el ciclo de entrenamiento completo de un agente registrando episodios en CSV
@@ -337,6 +338,7 @@ def ejecutar_entrenamiento_con_evaluaciones(
 
     config_dict = {
         "hash_sha256": env.config.hash_sha256,
+        "tag": tag,
         "nivel": nivel,
         "algoritmo": nombre_algo,
         "semilla": semilla,

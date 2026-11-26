@@ -38,16 +38,16 @@ def simular_paso_medio_tunel(env: CallesAvenidasEnv, snap_path: Path, num_partid
     for seed in range(num_partidas):
         s, info = env.reset(seed=seed)
         term, trunc = False, False
-        t = 0
+        paso = 1  # Convención canónica base 1: paso 1 = primera acción desde s0
         while not (term or trunc):
             s_idx = env.codificar_estado(s)
             a = int(pol[s_idx])
             s_next, r, term, trunc, step_info = env.step(a)
             if step_info.get("habilidad_usada") == "tunel":
-                pasos_tunel.append(t)
+                pasos_tunel.append(paso)
                 break
             s = s_next
-            t += 1
+            paso += 1
 
     return float(np.mean(pasos_tunel)) if pasos_tunel else float("nan")
 

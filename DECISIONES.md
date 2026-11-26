@@ -622,5 +622,29 @@ En `agentes/dp.py`, se implementó una regla de conmutación automática en `eva
 - **Tag `piloto-nivel1-v1`**: Etiqueta el estado previo al lanzamiento del primer piloto de 30.000 episodios en Nivel 1.
 - **Tag `oficial-v4-pre`**: Etiqueta de punto de control experimental ("piloto") para el análisis comparativo de 30k vs 60k episodios, validación de contención de 9 procesos y comprobación de pendientes de convergencia. **No constituye la congelación oficial definitiva**; el tag oficial formal (`oficial-v4`) se reservará exclusivamente para la configuración consolidada tras la decisión final.
 
+### 17.6 Convención Canónica del Paso de Uso de Acciones Especiales (Base 1 / Ordinal Humana)
+En todas las métricas, scripts y tablas comparativas de desempeño (tanto para Nivel 0 como para Nivel 1, abarcando giros de laberinto y habilidades de túnel y sprint), el momento temporal del primer uso se unifica formalmente bajo la **convención base 1 (ordinal)**:
+- **Paso 1 ($t = 1$)**: Corresponde estrictamente a la primera acción ejecutada inmediatamente desde el estado inicial $s_0$.
+- **Paso 2 ($t = 2$)**: Corresponde a la segunda acción del episodio, y así sucesivamente para $t = 3, 4, \dots$
+- **Corrección metodológica de discrepancias**: Se elimina la indexación interna base 0 (`t = 0`) empleada transitoriamente en scripts auxiliares de Nivel 1 (la cual generaba valores aparentes de `0,00` cuando el agente disparaba la habilidad en la casilla de salida $(0,0)$). Bajo la regla unificada base 1, la activación inmediata del túnel en la casilla inicial se computa canónicamente como `paso = 1,00`, garantizando perfecta homogeneidad y consistencia con las tablas históricas de evidencia de giros de Nivel 0 (`tabla_evidencia_giros_10_semillas.csv`).
+
+---
+
+## 18. Configuración Oficial Definitiva de Habilidades y Convergencia (Tag: oficial-v4)
+
+### 18.1 Decisión Técnica de Convergencia: Opción B (60.000 Episodios Simétricos)
+A partir de los resultados empíricos concluyentes del mini-piloto en Nivel 1 (donde Q-Learning reduce su subóptima media de $10,0056$ a $0,8512$, consolidando el uso del túnel en el paso 1 con pendiente asintótica $\approx 0$):
+1. **Régimen de 60.000 Episodios**: Se fija formalmente un presupuesto de $60.000$ episodios para los lotes oficiales de evaluación comparativa.
+2. **Esquema Simétrico Inter-Nivel (Opción B)**:
+   - Se ejecuta el lote oficial de **Nivel 1** (10 semillas $\times$ 4 algoritmos = 40 corridas) a $60.000$ episodios en `resultados/nivel1/`.
+   - Se ejecuta un lote de control simétrico de **Nivel 0** (10 semillas $\times$ 4 algoritmos = 40 corridas) a $60.000$ episodios en `resultados/nivel0_60k/`.
+   - El lote histórico original de Nivel 0 a $30.000$ episodios en `resultados/nivel0/` permanece rigurosamente intacto e inalterado como testigo de referencia de la Fase 6.
+3. **Trazabilidad Estricta en `config.json`**:
+   Cada corrida oficial persistirá obligatoriamente en su archivo `config.json`:
+   - `hash_sha256`: Hash canónico SHA-256 del perfil de reglas (`2348b260...` para Nivel 1; `3585d247...` para Nivel 0).
+   - `num_episodios`: `60000`.
+   - `tag`: `"oficial-v4"`.
+
+
 
 

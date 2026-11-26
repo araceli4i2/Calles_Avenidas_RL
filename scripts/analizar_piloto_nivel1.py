@@ -43,7 +43,7 @@ def evaluar_uso_tunel(env: CallesAvenidasEnv, politica: np.ndarray, num_partidas
         uso_tunel_ep = False
         paso_tunel = None
 
-        t = 0
+        paso = 1
         while not (term or trunc):
             s_idx = env.codificar_estado(s)
             a = int(politica[s_idx])
@@ -52,10 +52,10 @@ def evaluar_uso_tunel(env: CallesAvenidasEnv, politica: np.ndarray, num_partidas
             if step_info.get("habilidad_usada") == "tunel":
                 if not uso_tunel_ep:
                     uso_tunel_ep = True
-                    paso_tunel = t
+                    paso_tunel = paso
 
             s = s_next
-            t += 1
+            paso += 1
 
         if uso_tunel_ep:
             partidas_con_tunel += 1
@@ -65,7 +65,7 @@ def evaluar_uso_tunel(env: CallesAvenidasEnv, politica: np.ndarray, num_partidas
             salidas += 1
         elif step_info.get("derrota"):
             capturas += 1
-        pasos_totales.append(t)
+        pasos_totales.append(paso - 1)
 
     fraccion_uso = partidas_con_tunel / num_partidas
     paso_medio_uso = float(np.mean(pasos_primer_tunel)) if pasos_primer_tunel else None

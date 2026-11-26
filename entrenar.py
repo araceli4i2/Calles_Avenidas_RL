@@ -118,6 +118,7 @@ def entrenar_o_cargar(
     # 5. Diccionario de configuración para config.json
     config_dict = {
         "hash_sha256": cfg.hash_sha256,
+        "tag": "oficial-v4",
         "nivel": nivel,
         "algoritmo": algoritmo,
         "semilla": semilla,
