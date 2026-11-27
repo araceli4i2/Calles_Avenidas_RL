@@ -89,7 +89,7 @@ def auditar_lote(carpeta_lote: Path, perfil_esperado: str) -> bool:
                 except Exception as e:
                     errores.append(f"[{id_corrida}] Error al leer config.json: {e}")
 
-            # 3. Verificar metricas.csv (60.000 filas de datos + 1 de encabezado = 60.001 líneas)
+            # 3. Verificar metricas.csv (exactamente 60.000 filas de episodios, 1 por línea)
             f_met = dir_corrida / "metricas.csv"
             if not f_met.is_file():
                 errores.append(f"[{id_corrida}] Falta metricas.csv")
@@ -97,9 +97,8 @@ def auditar_lote(carpeta_lote: Path, perfil_esperado: str) -> bool:
                 try:
                     with open(f_met, "r", encoding="utf-8") as f:
                         lineas = sum(1 for _ in f)
-                    filas_datos = lineas - 1
-                    if filas_datos != 60000:
-                        errores.append(f"[{id_corrida}] metricas.csv tiene {filas_datos} filas de datos != 60.000")
+                    if lineas != 60000:
+                        errores.append(f"[{id_corrida}] metricas.csv tiene {lineas} filas de datos != 60.000")
                     else:
                         total_metricas_60k += 1
                 except Exception as e:
