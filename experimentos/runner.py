@@ -331,6 +331,14 @@ def ejecutar_entrenamiento_con_evaluaciones(
             resumen_prev = json.load(f)
         return resumen_prev
 
+    # Limpiar metricas.csv previo si se reinicia para evitar acumulación de filas
+    ruta_metricas_prev = carpeta_exp / "metricas.csv"
+    if ruta_metricas_prev.exists():
+        try:
+            ruta_metricas_prev.unlink()
+        except OSError:
+            pass
+
     # Configuración de registro
     kwargs_agente = hiperparametros_extra.copy() if hiperparametros_extra else {}
     agente = instanciar_agente_por_nombre(nombre_algo, env, **kwargs_agente)
