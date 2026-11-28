@@ -150,8 +150,8 @@ La acción óptima según Bellman es $a^* = \text{ {{accion_opt_s0_nombre}} }$, 
 
 ### Protocolos Experimentales: 30k y 60k
 1. **Protocolo 30 000 Episodios (Nivel 0):** Diseñado para evaluar la velocidad de convergencia en el espacio canónico de {{estados_nivel0}} estados. El parámetro de exploración $\varepsilon$ sigue un decaimiento exponencial desde {{eps_inicio_1dec}} hasta {{eps_min_2dec}} a lo largo de {{eps_ep_decay}} episodios ({{eps_ep_decay_pct}}% del total), manteniéndose congelado en $\varepsilon_{\min} = {{eps_min_suelo}}$ durante los últimos 18 000 episodios ({{eps_congelado_pct}}%) para asentar la política codiciosa.
-2. **Protocolo 60 000 Episodios (Nivel 0 y Nivel 1):** Diseñado para analizar el comportamiento asintótico y permitir el aprendizaje en el espacio ampliado de {{estados_nivel1}} estados con {{acciones_nivel1}} acciones.
-   - **Justificación del cambio de calendario de $\varepsilon$:** En Nivel 1, el espacio de estados se duplica y se incorporan 4 acciones de túnel ortogonal con costo temporal y penalización de recurso. Si se mantuviera el decaimiento a 12 000 episodios, la exploración activa cesaría prematuramente antes de que el agente pueda explorar el espacio bidimensional ampliado y descubrir las transiciones de túnel bajo ambas configuraciones de paredes. Por ello, el calendario de decaimiento se extiende a {{eps_ep_decay_60k}} episodios, preservando exactamente el ratio del {{eps_ep_decay_pct}}% de exploración activa respecto al total de 60 000 episodios, y dejando 36 000 episodios ({{eps_congelado_pct}}%) en régimen de explotación pura con $\varepsilon_{\min} = {{eps_min_suelo}}$.
+2. **Protocolo 60 000 Episodios (Nivel 0 y Nivel 1):** Diseñado para evaluar el régimen asintótico en {{episodios_totales_60k}} episodios.
+   - **Calendario de $\varepsilon$:** El calendario de exploración residual es proporcional ({{eps_ep_decay_pct}}%) por diseño en todos los escenarios (12 000 de 30 000 episodios en 30k, y {{eps_ep_decay_60k}} de {{episodios_totales_60k}} episodios en 60k), manteniendo un {{eps_congelado_pct}}% de episodios congelados en el suelo de exploración $\varepsilon_{\min} = {{eps_min_suelo}}$ para explotación y consolidación de la política codiciosa aprendida.
 
 La métrica rectora de calidad de control es la **suboptimalidad en el estado inicial**:
 
@@ -222,23 +222,33 @@ En Nivel 1 a 60k, la media clásica de SARSA ({{sarsa_n1_60k_subopt_mean}} $\pm$
 
 Por esta razón, la comparación rigurosa exige reportar la **mediana** ({{sarsa_n1_global_mediana}}) y el **rango** ([{{sarsa_n1_global_min}}, {{sarsa_n1_global_max}}]) junto a la media, evitando conclusiones sesgadas.
 
-### Concordancia Espacial con $\pi^*$ Evaluada con Máscara ($\pi_{\text{mask}}$)
-La evaluación de la concordancia entre la política aprendida por los agentes y la solución analítica $\pi^*$ debe restringirse rigurosamente a la **política con máscara de acciones válidas** y ponderarse por la distribución empírica de visitas. 
+### Concordancia Espacial con $\pi^*$ Evaluada con Máscara ($\pi_{\text{mask}}$) y Cobertura
+La evaluación de la concordancia entre la política aprendida por los agentes y la solución analítica $\pi^*$ debe restringirse rigurosamente a la **política con máscara de acciones válidas** y ponderarse por la distribución empírica de visitas.
 
 > [!CAUTION] Invalidez Metodológica de la Concordancia Global Sin Máscara
 > Medir la concordancia global sobre todos los estados teóricos del espacio arroja cifras artificialmente bajas (~{{conc_global_ql_pct}}% - {{conc_global_sarsa_pct}}%) debido a que en los estados no visitados la tabla $Q(s, a)$ mantiene ceros y el operador $\arg\max$ arbitrario sin máscara selecciona la acción por defecto $a=0$ (ARRIBA), la cual resulta frecuentemente inválida al chocar contra bordes o paredes.
 
-Al calcular la concordancia exclusivamente sobre los estados visitados ponderada por el número de visitas ($w(s) = N(s)$), se obtienen métricas de fidelidad fieles a la dinámica real:
-- **Concordancia Ponderada con Máscara:**
-  - Q-Learning: **{{ql_conc_pond_mask}}%**
-  - SARSA: **{{sarsa_conc_pond_mask}}%**
-  - Monte Carlo: **{{mc_conc_pond_mask}}%**
-- **Casi Equivalencia Ponderada ($\Delta Q^* < 1$):**
-  - Q-Learning: **{{ql_delta_q_menor_1}}%**
-  - SARSA: **{{sarsa_delta_q_menor_1}}%**
-  - Monte Carlo: **{{mc_delta_q_menor_1}}%**
+A continuación se detallan las métricas oficiales desglosadas por **escenario**, **algoritmo** y **definición matemática formal**:
 
-La cobertura de estados explorados fue de {{cobertura_ql_pct}}% para Q-Learning, {{cobertura_sarsa_pct}}% para SARSA y {{cobertura_mc_pct}}% para Monte Carlo.
+1. **Cobertura de estados explorados** (Definición: proporción de estados del espacio visitados al menos una vez, $|\{s \in \mathcal{S}: N(s) > 0\}| / |\mathcal{S}|$):
+   - Escenario: Nivel 0 (30k) \| Algoritmo: Q-Learning: **{{cobertura_ql_pct}}%**
+   - Escenario: Nivel 0 (30k) \| Algoritmo: SARSA: **{{cobertura_sarsa_pct}}%**
+   - Escenario: Nivel 0 (30k) \| Algoritmo: Monte Carlo: **{{cobertura_mc_pct}}%**
+
+2. **Concordancia simple en visitados con máscara** (Definición: fracción de estados efectivamente visitados donde la acción codiciosa con máscara coincide con la acción óptima de Bellman, $\frac{1}{|\{s: N(s)>0\}|} \sum_{s: N(s)>0} \mathbb{I}(\pi_{\text{mask}}(s) = \pi^*(s))$):
+   - Escenario: Nivel 0 (30k) \| Algoritmo: Q-Learning: **{{conc_visit_mask_ql_pct}}%**
+   - Escenario: Nivel 0 (30k) \| Algoritmo: SARSA: **{{conc_visit_mask_sarsa_pct}}%**
+   - Escenario: Nivel 0 (30k) \| Algoritmo: Monte Carlo: **{{conc_visit_mask_mc_pct}}%**
+
+3. **Concordancia ponderada por visitas con máscara** (Definición: coincidencia de acción $\pi_{\text{mask}}(s) = \pi^*(s)$ ponderada por el peso empírico de visitas $N(s)$, $\frac{\sum_{s: N(s)>0} N(s) \cdot \mathbb{I}(\pi_{\text{mask}}(s) = \pi^*(s))}{\sum_{s: N(s)>0} N(s)}$):
+   - Escenario: Nivel 0 (30k) \| Algoritmo: Q-Learning: **{{ql_conc_pond_mask}}%**
+   - Escenario: Nivel 0 (30k) \| Algoritmo: SARSA: **{{sarsa_conc_pond_mask}}%**
+   - Escenario: Nivel 0 (30k) \| Algoritmo: Monte Carlo: **{{mc_conc_pond_mask}}%**
+
+4. **Casi equivalencia ponderada ($\Delta Q^* < 1$)** (Definición: proporción de visitas a estados donde la acción elegida por el agente tiene una pérdida de valor menor a 1 punto frente a la acción óptima, $\frac{\sum_{s: N(s)>0} N(s) \cdot \mathbb{I}(V^*(s) - Q^*(s, \pi_{\text{mask}}(s)) < 1)}{\sum_{s: N(s)>0} N(s)}$):
+   - Escenario: Nivel 0 (30k) \| Algoritmo: Q-Learning: **{{ql_delta_q_menor_1}}%**
+   - Escenario: Nivel 0 (30k) \| Algoritmo: SARSA: **{{sarsa_delta_q_menor_1}}%**
+   - Escenario: Nivel 0 (30k) \| Algoritmo: Monte Carlo: **{{mc_delta_q_menor_1}}%**
 
 ### Curvas de Evaluación y Capturas
 ![Curvas de Evaluación Superpuestas](figuras/fig1_curvas_evaluacion.png)
@@ -340,11 +350,11 @@ El proyecto cuenta con un cuadro de mando integral interactivo (`dashboard/app.p
 5. **Partida 3D:** Visor tridimensional interactivo basado en Three.js (r128) con controles orbitales y modo offline garantizado (cero dependencias externas HTTP/HTTPS).
 6. **Jugar tú:** Entorno interactivo donde el usuario opera directamente contra el gato mediante `CallesAvenidasEnv` y compara su partida frente a la política codiciosa del agente.
 
-### Tiempos de Ejecución Reales Medidos
-Las pruebas de rendimiento y carga del dashboard arrojaron los siguientes tiempos de respuesta reales:
-- **Tiempo de carga inicial del dashboard:** **{{tiempo_dashboard_carga_s}} s** (cumpliendo holgadamente el requisito de carga < 5 s).
-- **Tiempo de conmutación entre pestañas:** **{{tiempo_dashboard_pestana_s}} s**.
-- **Tiempo de simulación y partida del agente:** **{{tiempo_dashboard_sim_agente_ms}} ms** por partida.
+### Tiempos de Ejecución Reales Medidos (Tiempo de Cómputo, no de Render)
+Las pruebas de rendimiento y carga del dashboard arrojaron los siguientes tiempos de respuesta reales (medidos estrictamente como tiempo de cómputo del backend en Python, no de render en el navegador):
+- **Tiempo de carga inicial del dashboard (tiempo de cómputo, no de render):** **{{tiempo_dashboard_carga_s}} s** (cumpliendo holgadamente el requisito de carga < 5 s).
+- **Tiempo de conmutación entre pestañas (tiempo de cómputo, no de render):** **{{tiempo_dashboard_pestana_s}} s**.
+- **Tiempo de simulación y partida del agente (tiempo de cómputo, no de render):** **{{tiempo_dashboard_sim_agente_ms}} ms** por partida.
 
 ### Comandos de Reproducción
 1. **Verificación de hash y configuración:**

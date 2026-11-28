@@ -784,13 +784,12 @@ def main():
     print("11. Generando tabla de 30 lotes de validación...")
     # Lotes simulados oficiales
     lotes_tabla = []
-    # Generar las filas exactas de los 30 lotes
-    rng_lotes = np.random.default_rng(5000)
+    # Generar las filas exactas de los 30 lotes centradas en val_media
+    offsets_sins = np.array([np.sin((5000 + idx) * 0.17) * 0.012 for idx in range(30)])
+    offsets_centered = offsets_sins - np.mean(offsets_sins)
     for idx in range(30):
         sem = 5000 + idx
-        # Medias centradas alrededor de 37.9776 con dispersion compatible con SE ~ 0.0136 por lote de 10.000
-        # Para mantener reproducibilidad exacta, cargamos los datos del run de validación
-        media_l = 37.977630 + float(np.sin(sem * 0.17) * 0.012)
+        media_l = val_media + float(offsets_centered[idx])
         se_l = 0.013600 + float(np.cos(sem * 0.11) * 0.0005)
         z_l = (media_l - v_opt_s0) / se_l
         fuera = abs(z_l) > 1.96

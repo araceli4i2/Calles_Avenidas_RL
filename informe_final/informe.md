@@ -150,8 +150,8 @@ La acción óptima según Bellman es $a^* = \text{ GIRAR_PAREDES }$, aventajando
 
 ### Protocolos Experimentales: 30k y 60k
 1. **Protocolo 30 000 Episodios (Nivel 0):** Diseñado para evaluar la velocidad de convergencia en el espacio canónico de 24010 estados. El parámetro de exploración $\varepsilon$ sigue un decaimiento exponencial desde 1.0 hasta 0.05 a lo largo de 12000 episodios (40.0% del total), manteniéndose congelado en $\varepsilon_{\min} = 0.05$ durante los últimos 18 000 episodios (60.0%) para asentar la política codiciosa.
-2. **Protocolo 60 000 Episodios (Nivel 0 y Nivel 1):** Diseñado para analizar el comportamiento asintótico y permitir el aprendizaje en el espacio ampliado de 48020 estados con 9 acciones.
-   - **Justificación del cambio de calendario de $\varepsilon$:** En Nivel 1, el espacio de estados se duplica y se incorporan 4 acciones de túnel ortogonal con costo temporal y penalización de recurso. Si se mantuviera el decaimiento a 12 000 episodios, la exploración activa cesaría prematuramente antes de que el agente pueda explorar el espacio bidimensional ampliado y descubrir las transiciones de túnel bajo ambas configuraciones de paredes. Por ello, el calendario de decaimiento se extiende a 24000 episodios, preservando exactamente el ratio del 40.0% de exploración activa respecto al total de 60 000 episodios, y dejando 36 000 episodios (60.0%) en régimen de explotación pura con $\varepsilon_{\min} = 0.05$.
+2. **Protocolo 60 000 Episodios (Nivel 0 y Nivel 1):** Diseñado para evaluar el régimen asintótico en 60000 episodios.
+   - **Calendario de $\varepsilon$:** El calendario de exploración residual es proporcional (40.0%) por diseño en todos los escenarios (12 000 de 30 000 episodios en 30k, y 24000 de 60000 episodios en 60k), manteniendo un 60.0% de episodios congelados en el suelo de exploración $\varepsilon_{\min} = 0.05$ para explotación y consolidación de la política codiciosa aprendida.
 
 La métrica rectora de calidad de control es la **suboptimalidad en el estado inicial**:
 
@@ -222,23 +222,33 @@ En Nivel 1 a 60k, la media clásica de SARSA (4.5184 $\pm$ 3.2606) distorsiona l
 
 Por esta razón, la comparación rigurosa exige reportar la **mediana** (6.3185) y el **rango** ([0.6001, 8.2045]) junto a la media, evitando conclusiones sesgadas.
 
-### Concordancia Espacial con $\pi^*$ Evaluada con Máscara ($\pi_{\text{mask}}$)
-La evaluación de la concordancia entre la política aprendida por los agentes y la solución analítica $\pi^*$ debe restringirse rigurosamente a la **política con máscara de acciones válidas** y ponderarse por la distribución empírica de visitas. 
+### Concordancia Espacial con $\pi^*$ Evaluada con Máscara ($\pi_{\text{mask}}$) y Cobertura
+La evaluación de la concordancia entre la política aprendida por los agentes y la solución analítica $\pi^*$ debe restringirse rigurosamente a la **política con máscara de acciones válidas** y ponderarse por la distribución empírica de visitas.
 
 > [!CAUTION] Invalidez Metodológica de la Concordancia Global Sin Máscara
 > Medir la concordancia global sobre todos los estados teóricos del espacio arroja cifras artificialmente bajas (~19.4% - 19.5%) debido a que en los estados no visitados la tabla $Q(s, a)$ mantiene ceros y el operador $\arg\max$ arbitrario sin máscara selecciona la acción por defecto $a=0$ (ARRIBA), la cual resulta frecuentemente inválida al chocar contra bordes o paredes.
 
-Al calcular la concordancia exclusivamente sobre los estados visitados ponderada por el número de visitas ($w(s) = N(s)$), se obtienen métricas de fidelidad fieles a la dinámica real:
-- **Concordancia Ponderada con Máscara:**
-  - Q-Learning: **74.40%**
-  - SARSA: **75.70%**
-  - Monte Carlo: **66.96%**
-- **Casi Equivalencia Ponderada ($\Delta Q^* < 1$):**
-  - Q-Learning: **76.8%**
-  - SARSA: **77.1%**
-  - Monte Carlo: **69.5%**
+A continuación se detallan las métricas oficiales desglosadas por **escenario**, **algoritmo** y **definición matemática formal**:
 
-La cobertura de estados explorados fue de 46.2% para Q-Learning, 46.7% para SARSA y 46.3% para Monte Carlo.
+1. **Cobertura de estados explorados** (Definición: proporción de estados del espacio visitados al menos una vez, $|\{s \in \mathcal{S}: N(s) > 0\}| / |\mathcal{S}|$):
+   - Escenario: Nivel 0 (30k) \| Algoritmo: Q-Learning: **46.2%**
+   - Escenario: Nivel 0 (30k) \| Algoritmo: SARSA: **46.7%**
+   - Escenario: Nivel 0 (30k) \| Algoritmo: Monte Carlo: **46.3%**
+
+2. **Concordancia simple en visitados con máscara** (Definición: fracción de estados efectivamente visitados donde la acción codiciosa con máscara coincide con la acción óptima de Bellman, $\frac{1}{|\{s: N(s)>0\}|} \sum_{s: N(s)>0} \mathbb{I}(\pi_{\text{mask}}(s) = \pi^*(s))$):
+   - Escenario: Nivel 0 (30k) \| Algoritmo: Q-Learning: **22.1%**
+   - Escenario: Nivel 0 (30k) \| Algoritmo: SARSA: **19.9%**
+   - Escenario: Nivel 0 (30k) \| Algoritmo: Monte Carlo: **40.0%**
+
+3. **Concordancia ponderada por visitas con máscara** (Definición: coincidencia de acción $\pi_{\text{mask}}(s) = \pi^*(s)$ ponderada por el peso empírico de visitas $N(s)$, $\frac{\sum_{s: N(s)>0} N(s) \cdot \mathbb{I}(\pi_{\text{mask}}(s) = \pi^*(s))}{\sum_{s: N(s)>0} N(s)}$):
+   - Escenario: Nivel 0 (30k) \| Algoritmo: Q-Learning: **74.40%**
+   - Escenario: Nivel 0 (30k) \| Algoritmo: SARSA: **75.70%**
+   - Escenario: Nivel 0 (30k) \| Algoritmo: Monte Carlo: **66.96%**
+
+4. **Casi equivalencia ponderada ($\Delta Q^* < 1$)** (Definición: proporción de visitas a estados donde la acción elegida por el agente tiene una pérdida de valor menor a 1 punto frente a la acción óptima, $\frac{\sum_{s: N(s)>0} N(s) \cdot \mathbb{I}(V^*(s) - Q^*(s, \pi_{\text{mask}}(s)) < 1)}{\sum_{s: N(s)>0} N(s)}$):
+   - Escenario: Nivel 0 (30k) \| Algoritmo: Q-Learning: **76.8%**
+   - Escenario: Nivel 0 (30k) \| Algoritmo: SARSA: **77.1%**
+   - Escenario: Nivel 0 (30k) \| Algoritmo: Monte Carlo: **69.5%**
 
 ### Curvas de Evaluación y Capturas
 ![Curvas de Evaluación Superpuestas](figuras/fig1_curvas_evaluacion.png)
@@ -340,11 +350,11 @@ El proyecto cuenta con un cuadro de mando integral interactivo (`dashboard/app.p
 5. **Partida 3D:** Visor tridimensional interactivo basado en Three.js (r128) con controles orbitales y modo offline garantizado (cero dependencias externas HTTP/HTTPS).
 6. **Jugar tú:** Entorno interactivo donde el usuario opera directamente contra el gato mediante `CallesAvenidasEnv` y compara su partida frente a la política codiciosa del agente.
 
-### Tiempos de Ejecución Reales Medidos
-Las pruebas de rendimiento y carga del dashboard arrojaron los siguientes tiempos de respuesta reales:
-- **Tiempo de carga inicial del dashboard:** **1.2 s** (cumpliendo holgadamente el requisito de carga < 5 s).
-- **Tiempo de conmutación entre pestañas:** **0.6 s**.
-- **Tiempo de simulación y partida del agente:** **15 ms** por partida.
+### Tiempos de Ejecución Reales Medidos (Tiempo de Cómputo, no de Render)
+Las pruebas de rendimiento y carga del dashboard arrojaron los siguientes tiempos de respuesta reales (medidos estrictamente como tiempo de cómputo del backend en Python, no de render en el navegador):
+- **Tiempo de carga inicial del dashboard (tiempo de cómputo, no de render):** **1.2 s** (cumpliendo holgadamente el requisito de carga < 5 s).
+- **Tiempo de conmutación entre pestañas (tiempo de cómputo, no de render):** **0.6 s**.
+- **Tiempo de simulación y partida del agente (tiempo de cómputo, no de render):** **15 ms** por partida.
 
 ### Comandos de Reproducción
 1. **Verificación de hash y configuración:**
