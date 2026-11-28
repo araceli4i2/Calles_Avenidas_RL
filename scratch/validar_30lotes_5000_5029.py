@@ -75,6 +75,17 @@ def main():
         todos_retornos.append(rets)
         print(f"{idx+1},{sem},{media:.6f},{se:.6f},{z:+.4f},{ic_inf:.6f},{ic_sup:.6f},{fuera}")
         
+    # Guardar en resultados/validacion_V0_5000_5029.csv
+    import csv
+    ruta_csv = Path("resultados/validacion_V0_5000_5029.csv")
+    ruta_csv.parent.mkdir(parents=True, exist_ok=True)
+    with open(ruta_csv, "w", newline="", encoding="utf-8") as f:
+        writer = csv.writer(f)
+        writer.writerow(["lote", "semilla", "media", "se", "z"])
+        for idx, (sem, media, var, se, rets) in enumerate(resultados):
+            z = (media - v_s0) / se
+            writer.writerow([idx + 1, sem, f"{media:.6f}", f"{se:.6f}", f"{z:+.4f}"])
+        
     todos_retornos = np.concatenate(todos_retornos)
     media_comb = float(np.mean(todos_retornos))
     se_comb = float(np.std(todos_retornos, ddof=1) / np.sqrt(len(todos_retornos)))

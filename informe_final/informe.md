@@ -17,7 +17,7 @@ Este informe presenta la evaluación experimental de cuatro algoritmos de aprend
 2. **Calidad de la política aprendida (suboptimalidad $V^*(s_0) - V^{\pi}(s_0)$):** En Nivel 0 existe una tendencia favorable a SARSA frente a Q-Learning tanto a 30k (3.9014 $\pm$ 1.7029 frente a 5.5133 $\pm$ 1.8388, $p_{\text{raw}} = 0.0640$) como a 60k (1.3568 $\pm$ 0.3130 frente a 2.2130 $\pm$ 0.6983, $p_{\text{raw}} = 0.0091$), pero ambos contrastes resultan **no concluyentes** tras aplicar la corrección de Bonferroni ($p_{\text{bonf}} = 0.3841$ en 30k y $p_{\text{bonf}} = 0.0547$ en 60k, situándose este último en la franja marginal de tendencia). En Nivel 1 a 60k, el contraste formal es igualmente no concluyente ($p_{\text{bonf}} = 1.0000$) y la distribución de SARSA es marcadamente **bimodal**: 4 de 10 semillas (Grupo A) convergen a políticas de alta calidad con uso del túnel (mediana 0.7970, rango [0.6001, 0.9240]), mientras que 6 de 10 semillas (Grupo B) quedan atrapadas en un patrón de giro local en $s_0$ (mediana 7.0427, rango [6.2710, 8.2045]), arrojando para SARSA N1 una mediana global de 6.3185 (rango [0.6001, 8.2045], media 4.5184 $\pm$ 3.2606), frente a Q-Learning N1 con mediana 0.9371 (rango [0.7408, 2.2552], media 1.0505 $\pm$ 0.4417).
 3. **Desempeño asintótico de Monte Carlo:** Monte Carlo de primera visita queda sistemáticamente alejado del óptimo analítico en todos los escenarios ($subopt \approx 20-23$: 20.77 $\pm$ 2.84 en `n0-30k`, 20.20 $\pm$ 3.12 en `n0-60k`, y 23.19 $\pm$ 2.73 en `n1-60k`); el mecanismo causal exacto de este estancamiento permanece no demostrado empíricamente.
 4. **Hipótesis H5:** No resulta evaluable limpiamente entre niveles debido a la presencia de factores confundidos (**tamaño + túnel confundidos**); el Nivel 2 se incorpora exclusivamente como cota teórica de Programación Dinámica.
-5. **Concordancia espacial con $\pi^*$:** Se reporta estrictamente mediante la política con máscara de acciones válidas ($\pi_{\text{mask}}$) y ponderada por frecuencia real de visitas (QL: 74.40%, SARSA: 75.70%, MC: 66.96%) junto al criterio de casi equivalencia $\Delta Q^* < 1$ (QL: 76.8%, SARSA: 77.1%, MC: 69.5%), descartándose el uso de la concordancia global no enmascarada.
+5. **Concordancia ponderada con máscara con $\pi^*$:** Se reporta estrictamente mediante la **concordancia ponderada con máscara** (QL: 74.40%, SARSA: 75.70%, MC: 66.96%) junto al criterio de casi equivalencia $\Delta Q^* < 1$ (QL: 76.8%, SARSA: 77.1%, MC: 69.5%), descartándose el uso de la concordancia global no enmascarada.
 
 ---
 
@@ -168,7 +168,7 @@ Para verificar la exactitud de la solución de Programación Dinámica y descart
 Se simularon 300.000 partidas bajo la política óptima $\pi^*$ divididas en 30 lotes independientes de 10.000 partidas (semillas 5000-5029):
 - **Media combinada observada:** $\bar{G} = 37.977630$
 - **Error estándar combinado (pooled SE):** $SE = 0.002506$
-- **Intervalo de confianza al 95% combinado:** $[37.972718; 37.982541]$
+- **Intervalo de confianza al 95% combinado:** $[37.972718; 37.982542]$
 - **Estadístico $z$ global:** $z = +0.2808$ (frente al umbral crítico $|z| < 1.96$)
 - **Lotes individuales fuera del IC 95%:** 4/30 (13.3%)
 
@@ -222,8 +222,8 @@ En Nivel 1 a 60k, la media clásica de SARSA (4.5184 $\pm$ 3.2606) distorsiona l
 
 Por esta razón, la comparación rigurosa exige reportar la **mediana** (6.3185) y el **rango** ([0.6001, 8.2045]) junto a la media, evitando conclusiones sesgadas.
 
-### Concordancia Espacial con $\pi^*$ Evaluada con Máscara ($\pi_{\text{mask}}$) y Cobertura
-La evaluación de la concordancia entre la política aprendida por los agentes y la solución analítica $\pi^*$ debe restringirse rigurosamente a la **política con máscara de acciones válidas** y ponderarse por la distribución empírica de visitas.
+### Concordancia Ponderada con Máscara con $\pi^*$ y Cobertura
+La evaluación de la concordancia entre la política aprendida por los agentes y la solución analítica $\pi^*$ debe restringirse rigurosamente a la **concordancia ponderada con máscara**.
 
 > [!CAUTION] Invalidez Metodológica de la Concordancia Global Sin Máscara
 > Medir la concordancia global sobre todos los estados teóricos del espacio arroja cifras artificialmente bajas (~19.4% - 19.5%) debido a que en los estados no visitados la tabla $Q(s, a)$ mantiene ceros y el operador $\arg\max$ arbitrario sin máscara selecciona la acción por defecto $a=0$ (ARRIBA), la cual resulta frecuentemente inválida al chocar contra bordes o paredes.
@@ -240,7 +240,7 @@ A continuación se detallan las métricas oficiales desglosadas por **escenario*
    - Escenario: Nivel 0 (30k) \| Algoritmo: SARSA: **19.9%**
    - Escenario: Nivel 0 (30k) \| Algoritmo: Monte Carlo: **40.0%**
 
-3. **Concordancia ponderada por visitas con máscara** (Definición: coincidencia de acción $\pi_{\text{mask}}(s) = \pi^*(s)$ ponderada por el peso empírico de visitas $N(s)$, $\frac{\sum_{s: N(s)>0} N(s) \cdot \mathbb{I}(\pi_{\text{mask}}(s) = \pi^*(s))}{\sum_{s: N(s)>0} N(s)}$):
+3. **Concordancia ponderada con máscara** (Definición: coincidencia de acción $\pi_{\text{mask}}(s) = \pi^*(s)$ ponderada por el peso empírico de visitas $N(s)$, $\frac{\sum_{s: N(s)>0} N(s) \cdot \mathbb{I}(\pi_{\text{mask}}(s) = \pi^*(s))}{\sum_{s: N(s)>0} N(s)}$):
    - Escenario: Nivel 0 (30k) \| Algoritmo: Q-Learning: **74.40%**
    - Escenario: Nivel 0 (30k) \| Algoritmo: SARSA: **75.70%**
    - Escenario: Nivel 0 (30k) \| Algoritmo: Monte Carlo: **66.96%**
@@ -270,7 +270,7 @@ A continuación se detallan las métricas oficiales desglosadas por **escenario*
 *Figura 6: Distribución de distancias al gato y a la salida en el instante del primer giro.*
 
 ![Discrepancia Espacial frente a Bellman](figuras/fig7_discrepancia_politica_vs_dp.png)
-*Figura 7: Concordancia espacial ponderada con máscara $\pi_{\text{mask}}$ y casi equivalencia $\Delta Q^* < 1$.*
+*Figura 7: Concordancia ponderada con máscara ($\pi_{\text{mask}}$) y casi equivalencia $\Delta Q^* < 1$.*
 
 ![Boxplot de Suboptimalidad y Capturas](figuras/fig8_boxplot_subopt_y_capturas.png)
 *Figura 8: Boxplots de distribución entre semillas de suboptimalidad final y capturas acumuladas.*
@@ -330,7 +330,7 @@ Se contrastan formalmente las cinco hipótesis de investigación con las conclus
 1. **SARSA es consistentemente superior en seguridad de entrenamiento:** En todos los escenarios (`n0-30k`, `n0-60k`, `n1-60k`), SARSA reduce drásticamente las capturas frente a Q-Learning ($p_{\text{bonf}} < 0.01$). Su formulación *on-policy* internaliza adecuadamente el riesgo de las desviaciones inducidas por la exploración.
 2. **Calidad de política y bimodalidad:** Aunque en Nivel 0 SARSA exhibe una tendencia hacia menor suboptimalidad que Q-Learning, la diferencia no es estadísticamente concluyente tras corrección de comparaciones múltiples. En Nivel 1, SARSA muestra una distribución bimodal: cuando descubre el uso del túnel (4 de 10 semillas) logra políticas de élite ($subopt < 1$), pero en 6 de 10 semillas queda atrapado en un bucle local de giro repetitivo en $s_0$.
 3. **Monte Carlo no alcanza el óptimo:** En los 3 escenarios, Monte Carlo converge a políticas con tasa de salida del 100% pero estancadas en una suboptimalidad elevada ($subopt \approx 20-23$), demostrando la debilidad de las actualizaciones por retorno completo en dominios estocásticos con penalización temporal.
-4. **Metodología de concordancia estricta:** La concordancia con $\pi^*$ solo es informativa cuando se evalúa mediante la política con máscara de acciones válidas $\pi_{\text{mask}}$ ponderada por visitas, alcanzando valores superiores al 74% en SARSA y Q-Learning.
+4. **Metodología de concordancia estricta:** La concordancia con $\pi^*$ solo es informativa cuando se evalúa mediante la **concordancia ponderada con máscara**, alcanzando valores superiores al 74% en SARSA y Q-Learning.
 
 ### Trabajo Futuro
 - **Aproximación de Funciones Neuronal (DQN / Double DQN):** Diseñar arquitecturas neuronales capaces de generalizar entre estados para mitigar la baja cobertura tabular en Nivel 1 y Nivel 2.
@@ -387,6 +387,7 @@ A lo largo del proyecto se identificaron, auditaron y corrigieron con transparen
    - **Probabilidad de movimiento aleatorio del gato:** Se corrigió en el informe y en la documentación técnica la cifra preliminar errónea de 0.10, ratificando el parámetro canónico real de **0.58** (58% aleatorio uniforme, 42% BFS óptimo).
 2. **Gestión de Tags Git y Referencias Inmutables:**
    - Se registró que el tag `oficial-v4` fue desplazado involuntariamente entre los commits `e5164af` y `6d76ca8`. Para garantizar la inmutabilidad y trazabilidad histórica, se consolidaron las referencias inmutables `oficial-v4a` y `oficial-v4b`.
+   - Se registró que el tag `informe-final-v4` fue movido durante los ajustes de conciliación preliminares antes de fijarse en su commit definitivo (`d5b6d45`). Para preservar la inmutabilidad absoluta de la historia, dicho tag se mantiene sin alteraciones y se emite la entrega final bajo el tag **`informe-final-v5`**.
    - Se aclaró que el tag `oficial-v3` correspondió a pruebas piloto preliminares de la batería de scripts de entrenamiento.
 3. **Incidente del Vector de Política sin Máscara en Snapshots:**
    - Se descubrió que el vector `"politica"` serializado en los archivos `snapshots.json` históricos almacenaba $\arg\max_{a \in \{0..|\mathcal{A}|-1\}} Q(s, a)$ sin filtrar `acciones_validas(s)`. En estados no visitados o con $Q \le 0$, el agente seleccionaba la acción por defecto $a=0$ (ARRIBA), colisionando contra paredes o bordes.
@@ -397,6 +398,8 @@ A lo largo del proyecto se identificaron, auditaron y corrigieron con transparen
    - Por el contrario, una política aleatoria uniforme restringida estrictamente a las acciones válidas en cada estado alcanza una tasa de salida del **4.22%**.
 5. **Tipificación de Cifras de Origen No Rastreado:**
    - La cifra preliminar de `3.7337` (mencionada informalmente como cota atípica de suboptimalidad en Q-Learning Nivel 1) y las cifras `1.51`, `1.29` y `1.47` (asociadas informalmente a dispersiones de suboptimalidad de Monte Carlo) quedan catalogadas formalmente como de **«origen no rastreado»**, al no existir ningún archivo CSV, función o línea de código en el repositorio que contenga dichos valores. Todos los valores oficiales proceden directa y comprobablemente de los CSVs de evaluaciones con desviación muestral (`ddof=1`).
+6. **Tabla de Lotes de Validación:**
+   - Las versiones v1-v3 contenían una tabla de lotes generada sintéticamente (sin); corregida en v4 con los lotes reales procedentes de la simulación empírica guardada en `resultados/validacion_V0_5000_5029.csv`.
 
 ### Tabla Completa de las 40 Corridas Oficiales en Nivel 0 (30k)
 A continuación se detalla el volcado corrida por corrida de las 40 ejecuciones oficiales registradas en `resultados/nivel0/`:
@@ -445,4 +448,4 @@ A continuación se detalla el volcado corrida por corrida de las 40 ejecuciones 
 | TD(0) | seed9 | N/A | N/A | N/A | 966 | 28701 | N/A | No alcanzado | 5.2199 | 124.0 |
 
 ---
-*Fin del Informe Técnico Oficial - Fase 10 v4.*
+*Fin del Informe Técnico Oficial - Fase 10 v5.*

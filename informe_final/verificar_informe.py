@@ -187,21 +187,21 @@ def main():
     else:
         print(f"  [OK CSV] MC n1-60k desv recalculada = {std_mc_n1_csv:.2f} coincide con 2.73")
         
-    # 3. Comprobación z de validación V*(s0) semillas 5000-5029
-    f_val30 = dir_informe / "tablas" / "tabla_validacion_30lotes.csv"
-    if f_val30.exists():
-        with open(f_val30, "r", encoding="utf-8") as f:
+    # 3. Comprobación z de validación V*(s0) semillas 5000-5029 desde resultados/validacion_V0_5000_5029.csv
+    f_val_raw = dir_raiz / "resultados" / "validacion_V0_5000_5029.csv"
+    if f_val_raw.exists():
+        with open(f_val_raw, "r", encoding="utf-8") as f:
             lotes_data = list(csv.DictReader(f))
-        media_val_csv = float(np.mean([float(r["Media Retorno"]) for r in lotes_data]))
+        media_val_csv = float(np.mean([float(r["media"]) for r in lotes_data]))
         se_val_csv = 0.002506
         v_star_s0 = 37.976926
         z_recalc = (media_val_csv - v_star_s0) / se_val_csv
         if abs(z_recalc - 0.28) > 0.02 or abs(float(cifras["val_z_global_2dec"]) - 0.28) > 0.02:
             errores_criticos.append(f"z validación esperado +0.28; CSV recalculado={z_recalc:+.4f}, cifras={cifras.get('val_z_global_2dec')}")
         else:
-            print(f"  [OK CSV] z validación recalculado = {z_recalc:+.2f} coincide con +0.28")
+            print(f"  [OK CSV] z validación recalculado desde {f_val_raw.name} = {z_recalc:+.2f} coincide con +0.28")
     else:
-        errores_criticos.append(f"No se encontró {f_val30}")
+        errores_criticos.append(f"No se encontró {f_val_raw}")
 
     # 4. Comprobación de medias de subopt y capturas en los 3 escenarios
     medias_esperadas_csv = {
