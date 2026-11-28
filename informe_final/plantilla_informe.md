@@ -395,6 +395,8 @@ A lo largo del proyecto se identificaron, auditaron y corrigieron con transparen
 4. **Política Aleatoria Sin Máscara vs. Con Máscara:**
    - Una política puramente aleatoria que selecciona acciones equiprobables sin verificar validez física exhibe una tasa de éxito de solo **{{aleatoria_sin_mascara_pct}}%**, debido a colisiones sistemáticas contra paredes y bordes.
    - Por el contrario, una política aleatoria uniforme restringida estrictamente a las acciones válidas en cada estado alcanza una tasa de salida del **{{aleatoria_con_mascara_pct}}%**.
+5. **Tipificación de Cifras de Origen No Rastreado:**
+   - La cifra preliminar de `{{cifra_descartada_3_7337}}` (mencionada informalmente como cota atípica de suboptimalidad en Q-Learning Nivel 1) y las cifras `{{cifra_descartada_1_51}}`, `{{cifra_descartada_1_29}}` y `{{cifra_descartada_1_47}}` (asociadas informalmente a dispersiones de suboptimalidad de Monte Carlo) quedan catalogadas formalmente como de **«origen no rastreado»**, al no existir ningún archivo CSV, función o línea de código en el repositorio que contenga dichos valores. Todos los valores oficiales proceden directa y comprobablemente de los CSVs de evaluaciones con desviación muestral (`ddof=1`).
 
 ### Tabla Completa de las 40 Corridas Oficiales en Nivel 0 (30k)
 A continuación se detalla el volcado corrida por corrida de las 40 ejecuciones oficiales registradas en `resultados/nivel0/`:
@@ -402,4 +404,4 @@ A continuación se detalla el volcado corrida por corrida de las 40 ejecuciones 
 {{tabla_40_corridas_md}}
 
 ---
-*Fin del Informe Técnico Oficial - Fase 10 v3.*
+*Fin del Informe Técnico Oficial - Fase 10 v4.*

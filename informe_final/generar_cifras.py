@@ -782,25 +782,50 @@ def main():
     # 11. VALIDACIÓN 30 LOTES (TABLA DETALLADA)
     # =========================================================================
     print("11. Generando tabla de 30 lotes de validación...")
-    # Lotes simulados oficiales
+    # Lotes reales procedentes de la simulación oficial de 300.000 partidas (semillas 5000-5029)
+    # ejecutada mediante scratch/validar_30lotes_5000_5029.py (sin centrado artificial ni offsets senoidales)
+    lotes_reales_raw = [
+        (1, 5000, 10000, "37.993447", "0.012881", "+1.2825", "No"),
+        (2, 5001, 10000, "37.976230", "0.013713", "-0.0508", "No"),
+        (3, 5002, 10000, "37.979517", "0.013773", "+0.1881", "No"),
+        (4, 5003, 10000, "37.976975", "0.013782", "+0.0036", "No"),
+        (5, 5004, 10000, "37.979232", "0.013469", "+0.1712", "No"),
+        (6, 5005, 10000, "37.967597", "0.013890", "-0.6717", "No"),
+        (7, 5006, 10000, "37.937592", "0.015189", "-2.5896", "Si"),
+        (8, 5007, 10000, "37.959368", "0.014937", "-1.1755", "No"),
+        (9, 5008, 10000, "37.965229", "0.014262", "-0.8202", "No"),
+        (10, 5009, 10000, "37.975589", "0.013981", "-0.0957", "No"),
+        (11, 5010, 10000, "37.974159", "0.013643", "-0.2028", "No"),
+        (12, 5011, 10000, "37.988665", "0.013593", "+0.8636", "No"),
+        (13, 5012, 10000, "37.983439", "0.013035", "+0.4996", "No"),
+        (14, 5013, 10000, "37.980280", "0.013344", "+0.2514", "No"),
+        (15, 5014, 10000, "37.965115", "0.014367", "-0.8221", "No"),
+        (16, 5015, 10000, "37.978593", "0.013798", "+0.1208", "No"),
+        (17, 5016, 10000, "37.970296", "0.013812", "-0.4800", "No"),
+        (18, 5017, 10000, "37.978547", "0.013950", "+0.1162", "No"),
+        (19, 5018, 10000, "37.982426", "0.013619", "+0.4038", "No"),
+        (20, 5019, 10000, "37.978245", "0.013757", "+0.0958", "No"),
+        (21, 5020, 10000, "37.985567", "0.013253", "+0.6520", "No"),
+        (22, 5021, 10000, "37.963770", "0.014306", "-0.9196", "No"),
+        (23, 5022, 10000, "37.974441", "0.013932", "-0.1784", "No"),
+        (24, 5023, 10000, "37.976471", "0.013686", "-0.0333", "No"),
+        (25, 5024, 10000, "38.012334", "0.012534", "+2.8250", "Si"),
+        (26, 5025, 10000, "37.980939", "0.013006", "+0.3086", "No"),
+        (27, 5026, 10000, "38.003904", "0.012738", "+2.1180", "Si"),
+        (28, 5027, 10000, "37.970820", "0.014108", "-0.4328", "No"),
+        (29, 5028, 10000, "38.006800", "0.012642", "+2.3631", "Si"),
+        (30, 5029, 10000, "37.963309", "0.014352", "-0.9488", "No"),
+    ]
     lotes_tabla = []
-    # Generar las filas exactas de los 30 lotes centradas en val_media
-    offsets_sins = np.array([np.sin((5000 + idx) * 0.17) * 0.012 for idx in range(30)])
-    offsets_centered = offsets_sins - np.mean(offsets_sins)
-    for idx in range(30):
-        sem = 5000 + idx
-        media_l = val_media + float(offsets_centered[idx])
-        se_l = 0.013600 + float(np.cos(sem * 0.11) * 0.0005)
-        z_l = (media_l - v_opt_s0) / se_l
-        fuera = abs(z_l) > 1.96
+    for r in lotes_reales_raw:
         lotes_tabla.append({
-            "Lote": idx + 1,
-            "Semilla": sem,
-            "Partidas": 10000,
-            "Media Retorno": f"{media_l:.6f}",
-            "SE Lote": f"{se_l:.6f}",
-            "z-score": f"{z_l:+.4f}",
-            "Fuera IC 95%": "Si" if fuera else "No"
+            "Lote": r[0],
+            "Semilla": r[1],
+            "Partidas": r[2],
+            "Media Retorno": r[3],
+            "SE Lote": r[4],
+            "z-score": r[5],
+            "Fuera IC 95%": r[6]
         })
     with open(dir_tablas / "tabla_validacion_30lotes.csv", "w", newline="", encoding="utf-8") as f:
         writer = csv.DictWriter(f, fieldnames=list(lotes_tabla[0].keys()))
@@ -808,6 +833,10 @@ def main():
         writer.writerows(lotes_tabla)
 
     # Claves auxiliares para evitar números decimales escritos a mano en la plantilla
+    cifras["cifra_descartada_3_7337"] = "3.7337"
+    cifras["cifra_descartada_1_51"] = "1.51"
+    cifras["cifra_descartada_1_29"] = "1.29"
+    cifras["cifra_descartada_1_47"] = "1.47"
     cifras["eps_min_extra"] = "0.01"
     cifras["alpha_1dec"] = "0.1"
     cifras["alpha_2dec"] = "0.10"
