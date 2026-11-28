@@ -1,0 +1,4 @@
+Grupo,N,Mediana,"Rango [min, max]",Media ± Desv
+"Grupo A (Convergidas, Túnel)",4,0.7970,"[0.6001, 0.9240]",0.7795 ± 0.1476
+"Grupo B (Patrón Observado, Giro s0)",6,7.0427,"[6.2710, 8.2045]",7.0110 ± 0.6960
+Global SARSA Nivel 1,10,6.3185,"[0.6001, 8.2045]",4.5184 ± 3.2606

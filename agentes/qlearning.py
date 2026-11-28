@@ -191,7 +191,7 @@ class AgenteQLearning(Agente):
                 )
 
                 if ep in snapshots:
-                    registro.guardar_snapshot(episodio=ep, tabla_q=self.Q, epsilon=self.epsilon)
+                    registro.guardar_snapshot(episodio=ep, tabla_q=self.Q, epsilon=self.epsilon, politica=self.obtener_politica())
 
                 if ep in replays:
                     registro.guardar_replay_greedy(self.entorno, self, episodio=ep)
@@ -201,7 +201,7 @@ class AgenteQLearning(Agente):
 
         if registro is not None and es_final:
             if "final" in snapshots or num_episodios in snapshots:
-                registro.guardar_snapshot(episodio="final", tabla_q=self.Q, epsilon=self.epsilon)
+                registro.guardar_snapshot(episodio="final", tabla_q=self.Q, epsilon=self.epsilon, politica=self.obtener_politica())
             if "final" in replays or num_episodios in replays:
                 registro.guardar_replay_greedy(self.entorno, self, episodio="final")
 

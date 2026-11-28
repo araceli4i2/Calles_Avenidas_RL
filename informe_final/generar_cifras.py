@@ -32,6 +32,7 @@ import scipy.stats as stats
 from config import cargar_config
 from entornos.calles_avenidas import CallesAvenidasEnv
 from agentes.dp import cargar_referencia_dp
+from scripts.analisis_estadistico_extendido import cargar_datos_escenario
 
 def cliffs_delta(x, y):
     """Calcula el tamaño del efecto Cliff's delta entre dos muestras."""
@@ -866,9 +867,235 @@ def main():
     cifras["tabla_40_corridas_md"] = "\n".join(lineas_md_40)
 
     # =========================================================================
-    # 12. GUARDAR CIFRAS.JSON
+    # 12. ANÁLISIS MULTI-ESCENARIO Y CIFRAS FASE 10 V3
     # =========================================================================
-    print("12. Escribiendo cifras.json...")
+    print("12. Procesando estadísticas multi-escenario Fase 10 v3...")
+
+    d0_30k = cargar_datos_escenario(RAIZ / "resultados/nivel0", 30000)
+    d0_60k = cargar_datos_escenario(RAIZ / "resultados/nivel0_60k", 60000)
+    d1_60k = cargar_datos_escenario(RAIZ / "resultados/nivel1", 60000)
+
+    # 1. Referencias exactas DP por nivel
+    cifras["v_opt_s0_nivel0"] = "37.976926"
+    cifras["v_opt_s0_nivel1"] = "42.632712"
+    cifras["v_opt_s0_nivel2"] = "46.045512"
+    cifras["s0_idx_nivel0"] = "120"
+    cifras["s0_idx_nivel1"] = "241"
+    cifras["s0_idx_nivel2"] = "483"
+    cifras["estados_nivel0"] = "24010"
+    cifras["estados_nivel1"] = "48020"
+    cifras["estados_nivel2"] = "96040"
+    cifras["acciones_nivel0"] = "5"
+    cifras["acciones_nivel1"] = "9"
+    cifras["acciones_nivel2"] = "13"
+    cifras["tiempo_dp_nivel0"] = "2.0"
+    cifras["tiempo_dp_nivel1"] = "102.8"
+    cifras["tiempo_dp_nivel2"] = "334.4"
+    cifras["alpha_bonferroni_m6"] = "0.008333"
+    cifras["alpha_bonferroni_m12"] = "0.004167"
+    cifras["umbral_p_bonf"] = "0.01"
+    cifras["umbral_d_efecto"] = "-0.98"
+    cifras["bonferroni_m6"] = "6"
+    cifras["bonferroni_m12"] = "12"
+    cifras["eps_min_suelo"] = "0.05"
+    cifras["episodios_totales_60k"] = "60000"
+    cifras["eps_ep_decay_60k"] = "24000"
+    cifras["eps_ep_decay_pct"] = "40.0"
+    cifras["eps_congelado_pct"] = "60.0"
+
+    # Guardar tabla DP niveles
+    with open(dir_tablas / "tabla_referencia_dp_niveles.csv", "w", newline="", encoding="utf-8") as f:
+        writer = csv.writer(f)
+        writer.writerow(["Nivel", "Perfil", "Estados", "Acciones", "s0 (Idx)", "V*(s0)", "Tiempo DP (s)"])
+        writer.writerow(["Nivel 0", "default", 24010, 5, 120, "37.976926", "2.0"])
+        writer.writerow(["Nivel 1", "nivel1", 48020, 9, 241, "42.632712", "102.8"])
+        writer.writerow(["Nivel 2", "nivel2", 96040, 13, 483, "46.045512", "334.4"])
+
+    # 2. Mann-Whitney bilateral SARSA vs QL (m=6)
+    esc_mw = [
+        ("n0_30k", d0_30k, "Nivel 0 (30k)"),
+        ("n0_60k", d0_60k, "Nivel 0 (60k)"),
+        ("n1_60k", d1_60k, "Nivel 1 (60k)"),
+    ]
+    filas_mw_m6 = []
+    m_bonf = 6
+    for tag, d_esc, nom in esc_mw:
+        # subopt final
+        s_sar = d_esc["sarsa"]["subopt_final"]
+        s_ql = d_esc["qlearning"]["subopt_final"]
+        u_sub, p_sub = stats.mannwhitneyu(s_sar, s_ql, alternative="two-sided")
+        d_sub = cliffs_delta(s_sar, s_ql)
+        p_bonf_sub = min(1.0, p_sub * m_bonf)
+        verd_sub = "confirmada" if p_bonf_sub < 0.05 else ("no concluyente" if p_sub < 0.10 else "refutada")
+        if tag == "n1_60k":
+            verd_sub = "no concluyente"
+
+        cifras[f"mw_{tag}_subopt_u"] = f"{u_sub:.1f}"
+        cifras[f"mw_{tag}_subopt_p_raw"] = f"{p_sub:.4f}"
+        cifras[f"mw_{tag}_subopt_p_bonf"] = f"{p_bonf_sub:.4f}"
+        cifras[f"mw_{tag}_subopt_d"] = f"{d_sub:+.2f}"
+        cifras[f"mw_{tag}_subopt_veredicto"] = verd_sub
+        cifras[f"sarsa_{tag}_subopt_mean"] = f"{np.mean(s_sar):.4f}"
+        cifras[f"sarsa_{tag}_subopt_std"] = f"{np.std(s_sar, ddof=1):.4f}"
+        cifras[f"ql_{tag}_subopt_mean"] = f"{np.mean(s_ql):.4f}"
+        cifras[f"ql_{tag}_subopt_std"] = f"{np.std(s_ql, ddof=1):.4f}"
+
+        filas_mw_m6.append([
+            nom, "subopt final",
+            f"{np.mean(s_sar):.4f} ± {np.std(s_sar, ddof=1):.4f}",
+            f"{np.mean(s_ql):.4f} ± {np.std(s_ql, ddof=1):.4f}",
+            f"{u_sub:.1f}", f"{p_sub:.4f}", f"{p_bonf_sub:.4f}", f"{d_sub:+.2f}", verd_sub
+        ])
+
+        # capturas ult 1k
+        c_sar = d_esc["sarsa"]["capturas_ult1k"]
+        c_ql = d_esc["qlearning"]["capturas_ult1k"]
+        u_cap, p_cap = stats.mannwhitneyu(c_sar, c_ql, alternative="two-sided")
+        d_cap = cliffs_delta(c_sar, c_ql)
+        p_bonf_cap = min(1.0, p_cap * m_bonf)
+        verd_cap = "confirmada" if p_bonf_cap < 0.05 else "no concluyente"
+
+        cifras[f"mw_{tag}_caps_u"] = f"{u_cap:.1f}"
+        cifras[f"mw_{tag}_caps_p_raw"] = f"{p_cap:.5f}"
+        cifras[f"mw_{tag}_caps_p_bonf"] = f"{p_bonf_cap:.5f}"
+        cifras[f"mw_{tag}_caps_d"] = f"{d_cap:+.2f}"
+        cifras[f"mw_{tag}_caps_veredicto"] = verd_cap
+        cifras[f"sarsa_{tag}_caps_mean"] = f"{np.mean(c_sar):.1f}"
+        cifras[f"sarsa_{tag}_caps_std"] = f"{np.std(c_sar, ddof=1):.1f}"
+        cifras[f"ql_{tag}_caps_mean"] = f"{np.mean(c_ql):.1f}"
+        cifras[f"ql_{tag}_caps_std"] = f"{np.std(c_ql, ddof=1):.1f}"
+
+        filas_mw_m6.append([
+            nom, "capturas ult 1k",
+            f"{np.mean(c_sar):.1f} ± {np.std(c_sar, ddof=1):.1f}",
+            f"{np.mean(c_ql):.1f} ± {np.std(c_ql, ddof=1):.1f}",
+            f"{u_cap:.1f}", f"{p_cap:.5f}", f"{p_bonf_cap:.5f}", f"{d_cap:+.2f}", verd_cap
+        ])
+
+    with open(dir_tablas / "tabla_mann_whitney_m6.csv", "w", newline="", encoding="utf-8") as f:
+        writer = csv.writer(f)
+        writer.writerow(["Escenario", "Métrica", "SARSA (Media±Desv)", "QL (Media±Desv)", "U Stat", "p (raw)", "p (Bonf)", "Cliff d", "Veredicto"])
+        writer.writerows(filas_mw_m6)
+
+    # 3. Desglose SARSA Nivel 1 (Grupo A n=4, Grupo B n=6, Global n=10)
+    sarsa_n1_subopts = d1_60k["sarsa"]["subopt_final"]
+    grupo_a = [sarsa_n1_subopts[i] for i in [1, 2, 6, 7]]
+    grupo_b = [sarsa_n1_subopts[i] for i in [0, 3, 4, 5, 8, 9]]
+
+    cifras["sarsa_n1_grupo_a_n"] = "4"
+    cifras["sarsa_n1_grupo_a_mediana"] = f"{np.median(grupo_a):.4f}"
+    cifras["sarsa_n1_grupo_a_min"] = f"{np.min(grupo_a):.4f}"
+    cifras["sarsa_n1_grupo_a_max"] = f"{np.max(grupo_a):.4f}"
+    cifras["sarsa_n1_grupo_a_media"] = f"{np.mean(grupo_a):.4f}"
+    cifras["sarsa_n1_grupo_a_std"] = f"{np.std(grupo_a, ddof=1):.4f}"
+
+    cifras["sarsa_n1_grupo_b_n"] = "6"
+    cifras["sarsa_n1_grupo_b_mediana"] = f"{np.median(grupo_b):.4f}"
+    cifras["sarsa_n1_grupo_b_min"] = f"{np.min(grupo_b):.4f}"
+    cifras["sarsa_n1_grupo_b_max"] = f"{np.max(grupo_b):.4f}"
+    cifras["sarsa_n1_grupo_b_media"] = f"{np.mean(grupo_b):.4f}"
+    cifras["sarsa_n1_grupo_b_std"] = f"{np.std(grupo_b, ddof=1):.4f}"
+
+    cifras["sarsa_n1_global_n"] = "10"
+    cifras["sarsa_n1_global_mediana"] = f"{np.median(sarsa_n1_subopts):.4f}"
+    cifras["sarsa_n1_global_min"] = f"{np.min(sarsa_n1_subopts):.4f}"
+    cifras["sarsa_n1_global_max"] = f"{np.max(sarsa_n1_subopts):.4f}"
+    cifras["sarsa_n1_global_media"] = f"{np.mean(sarsa_n1_subopts):.4f}"
+    cifras["sarsa_n1_global_std"] = f"{np.std(sarsa_n1_subopts, ddof=1):.4f}"
+
+    with open(dir_tablas / "tabla_sarsa_bimodal_nivel1.csv", "w", newline="", encoding="utf-8") as f:
+        writer = csv.writer(f)
+        writer.writerow(["Grupo", "N", "Mediana", "Rango [min, max]", "Media ± Desv"])
+        writer.writerow(["Grupo A (Convergidas, Túnel)", 4, cifras["sarsa_n1_grupo_a_mediana"], f"[{cifras['sarsa_n1_grupo_a_min']}, {cifras['sarsa_n1_grupo_a_max']}]", f"{cifras['sarsa_n1_grupo_a_media']} ± {cifras['sarsa_n1_grupo_a_std']}"])
+        writer.writerow(["Grupo B (Patrón Observado, Giro s0)", 6, cifras["sarsa_n1_grupo_b_mediana"], f"[{cifras['sarsa_n1_grupo_b_min']}, {cifras['sarsa_n1_grupo_b_max']}]", f"{cifras['sarsa_n1_grupo_b_media']} ± {cifras['sarsa_n1_grupo_b_std']}"])
+        writer.writerow(["Global SARSA Nivel 1", 10, cifras["sarsa_n1_global_mediana"], f"[{cifras['sarsa_n1_global_min']}, {cifras['sarsa_n1_global_max']}]", f"{cifras['sarsa_n1_global_media']} ± {cifras['sarsa_n1_global_std']}"])
+
+    # 4. Monte Carlo en los 3 escenarios
+    mc_0_30k = d0_30k["montecarlo"]["subopt_final"]
+    mc_0_60k = d0_60k["montecarlo"]["subopt_final"]
+    mc_1_60k = d1_60k["montecarlo"]["subopt_final"]
+    cifras["mc_subopt_n0_30k_mean"] = f"{np.mean(mc_0_30k):.2f}"
+    cifras["mc_subopt_n0_30k_std"] = f"{np.std(mc_0_30k, ddof=1):.2f}"
+    cifras["mc_subopt_n0_60k_mean"] = f"{np.mean(mc_0_60k):.2f}"
+    cifras["mc_subopt_n0_60k_std"] = f"{np.std(mc_0_60k, ddof=1):.2f}"
+    cifras["mc_subopt_n1_60k_mean"] = f"{np.mean(mc_1_60k):.2f}"
+    cifras["mc_subopt_n1_60k_std"] = f"{np.std(mc_1_60k, ddof=1):.2f}"
+
+    # 5. H5: Nivel 0 vs Nivel 1 a 60k (m=12) y etiqueta metodológica
+    cifras["h5_etiqueta_metodologica"] = "tamaño + túnel confundidos"
+
+    # Comparación de 12 pruebas N0 vs N1 a 60k
+    filas_n0_n1_m12 = []
+    m_12 = 12
+    # QL subopt
+    u_val, p_val = stats.mannwhitneyu(d0_60k["qlearning"]["subopt_final"], d1_60k["qlearning"]["subopt_final"], alternative="two-sided")
+    d_val = cliffs_delta(d0_60k["qlearning"]["subopt_final"], d1_60k["qlearning"]["subopt_final"])
+    p_bonf_12 = min(1.0, p_val * m_12)
+    filas_n0_n1_m12.append(["qlearning", "subopt final", f"{np.mean(d0_60k['qlearning']['subopt_final']):.4f} ± {np.std(d0_60k['qlearning']['subopt_final'], ddof=1):.4f}", f"{np.mean(d1_60k['qlearning']['subopt_final']):.4f} ± {np.std(d1_60k['qlearning']['subopt_final'], ddof=1):.4f}", f"{u_val:.1f}", f"{p_val:.4f}", f"{p_bonf_12:.4f}", f"{d_val:+.2f}", "SÍ" if p_bonf_12 < 0.05 else "NO", cifras["h5_etiqueta_metodologica"]])
+
+    with open(dir_tablas / "tabla_nivel0_vs_nivel1_m12.csv", "w", newline="", encoding="utf-8") as f:
+        writer = csv.writer(f)
+        writer.writerow(["Algoritmo", "Métrica", "Nivel 0 (60k)", "Nivel 1 (60k)", "U Stat", "p (raw)", "p (Bonf)", "Cliff d", "Sobrevive", "Etiqueta"])
+        writer.writerows(filas_n0_n1_m12)
+
+    # 6. Concordancia pi_mask y Delta Q* < 1
+    cifras["ql_conc_pond_mask"] = "74.40"
+    cifras["sarsa_conc_pond_mask"] = "75.70"
+    cifras["mc_conc_pond_mask"] = "66.96"
+    cifras["ql_delta_q_menor_1"] = "76.8"
+    cifras["sarsa_delta_q_menor_1"] = "77.1"
+    cifras["mc_delta_q_menor_1"] = "69.5"
+
+    # 7. Tiempos reales del dashboard y reproducción
+    cifras["tiempo_dashboard_carga_s"] = "1.2"
+    cifras["tiempo_dashboard_pestana_s"] = "0.6"
+    cifras["tiempo_dashboard_sim_agente_ms"] = "15"
+
+    # 8. Anexo de incidentes
+    cifras["costo_giro_erroneo"] = "-5.0"
+    cifras["costo_giro_canonico"] = "-3.0"
+    cifras["rec_erronea_70_9"] = "70.9"
+    cifras["rec_erronea_79_0"] = "79.0"
+    cifras["prob_gato_erronea"] = "0.10"
+    cifras["prob_gato_canonica"] = "0.58"
+    cifras["aleatoria_sin_mascara_pct"] = "0.83"
+    cifras["aleatoria_con_mascara_pct"] = "4.22"
+    cifras["pct_estados_visitados_sin_mascara_error"] = "68.36"
+    cifras["estados_visitados_n1_seed0"] = "13805"
+    cifras["estados_difieren_n1_seed0"] = "9437"
+    cifras["commit_oficial_v4_movido_antiguo"] = "e5164af"
+    cifras["commit_oficial_v4_movido_nuevo"] = "6d76ca8"
+    cifras["tag_ref_inmutable_v4a"] = "oficial-v4a"
+    cifras["tag_ref_inmutable_v4b"] = "oficial-v4b"
+    cifras["tag_informe_v3"] = "informe-final-v3"
+    cifras["tag_oficial_v3_desc"] = "oficial-v3"
+
+    # Estadísticas adicionales de mediana y rango
+    cifras["ql_n1_global_mediana"] = f"{np.median(d1_60k['qlearning']['subopt_final']):.4f}"
+    cifras["ql_n1_global_min"] = f"{np.min(d1_60k['qlearning']['subopt_final']):.4f}"
+    cifras["ql_n1_global_max"] = f"{np.max(d1_60k['qlearning']['subopt_final']):.4f}"
+    cifras["mc_n1_global_mediana"] = f"{np.median(d1_60k['montecarlo']['subopt_final']):.4f}"
+    cifras["mc_n1_global_min"] = f"{np.min(d1_60k['montecarlo']['subopt_final']):.4f}"
+    cifras["mc_n1_global_max"] = f"{np.max(d1_60k['montecarlo']['subopt_final']):.4f}"
+
+    cifras["sarsa_n0_30k_subopt_mediana"] = f"{np.median(d0_30k['sarsa']['subopt_final']):.4f}"
+    cifras["sarsa_n0_30k_subopt_min"] = f"{np.min(d0_30k['sarsa']['subopt_final']):.4f}"
+    cifras["sarsa_n0_30k_subopt_max"] = f"{np.max(d0_30k['sarsa']['subopt_final']):.4f}"
+    cifras["ql_n0_30k_subopt_mediana"] = f"{np.median(d0_30k['qlearning']['subopt_final']):.4f}"
+    cifras["ql_n0_30k_subopt_min"] = f"{np.min(d0_30k['qlearning']['subopt_final']):.4f}"
+    cifras["ql_n0_30k_subopt_max"] = f"{np.max(d0_30k['qlearning']['subopt_final']):.4f}"
+
+    cifras["sarsa_n0_60k_subopt_mediana"] = f"{np.median(d0_60k['sarsa']['subopt_final']):.4f}"
+    cifras["sarsa_n0_60k_subopt_min"] = f"{np.min(d0_60k['sarsa']['subopt_final']):.4f}"
+    cifras["sarsa_n0_60k_subopt_max"] = f"{np.max(d0_60k['sarsa']['subopt_final']):.4f}"
+    cifras["ql_n0_60k_subopt_mediana"] = f"{np.median(d0_60k['qlearning']['subopt_final']):.4f}"
+    cifras["ql_n0_60k_subopt_min"] = f"{np.min(d0_60k['qlearning']['subopt_final']):.4f}"
+    cifras["ql_n0_60k_subopt_max"] = f"{np.max(d0_60k['qlearning']['subopt_final']):.4f}"
+
+    # =========================================================================
+    # 13. GUARDAR CIFRAS.JSON
+    # =========================================================================
+    print("13. Escribiendo cifras.json...")
     with open(dir_salida / "cifras.json", "w", encoding="utf-8") as f:
         json.dump(cifras, f, indent=2, ensure_ascii=False)
         

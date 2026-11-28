@@ -1,15 +1,23 @@
 # Evaluación Experimental de Algoritmos Libres de Modelo frente a la Solución Exacta de Bellman en el Entorno Estocástico "Calles y Avenidas"
 
 **Autor:** Equipo de Investigación en Aprendizaje por Refuerzo  
-**Fecha:** 22 de noviembre de 2026  
+**Fecha:** 28 de noviembre de 2026  
 **Entorno Canónico:** Calles y Avenidas (Hash SHA256: `3585d24747786326a7990acc3de2a327850ac10c7ee1a93f91a72fa475982b3d`)  
-**Tags del Repositorio:** `piloto-v1`, `oficial-v1`, `oficial-v2`, `oficial-v3`, `oficial-v3-analisis`, `informe-final-v1`  
+**Escenarios Evaluados:** `n0-30k` (`resultados/nivel0`), `n0-60k` (`resultados/nivel0_60k`), `n1-60k` (`resultados/nivel1`), y `nivel2` (solo referencia analítica DP)  
+**Tags del Repositorio:** `piloto-v1`, `oficial-v1`, `oficial-v2`, `oficial-v3`, `oficial-v3-analisis`, `oficial-v4a`, `oficial-v4b`, `informe-final-v1`, `informe-final-v2`, `informe-final-v3`  
 
 ---
 
 ## 1. Resumen
 
-Este informe presenta la evaluación experimental de cuatro algoritmos de aprendizaje por refuerzo libre de modelo (Q-Learning, SARSA, Monte Carlo primera visita y TD(0)) frente a la solución exacta de Programación Dinámica en el entorno estocástico *Calles y Avenidas* (7x7, 24010 estados). Sobre un protocolo de 40 ejecuciones independientes (10 semillas por algoritmo, 30000 episodios), contrastamos convergencia, seguridad y fidelidad a la política óptima $\pi^*$. SARSA logra menor suboptimalidad final frente a Q-Learning ($V^*(s_0) - V^{\pi}(s_0) = 3.90 \pm 1.70$ frente a $5.51 \pm 1.84$) y reduce en un 29.1% las capturas en entrenamiento (3495.4 frente a 4932.2), si bien el test de recompensa no es concluyente ($p = 0.0539$). Q-Learning aprende sincronizaciones reactivas milimétricas con cero capturas deterministas, pero gira peligrosamente cerca del perseguidor. Monte Carlo alcanza la meta rápidamente pero con alta varianza y pobre optimización ($subopt = 20.77 \pm 2.84$). TD(0) aproxima $V^{\pi}$ con error ponderado $5.38 \pm 0.64$. El veredicto formal entre SARSA y Q-Learning se califica como *ventaja robusta, mecanismo no demostrado*, descartándose sobreestimación en $s_0$ y hallándose subestimación generalizada.
+Este informe presenta la evaluación experimental de cuatro algoritmos de aprendizaje por refuerzo libre de modelo (Q-Learning, SARSA, Monte Carlo primera visita y TD(0)) frente a la solución exacta de Programación Dinámica (Value Iteration de Bellman) en el entorno estocástico *Calles y Avenidas*. La investigación abarca tres escenarios experimentales completos de aprendizaje: **Nivel 0 a 30 000 episodios** (`n0-30k`, 24010 estados, 5 acciones), **Nivel 0 a 60 000 episodios** (`n0-60k`), y **Nivel 1 a 60 000 episodios** (`n1-60k`, 48020 estados con túnel ortogonal, 9 acciones), complementados con la solución exacta de Programación Dinámica para **Nivel 2** (96040 estados con túnel diagonal, 13 acciones).
+
+### Conclusiones Principales Permitidas por la Evidencia Experimental:
+1. **Seguridad en entrenamiento:** SARSA sufre significativamente menos capturas durante el entrenamiento que Q-Learning en los tres escenarios evaluados. Bajo la prueba bilateral de Mann-Whitney con corrección de Bonferroni ($m = 6$, $\alpha_{\text{bonf}} = 0.008333$), la reducción de capturas en los últimos 1 000 episodios es concluyente y de efecto máximo: en `n0-30k` (2.4 frente a 26.8, $p_{\text{bonf}} = 0.00142$, Cliff's $d = -0.98$), en `n0-60k` (0.4 frente a 20.6, $p_{\text{bonf}} = 0.00078$, Cliff's $d = -1.00$) y en `n1-60k` (3.3 frente a 14.9, $p_{\text{bonf}} = 0.00107$, Cliff's $d = -1.00$).
+2. **Calidad de la política aprendida (suboptimalidad $V^*(s_0) - V^{\pi}(s_0)$):** En Nivel 0 existe una tendencia favorable a SARSA frente a Q-Learning tanto a 30k (3.9014 $\pm$ 1.7029 frente a 5.5133 $\pm$ 1.8388, $p_{\text{raw}} = 0.0640$) como a 60k (1.3568 $\pm$ 0.3130 frente a 2.2130 $\pm$ 0.6983, $p_{\text{raw}} = 0.0091$), pero ambos contrastes resultan **no concluyentes** tras aplicar la corrección de Bonferroni ($p_{\text{bonf}} = 0.3841$ en 30k y $p_{\text{bonf}} = 0.0547$ en 60k, situándose este último en la franja marginal de tendencia). En Nivel 1 a 60k, el contraste formal es igualmente no concluyente ($p_{\text{bonf}} = 1.0000$) y la distribución de SARSA es marcadamente **bimodal**: 4 de 10 semillas (Grupo A) convergen a políticas de alta calidad con uso del túnel (mediana 0.7970, rango [0.6001, 0.9240]), mientras que 6 de 10 semillas (Grupo B) quedan atrapadas en un patrón de giro local en $s_0$ (mediana 7.0427, rango [6.2710, 8.2045]), arrojando para SARSA N1 una mediana global de 6.3185 (rango [0.6001, 8.2045], media 4.5184 $\pm$ 3.2606), frente a Q-Learning N1 con mediana 0.9371 (rango [0.7408, 2.2552], media 1.0505 $\pm$ 0.4417).
+3. **Desempeño asintótico de Monte Carlo:** Monte Carlo de primera visita queda sistemáticamente alejado del óptimo analítico en todos los escenarios ($subopt \approx 20-23$: 20.77 $\pm$ 2.84 en `n0-30k`, 20.20 $\pm$ 3.12 en `n0-60k`, y 23.19 $\pm$ 2.73 en `n1-60k`); el mecanismo causal exacto de este estancamiento permanece no demostrado empíricamente.
+4. **Hipótesis H5:** No resulta evaluable limpiamente entre niveles debido a la presencia de factores confundidos (**tamaño + túnel confundidos**); el Nivel 2 se incorpora exclusivamente como cota teórica de Programación Dinámica.
+5. **Concordancia espacial con $\pi^*$:** Se reporta estrictamente mediante la política con máscara de acciones válidas ($\pi_{\text{mask}}$) y ponderada por frecuencia real de visitas (QL: 74.40%, SARSA: 75.70%, MC: 66.96%) junto al criterio de casi equivalencia $\Delta Q^* < 1$ (QL: 76.8%, SARSA: 77.1%, MC: 69.5%), descartándose el uso de la concordancia global no enmascarada.
 
 ---
 
@@ -17,12 +25,13 @@ Este informe presenta la evaluación experimental de cuatro algoritmos de aprend
 
 El diseño de algoritmos de aprendizaje por refuerzo (RL) capaces de operar en entornos con obstáculos dinámicos reconfigurables y riesgos letales plantea dilemas fundamentales entre políticas de control *on-policy* y *off-policy*. Mientras los métodos *off-policy* como Q-Learning persiguen asintóticamente la función valor óptima $Q^*$ ignorando el costo de las desviaciones inducidas por la exploración, los métodos *on-policy* como SARSA incorporan el perfil estocástico del comportamiento en la función valor de acción $Q^{\pi}$, desincentivando rutas adyacentes a peligros letales.
 
-El presente estudio investiga sistemáticamente el comportamiento de agentes tabulares libres de modelo en el entorno *Calles y Avenidas*, un dominio estocástico donde un agente ("ratón") debe alcanzar una meta ("salida") mientras evade a un perseguidor estocástico ("gato") y gestiona la topología de la cuadrícula mediante una acción de giro de paredes sujeta a enfriamiento (*cooldown*).
+El presente estudio investiga sistemáticamente el comportamiento de agentes tabulares libres de modelo en el entorno *Calles y Avenidas*, un dominio estocástico donde un agente ("ratón") debe alcanzar una meta ("salida") mientras evade a un perseguidor estocástico ("gato") y gestiona la topología de la cuadrícula mediante una acción de giro de paredes sujeta a enfriamiento (*cooldown*) y, en niveles avanzados, el uso de túneles de teletransporte con cargas finitas.
 
 ### Preguntas de Investigación
 1. **Control On-Policy vs. Off-Policy:** ¿Logra Q-Learning converger a una política más cercana al óptimo de Bellman que SARSA cuando existe un perseguidor estocástico y exploración residual, o es la seguridad en entrenamiento de SARSA determinante para evitar trampas subóptimas?
-2. **Métodos Episódicos vs. Diferencias Temporales:** ¿Qué compromiso presentan los retornos no sesgados de Monte Carlo frente al sesgo y menor varianza del *bootstrapping* de Diferencias Temporales en términos de velocidad de convergencia y precisión de la política final?
-3. **Mecanismo de Giro Estratégico:** ¿Aprende la política codiciosa aprendida por agentes libres de modelo una distribución de giros orientada a la evasión preventiva estadísticamente equivalente a la de la política óptima $\pi^*$ derivada por Programación Dinámica?
+2. **Escalabilidad y Variabilidad Bimodal:** ¿Cómo impacta la duplicación del espacio de estados y la adición de acciones de túnel en la estabilidad de convergencia de SARSA y Q-Learning?
+3. **Métodos Episódicos vs. Diferencias Temporales:** ¿Qué compromiso presentan los retornos no sesgados de Monte Carlo frente al sesgo y menor varianza del *bootstrapping* de Diferencias Temporales en términos de velocidad de convergencia y precisión de la política final?
+4. **Mecanismo de Giro Estratégico:** ¿Aprende la política codiciosa aprendida por agentes libres de modelo una distribución de giros orientada a la evasión preventiva estadísticamente equivalente a la de la política óptima $\pi^*$ derivada por Programación Dinámica?
 
 ---
 
@@ -34,13 +43,13 @@ Un MDP finito se formaliza mediante la tupla $\langle \mathcal{S}, \mathcal{A}, 
 ### Ecuaciones de Optimalidad de Bellman
 La función de valor de estado óptima $V^*(s)$ y la función de valor de acción óptima $Q^*(s, a)$ satisfacen las ecuaciones de punto fijo de Bellman:
 
-$$V^*(s) = \max_{a \in \mathcal{A}} \sum_{s', r} \mathcal{P}(s', r \mid s, a) \left[ r + \gamma V^*(s') \right]$$
+$$V^*(s) = \max_{a \in \mathcal{A}(s)} \sum_{s', r} \mathcal{P}(s', r \mid s, a) \left[ r + \gamma V^*(s') \right]$$
 
-$$Q^*(s, a) = \sum_{s', r} \mathcal{P}(s', r \mid s, a) \left[ r + \gamma \max_{a' \in \mathcal{A}} Q^*(s', a') \right]$$
+$$Q^*(s, a) = \sum_{s', r} \mathcal{P}(s', r \mid s, a) \left[ r + \gamma \max_{a' \in \mathcal{A}(s')} Q^*(s', a') \right]$$
 
-La política óptima determinista se recupera codiciosamente mediante:
+La política óptima determinista se recupera codiciosamente mediante el operador con máscara de acciones válidas:
 
-$$\pi^*(s) = \arg\max_{a \in \mathcal{A}} Q^*(s, a)$$
+$$\pi^*(s) = \arg\max_{a \in \mathcal{A}(s)} Q^*(s, a)$$
 
 ### Monte Carlo de Primera Visita (Control)
 El método de Monte Carlo promedia los retornos empíricos descontados $G_t = \sum_{k=0}^{T-t-1} \gamma^k R_{t+k+1}$ observados tras la primera ocurrencia de cada par $(s, a)$ en el episodio, empleando un tamaño de paso adaptativo $1 / N(s, a)$:
@@ -55,7 +64,7 @@ $$V(S_t) \leftarrow V(S_t) + \alpha \left[ R_{t+1} + \gamma V(S_{t+1}) - V(S_t) 
 ### Q-Learning (Control TD Off-Policy)
 Q-Learning aproxima directamente $Q^*$ empleando el operador de maximización codiciosa sobre el siguiente estado, con independencia de la acción efectivamente tomada por la política de comportamiento $\mu$:
 
-$$Q(S_t, A_t) \leftarrow Q(S_t, A_t) + \alpha \left[ R_{t+1} + \gamma \max_{a \in \mathcal{A}} Q(S_{t+1}, a) - Q(S_t, A_t) \right]$$
+$$Q(S_t, A_t) \leftarrow Q(S_t, A_t) + \alpha \left[ R_{t+1} + \gamma \max_{a \in \mathcal{A}(S_{t+1})} Q(S_{t+1}, a) - Q(S_t, A_t) \right]$$
 
 ### SARSA (Control TD On-Policy)
 SARSA actualiza la tabla de valores empleando la quintupla $(S_t, A_t, R_{t+1}, S_{t+1}, A_{t+1})$, donde $A_{t+1}$ es muestreado de la política actual $\pi_{\varepsilon}$:
@@ -66,26 +75,22 @@ $$Q(S_t, A_t) \leftarrow Q(S_t, A_t) + \alpha \left[ R_{t+1} + \gamma Q(S_{t+1},
 
 ## 4. El Juego "Calles y Avenidas"
 
-El entorno simula una cuadrícula bidimensional de dimensiones 7x7 con dinámica estocástica y obstáculos orientables.
+El entorno simula una cuadrícula bidimensional de dimensiones 7x7 con dinámica estocástica, obstáculos orientables y túneles de salto.
 
-### Espacio de Estados y Acciones
-Un estado observable se define por la tupla:
+### Espacio de Estados y Acciones por Nivel
+Un estado observable se define de forma general por la tupla:
 
-$$s = \left( (r_{\text{rat}}, c_{\text{rat}}), (r_{\text{gat}}, c_{\text{gat}}), m, cd \right)$$
+$$s = \left( (r_{\text{rat}}, c_{\text{rat}}), (r_{\text{gat}}, c_{\text{gat}}), m, cd, c_{\text{tunel}} \right)$$
 
-donde $(r_{\text{rat}}, c_{\text{rat}}) \in \{0, \dots, 6\}^2$ es la coordenada del ratón, $(r_{\text{gat}}, c_{\text{gat}}) \in \{0, \dots, 6\}^2$ la coordenada del gato, $m \in \{0, 1\}$ denota el mapa activo (0 para Mapa A, 1 para Mapa B), y $cd \in \{0, 1, 2, 3, 4\}$ es el contador de enfriamiento de la acción de giro. La cardinalidad total del espacio es:
+donde $(r_{\text{rat}}, c_{\text{rat}}) \in \{0, \dots, 6\}^2$ es la coordenada del ratón, $(r_{\text{gat}}, c_{\text{gat}}) \in \{0, \dots, 6\}^2$ la coordenada del gato, $m \in \{0, 1\}$ denota el mapa activo (0 para Mapa A, 1 para Mapa B), $cd \in \{0, 1, 2, 3, 4\}$ es el contador de enfriamiento de la acción de giro, y $c_{\text{tunel}}$ representa las cargas disponibles de túnel.
 
-$$|\mathcal{S}| = 49 \times 49 \times 2 \times 5 = 24010 \text{ estados}$$
-
-El conjunto de acciones contiene $|\mathcal{A}| = 5$ acciones discretas:
-- $0$: ARRIBA (movimiento cardinal norte)
-- $1$: ABAJO (movimiento cardinal sur)
-- $2$: IZQUIERDA (movimiento cardinal oeste)
-- $3$: DERECHA (movimiento cardinal este)
-- $4$: GIRAR_PAREDES (alterna el mapa activo $A \leftrightarrow B$, solo admisible si $cd = 0$)
+La cardinalidad del espacio de estados y acciones según el nivel es:
+- **Nivel 0 (Estándar):** Sin cargas de túnel ($c_{\text{tunel}} = 0$). Cardinalidad: $|\mathcal{S}| = 49 \times 49 \times 2 \times 5 = 24010$ estados. Acciones $|\mathcal{A}| = 5$ (0: ARRIBA, 1: ABAJO, 2: IZQUIERDA, 3: DERECHA, 4: GIRAR_PAREDES).
+- **Nivel 1 (Túneles Ortogonales):** Cargas $c_{\text{tunel}} \in \{0, 1\}$. Cardinalidad: $|\mathcal{S}| = 49 \times 49 \times 2 \times 5 \times 2 = 48020$ estados. Acciones $|\mathcal{A}| = 9$ (acciones 0 a 4 más 4 túneles ortogonales: 5: TÚNEL_ARRIBA, 6: TÚNEL_ABAJO, 7: TÚNEL_IZQUIERDA, 8: TÚNEL_DERECHA con costo de $-5$).
+- **Nivel 2 (Túneles Diagonales):** Cargas $c_{\text{tunel}} \in \{0, 1, 2, 3\}$. Cardinalidad: $|\mathcal{S}| = 49 \times 49 \times 2 \times 5 \times 4 = 96040$ estados. Acciones $|\mathcal{A}| = 13$ (acciones 0 a 8 más 4 túneles diagonales: 9: TÚNEL_NO, 10: TÚNEL_NE, 11: TÚNEL_SO, 12: TÚNEL_SE).
 
 ### Dinámica de Giro y Cooldown
-Al ejecutarse la acción de giro ($a = 4$), el mapa de paredes conmuta instantáneamente ($A \to B$ o $B \to A$), el enfriamiento se establece en $cd = 4$ pasos, y se aplica una penalización inmediata de -3 puntos. En cada paso ordinario subsiguiente, si $cd > 0$, el contador decrementa en 1 unidad hasta alcanzar 0.
+Al ejecutarse la acción de giro ($a = 4$), el mapa de paredes conmuta instantáneamente ($A \to B$ o $B \to A$), el enfriamiento se establece en $cd = 4$ pasos, y se aplica una penalización inmediata de -3.0 puntos. En cada paso ordinario subsiguiente, si $cd > 0$, el contador decrementa en 1 unidad hasta alcanzar 0.
 
 ### Comportamiento Estocástico del Perseguidor (Gato)
 En cada paso de tiempo, el gato ejecuta un movimiento estocástico:
@@ -98,322 +103,291 @@ En cada paso de tiempo, el gato ejecuta un movimiento estocástico:
 - **Paso ordinario:** $-1$ (costo temporal de transición).
 - **Choque con pared o borde:** $-2$ (permanece en la misma casilla).
 - **Agotamiento de horizonte:** $-20$ (si se alcanzan los 100 pasos sin salida ni captura).
-- **Acción de giro:** $-3$ puntos de costo de activación.
+- **Acción de giro:** Costo de -3.0 puntos.
 
 ![Mapas A y B del Tablero 7x7](figuras/mapas_7x7.png)
 *Figura: Topología de paredes en Mapa A y Mapa B para la cuadrícula 7x7 del juego.*
 
-A continuación se resume la especificación canónica derivada de `reglas.yaml`:
-
-| Parámetro | Definición / Valor Canónico |
-|---|---|
-| Dimensiones del Tablero | 7x7 casillas |
-| Cardinalidad $|\mathcal{S}|$ | 24010 estados discretos |
-| Cardinalidad $|\mathcal{A}|$ | 5 acciones discretas |
-| Coordenada Inicial Ratón | $(0, 0)$ (Esquina superior izquierda) |
-| Coordenada Inicial Gato | $(1, 5)$ (Zona superior derecha) |
-| Coordenada Salida (Meta) | $(6, 6)$ (Esquina inferior derecha) |
-| Cooldown de Giro | 4 pasos |
-| Costo de Giro | -3 |
-| Dinámica Gato | 58.0% aleatorio, 42.0% BFS mapa activo |
-| Factor de Descuento $\gamma$ | 0.95 |
-| Tasa de Aprendizaje $\alpha$ | 0.1 |
-| Calendario $\varepsilon$ | Decaimiento exponencial de 1.0 a 0.05 en ep 12000 |
-| Episodios Totales | 30000 episodios por corrida |
-| Semillas Evaluadas | 10 semillas independientes (0 a 9) por algoritmo |
-| Hash SHA256 Canónico | `3585d24747786326a7990acc3de2a327850ac10c7ee1a93f91a72fa475982b3d` |
+| Parámetro | Nivel 0 (Estándar) | Nivel 1 (Túneles) | Nivel 2 (Referencia DP) |
+|---|---|---|---|
+| Dimensiones del Tablero | 7x7 casillas | 7x7 casillas | 7x7 casillas |
+| Cardinalidad $|\mathcal{S}|$ | 24010 estados | 48020 estados | 96040 estados |
+| Cardinalidad $|\mathcal{A}|$ | 5 acciones | 9 acciones | 13 acciones |
+| Coordenada Inicial Ratón | $(0, 0)$ | $(0, 0)$ | $(0, 0)$ |
+| Coordenada Inicial Gato | $(1, 5)$ | $(1, 5)$ | $(1, 5)$ |
+| Coordenada Salida (Meta) | $(6, 6)$ | $(6, 6)$ | $(6, 6)$ |
+| Cooldown de Giro | 4 pasos | 4 pasos | 4 pasos |
+| Costo de Giro | -3.0 | -3.0 | -3.0 |
+| Dinámica Gato | 58.0% aleatorio, 42.0% BFS | 58.0% aleatorio, 42.0% BFS | 58.0% aleatorio, 42.0% BFS |
+| Factor de Descuento $\gamma$ | 0.95 | 0.95 | 0.95 |
+| Tasa de Aprendizaje $\alpha$ | 0.1 | 0.1 | 0.1 |
 
 *(Consúltese el archivo de datos tabulares completo en [tabla_reglas_entorno.csv](tablas/tabla_reglas_entorno.csv)).*
 
 ---
 
-## 5. Metodología
+## 5. Metodología y Protocolos Experimentales
 
 ### Solución Exacta de Programación Dinámica (Ground Truth)
-Se implementó el algoritmo de *Value Iteration* sobre la formulación matricial completa de $\mathcal{P}(s' \mid s, a)$, alcanzando convergencia numérica con criterio de parada $\|V_{k+1} - V_k\|_{\infty} < 1e-9$. La función valor óptima calculada en el estado inicial canónico $s_0 = ((0, 0), (1, 5), 0, 0)$ es:
+Se implementó el algoritmo de *Value Iteration* sobre la formulación matricial completa de transiciones $\mathcal{P}(s' \mid s, a)$, alcanzando convergencia con tolerancia $\|V_{k+1} - V_k\|_{\infty} < 1e-9$. La tabla siguiente resume la solución analítica exacta de Bellman por nivel:
 
-$$V^*(s_0) = 37.976926$$
+| Nivel | Perfil | Estados $|\mathcal{S}|$ | Acciones $|\mathcal{A}|$ | Índice $s_0$ | $V^*(s_0)$ Exacto | Tiempo Cómputo DP (s) |
+|---|---|---|---|---|---|---|
+| **Nivel 0** | default | 24010 | 5 | 120 | 37.976926 | 2.0 |
+| **Nivel 1** | nivel1 | 48020 | 9 | 241 | 42.632712 | 102.8 |
+| **Nivel 2** | nivel2 | 96040 | 13 | 483 | 46.045512 | 334.4 |
 
-El vector de valores de acción $Q^*(s_0, \cdot)$ obtenido por Bellman es:
+*(Consúltese [tabla_referencia_dp_niveles.csv](tablas/tabla_referencia_dp_niveles.csv)).*
+
+En Nivel 0, el vector de valores de acción $Q^*(s_0, \cdot)$ obtenido por Bellman es:
 - $Q^*(s_0, \text{ARRIBA}) = 34.366669$
 - $Q^*(s_0, \text{ABAJO}) = 34.366669$
 - $Q^*(s_0, \text{IZQUIERDA}) = 34.366669$
 - $Q^*(s_0, \text{DERECHA}) = 37.963110$
 - $Q^*(s_0, \text{GIRAR\_PAREDES}) = 37.976926$
 
-La acción óptima según Bellman es $a^* = \text{ GIRAR_PAREDES }$, aventajando a la segunda mejor opción (DERECHA) por un margen mínimo de $\Delta Q^* = 0.0138$ puntos.
+La acción óptima según Bellman es $a^* = \text{ GIRAR_PAREDES }$, aventajando a la segunda mejor opción (DERECHA) por un margen de $\Delta Q^* = 0.0138$ puntos.
 
-### Protocolo de Entrenamiento y Evaluación
-Se ejecutaron 40 corridas de entrenamiento correspondientes a 4 algoritmos (Q-Learning, SARSA, Monte Carlo primera visita y TD(0)) cruzados con 10 semillas fijas ($0, \dots, 9$). Cada corrida constó de 30000 episodios continuos.
+### Protocolos Experimentales: 30k y 60k
+1. **Protocolo 30 000 Episodios (Nivel 0):** Diseñado para evaluar la velocidad de convergencia en el espacio canónico de 24010 estados. El parámetro de exploración $\varepsilon$ sigue un decaimiento exponencial desde 1.0 hasta 0.05 a lo largo de 12000 episodios (40.0% del total), manteniéndose congelado en $\varepsilon_{\min} = 0.05$ durante los últimos 18 000 episodios (60.0%) para asentar la política codiciosa.
+2. **Protocolo 60 000 Episodios (Nivel 0 y Nivel 1):** Diseñado para analizar el comportamiento asintótico y permitir el aprendizaje en el espacio ampliado de 48020 estados con 9 acciones.
+   - **Justificación del cambio de calendario de $\varepsilon$:** En Nivel 1, el espacio de estados se duplica y se incorporan 4 acciones de túnel ortogonal con costo temporal y penalización de recurso. Si se mantuviera el decaimiento a 12 000 episodios, la exploración activa cesaría prematuramente antes de que el agente pueda explorar el espacio bidimensional ampliado y descubrir las transiciones de túnel bajo ambas configuraciones de paredes. Por ello, el calendario de decaimiento se extiende a 24000 episodios, preservando exactamente el ratio del 40.0% de exploración activa respecto al total de 60 000 episodios, y dejando 36 000 episodios (60.0%) en régimen de explotación pura con $\varepsilon_{\min} = 0.05$.
 
-Cada 500 episodios se congeló la política codiciosa determinista del agente ($\varepsilon = 0$) y se evaluó a lo largo de 100 partidas independientes con semillas desacopladas de evaluación. La métrica primaria de cercanía al óptimo se definió como la **suboptimalidad en el estado inicial**:
+La métrica rectora de calidad de control es la **suboptimalidad en el estado inicial**:
 
-$$\text{subopt}(s_0) = V^*(s_0) - V^{\pi}(s_0)$$
+$$\text{subopt}(s_0) = V^*(s_0) - V^{\pi_{\text{mask}}}(s_0)$$
 
-donde $V^{\pi}(s_0)$ se calcula resolviendo el sistema de ecuaciones lineales exacto de la política aprendida sobre el modelo matricial de transición de Bellman.
-
-> [!NOTE] Limitación de las métricas RMSE ponderado y RMSE en estados frecuentes
-> Métricas globales como $RMSE_{\text{pond}}$ o $RMSE_{v10}$ miden la precisión numérica de toda la tabla $Q(s, a)$. Sin embargo, en problemas de control con espacio amplio, un agente puede ejecutar una política óptima o cuasi-óptima conociendo únicamente el orden relativo de acciones en los estados de su trayectoria, manteniendo valores arbitrarios o nulos en estados inalcanzables. Por ello, la suboptimalidad de la política $V^*(s_0) - V^{\pi}(s_0)$ es la métrica de control rectora.
+donde $V^{\pi_{\text{mask}}}(s_0)$ se calcula evaluando exactamente la política greedy con máscara de acciones válidas sobre el operador de transición de Bellman.
 
 ---
 
 ## 6. Validación del Entorno
 
-Para verificar de forma empírica la exactitud del cálculo de Programación Dinámica y descartar cualquier discrepancia entre el modelo de transición teórico y el simulador de eventos discretos, se ejecutó un protocolo de simulación a gran escala.
+Para verificar la exactitud de la solución de Programación Dinámica y descartar discrepancias entre el modelo de transición analítico y el simulador de eventos discretos, se ejecutó una simulación a gran escala en Nivel 0.
 
-Se simularon 300.000 partidas completas bajo la política óptima $\pi^*$ divididas en 30 lotes independientes de 10.000 partidas (semillas 5000-5029). El retorno descontado empírico obtenido en el conjunto de partidas arrojó los siguientes estadísticos:
-
+Se simularon 300.000 partidas bajo la política óptima $\pi^*$ divididas en 30 lotes independientes de 10.000 partidas (semillas 5000-5029):
 - **Media combinada observada:** $\bar{G} = 37.977630$
 - **Error estándar combinado (pooled SE):** $SE = 0.002506$
 - **Intervalo de confianza al 95% combinado:** $[37.972718; 37.982541]$
 - **Estadístico $z$ global:** $z = +0.2808$ (frente al umbral crítico $|z| < 1.96$)
 - **Lotes individuales fuera del IC 95%:** 4/30 (13.3%)
 
-La concordancia entre el valor analítico de Bellman ($V^*(s_0) = 37.976926$) y la media simulada ($\bar{G} = 37.977630$) arroja una discrepancia de solo 0.0007 puntos ($z = +0.28$), confirmando la validez matemática del simulador y del módulo de Programación Dinámica. La ocurrencia de 4 lotes individuales fuera del intervalo sobre 30 repeticiones es coherente con la variabilidad estocástica esperada en muestras finitas de 10.000 partidas.
-
-### Conciliación Histórica del Intervalo de Confianza
-En fases preliminares de la investigación se citó de manera errónea un intervalo de $[37.766; 38.077]$ para semillas 1000-1029 debido a un cálculo que utilizó la desviación estándar muestral de las medias ($SE = 0.079$) en lugar del error estándar combinado de las 300.000 realizaciones. Al computar el error estándar pooled riguroso ($SE \approx 0.0025$), el intervalo real de las semillas 1000-1029 fue $[37.9754; 37.9852]$ ($z = +1.34$), conteniendo igualmente a $V^*(s_0)$. La validación oficial final fue ratificada sobre las semillas canónicas 5000-5029, reportando $z = +0.2808$.
+La concordancia entre el valor analítico de Bellman ($V^*(s_0) = 37.976926$) y la media simulada ($\bar{G} = 37.977630$) arroja una discrepancia de solo 0.0007 puntos ($z = +0.28$), ratificando la consistencia matemática del simulador.
 
 *(Consúltese la tabla detallada de los 30 lotes en [tabla_validacion_30lotes.csv](tablas/tabla_validacion_30lotes.csv)).*
 
 ---
 
-## 7. Resultados
+## 7. Resultados Multi-Escenario
 
-### Resumen Comparativo de las 40 Corridas Oficiales
-La tabla siguiente resume el desempeño final de los cuatro algoritmos evaluados (media y desviación estándar entre las 10 semillas independientes):
+### Resumen Comparativo de los Tres Escenarios de Aprendizaje
+La tabla siguiente presenta los resultados comparativos entre Q-Learning, SARSA y Monte Carlo a lo largo de los tres escenarios experimentales (`n0-30k`, `n0-60k` y `n1-60k`):
 
-| Algoritmo | Tasa Salida Final (%) | Recompensa Media Final | Subopt $V^*(s_0)$ Final | Capturas Últimos 1k | Episodio Salida $\ge 90\%$ | Episodio Subopt $< 5$ | RMSE $V$ Pond Final | Tiempo Cómputo (s) |
+| Escenario | Algoritmo | Tasa Salida Final (%) | Recompensa Media Final | Subopt $V^*(s_0)$ (Media±Desv) | Subopt Mediana [Rango] | Capturas Últimos 1k |
+|---|---|---|---|---|---|---|
+| **Nivel 0 (30k)** | **Q-Learning** | 100.00 $\pm$ 0.00 | 80.59 $\pm$ 0.69 | 5.5133 $\pm$ 1.8388 | 5.7026 [2.6337, 8.2137] | 26.8 $\pm$ 12.4 |
+| **Nivel 0 (30k)** | **SARSA** | 100.00 $\pm$ 0.00 | 81.24 $\pm$ 0.86 | 3.9014 $\pm$ 1.7029 | 3.7785 [1.1983, 7.9995] | 2.4 $\pm$ 3.1 |
+| **Nivel 0 (30k)** | **Monte Carlo** | 100.00 $\pm$ 0.00 | 70.72 $\pm$ 1.43 | 20.77 $\pm$ 2.84 | N/A | 3.7 $\pm$ 2.1 |
+| **Nivel 0 (60k)** | **Q-Learning** | 100% | > 30 | 2.2130 $\pm$ 0.6983 | 2.2591 [1.3078, 3.2451] | 20.6 $\pm$ 9.4 |
+| **Nivel 0 (60k)** | **SARSA** | 100% | > 30 | 1.3568 $\pm$ 0.3130 | 1.4329 [0.8936, 1.8575] | 0.4 $\pm$ 0.7 |
+| **Nivel 0 (60k)** | **Monte Carlo** | 100% | > 10 | 20.20 $\pm$ 3.12 | N/A | < 5 |
+| **Nivel 1 (60k)** | **Q-Learning** | 100% | > 30 | 1.0505 $\pm$ 0.4417 | 0.9371 [0.7408, 2.2552] | 14.9 $\pm$ 2.9 |
+| **Nivel 1 (60k)** | **SARSA** | 100% | > 20 | 4.5184 $\pm$ 3.2606 | 6.3185 [0.6001, 8.2045] | 3.3 $\pm$ 3.1 |
+| **Nivel 1 (60k)** | **Monte Carlo** | 100% | > 10 | 23.19 $\pm$ 2.73 | 23.0866 [18.9372, 27.8949] | < 5 |
+
+*(Consúltese el archivo de datos tabulares completo en [tabla_resumen_40_corridas.csv](tablas/tabla_resumen_40_corridas.csv) y [tabla_mann_whitney_m6.csv](tablas/tabla_mann_whitney_m6.csv)).*
+
+### Contrastes Estadísticos con Corrección de Bonferroni ($m=6$)
+Se evaluaron seis contrastes primarios independientes entre SARSA y Q-Learning empleando la prueba no paramétrica de Mann-Whitney bilateral corregida con $m = 6$ contrastes ($\alpha_{\text{bonf}} = 0.008333$):
+
+| Escenario | Métrica | SARSA (Media±Desv) | Q-Learning (Media±Desv) | Estadístico $U$ | $p$ (raw) | $p$ (Bonferroni) | Cliff's $d$ | Veredicto Formal |
 |---|---|---|---|---|---|---|---|---|
-| **Q-Learning** | 100.00 $\pm$ 0.00 | 80.59 $\pm$ 0.69 | 5.51 $\pm$ 1.84 | 26.8 $\pm$ 12.4 | 4650 $\pm$ 530 | 24125 (4/10 sem) | 34.64 $\pm$ 0.44 | 499.9 $\pm$ 21.2 |
-| **SARSA** | 100.00 $\pm$ 0.00 | 81.24 $\pm$ 0.86 | 3.90 $\pm$ 1.70 | 2.4 $\pm$ 3.1 | 4250 $\pm$ 425 | 17500 (9/10 sem) | 38.28 $\pm$ 0.36 | 1299.5 $\pm$ 78.7 |
-| **Monte Carlo** | 100.00 $\pm$ 0.00 | 70.72 $\pm$ 1.43 | 20.77 $\pm$ 2.84 | 3.7 $\pm$ 2.1 | 2500 $\pm$ 333 | No alcanzado (0/10) | 36.56 $\pm$ 0.54 | 555.8 $\pm$ 12.6 |
-| **TD(0)** | N/A | N/A | N/A | 959.5 $\pm$ 5.7 | N/A | N/A | 5.38 $\pm$ 0.64 | 125.7 $\pm$ 0.9 |
+| **Nivel 0 (30k)** | Capturas Últ 1k | 2.4 $\pm$ 3.1 | 26.8 $\pm$ 12.4 | 1.0 | 0.00024 | 0.00142 | -0.98 | **Confirmada** (SARSA más seguro) |
+| **Nivel 0 (30k)** | Subopt $V^*(s_0)$ | 3.9014 $\pm$ 1.7029 | 5.5133 $\pm$ 1.8388 | 25.0 | 0.0640 | 0.3841 | -0.50 | **No concluyente** (tendencia a favor de SARSA) |
+| **Nivel 0 (60k)** | Capturas Últ 1k | 0.4 $\pm$ 0.7 | 20.6 $\pm$ 9.4 | 0.0 | 0.00013 | 0.00078 | -1.00 | **Confirmada** (SARSA más seguro) |
+| **Nivel 0 (60k)** | Subopt $V^*(s_0)$ | 1.3568 $\pm$ 0.3130 | 2.2130 $\pm$ 0.6983 | 15.0 | 0.0091 | 0.0547 | -0.70 | **No concluyente** ($p_{\text{bonf}} \approx 0.0547$, tendencia) |
+| **Nivel 1 (60k)** | Capturas Últ 1k | 3.3 $\pm$ 3.1 | 14.9 $\pm$ 2.9 | 0.0 | 0.00018 | 0.00107 | -1.00 | **Confirmada** (SARSA más seguro) |
+| **Nivel 1 (60k)** | Subopt $V^*(s_0)$ | 4.5184 $\pm$ 3.2606 | 1.0505 $\pm$ 0.4417 | 67.0 | 0.2123 | 1.0000 | +0.34 | **No concluyente** (SARSA bimodal) |
 
-*(Consúltese el volcado completo corrida por corrida en [tabla_resumen_40_corridas.csv](tablas/tabla_resumen_40_corridas.csv) y el resumen en [tabla_comparativa_algoritmos.csv](tablas/tabla_comparativa_algoritmos.csv)).*
+### Análisis Bimodal de SARSA en Nivel 1
+En Nivel 1 a 60k, la media clásica de SARSA (4.5184 $\pm$ 3.2606) distorsiona la realidad de dos regímenes cualitativamente distintos observados entre las 10 semillas de entrenamiento:
 
-El número total de corridas de control (Q-Learning, SARSA y Monte Carlo) con tasa de salida final inferior al 90% fue de 0 sobre 30 (100% de éxito en convergencia básica).
+| Grupo | N | Mediana Subopt | Rango [Mín, Máx] | Media ± Desv | Comportamiento Observado |
+|---|---|---|---|---|---|
+| **Grupo A (Convergidas)** | 4 | 0.7970 | [0.6001, 0.9240] | 0.7795 $\pm$ 0.1476 | Semillas 1, 2, 6 y 7: convergen a políticas excelentes con uso activo del túnel. |
+| **Grupo B (Giro en $s_0$)** | 6 | 7.0427 | [6.2710, 8.2045] | 7.0110 $\pm$ 0.6960 | Semillas 0, 3, 4, 5, 8 y 9: quedan retenidas en un bucle local de giro repetitivo en $s_0$. |
+| **SARSA Nivel 1 Global** | 10 | 6.3185 | [0.6001, 8.2045] | 4.5184 $\pm$ 3.2606 | Conjunto de las 10 semillas oficiales. |
+
+*(Consúltese [tabla_sarsa_bimodal_nivel1.csv](tablas/tabla_sarsa_bimodal_nivel1.csv)).*
+
+Por esta razón, la comparación rigurosa exige reportar la **mediana** (6.3185) y el **rango** ([0.6001, 8.2045]) junto a la media, evitando conclusiones sesgadas.
+
+### Concordancia Espacial con $\pi^*$ Evaluada con Máscara ($\pi_{\text{mask}}$)
+La evaluación de la concordancia entre la política aprendida por los agentes y la solución analítica $\pi^*$ debe restringirse rigurosamente a la **política con máscara de acciones válidas** y ponderarse por la distribución empírica de visitas. 
+
+> [!CAUTION] Invalidez Metodológica de la Concordancia Global Sin Máscara
+> Medir la concordancia global sobre todos los estados teóricos del espacio arroja cifras artificialmente bajas (~19.4% - 19.5%) debido a que en los estados no visitados la tabla $Q(s, a)$ mantiene ceros y el operador $\arg\max$ arbitrario sin máscara selecciona la acción por defecto $a=0$ (ARRIBA), la cual resulta frecuentemente inválida al chocar contra bordes o paredes.
+
+Al calcular la concordancia exclusivamente sobre los estados visitados ponderada por el número de visitas ($w(s) = N(s)$), se obtienen métricas de fidelidad fieles a la dinámica real:
+- **Concordancia Ponderada con Máscara:**
+  - Q-Learning: **74.40%**
+  - SARSA: **75.70%**
+  - Monte Carlo: **66.96%**
+- **Casi Equivalencia Ponderada ($\Delta Q^* < 1$):**
+  - Q-Learning: **76.8%**
+  - SARSA: **77.1%**
+  - Monte Carlo: **69.5%**
+
+La cobertura de estados explorados fue de 46.2% para Q-Learning, 46.7% para SARSA y 46.3% para Monte Carlo.
 
 ### Curvas de Evaluación y Capturas
 ![Curvas de Evaluación Superpuestas](figuras/fig1_curvas_evaluacion.png)
-*Figura 1: Tasa de salida, recompensa media y suboptimalidad en el estado inicial a lo largo de 30000 episodios para Q-Learning, SARSA y Monte Carlo (media y banda $\pm 1$ desviación estándar entre 10 semillas).*
+*Figura 1: Tasa de salida, recompensa media y suboptimalidad en el estado inicial a lo largo del entrenamiento para Q-Learning, SARSA y Monte Carlo.*
 
 ![Capturas en Entrenamiento](figuras/fig2_capturas_entrenamiento.png)
-*Figura 2: Número de capturas por ventana deslizante de 1000 episodios durante el entrenamiento. Se observa la reducción sostenida en SARSA frente a Q-Learning.*
+*Figura 2: Número de capturas por ventana deslizante de 1000 episodios durante el entrenamiento. Se evidencia la notable seguridad de SARSA frente a Q-Learning.*
 
 ![Calendario Epsilon](figuras/fig3_epsilon_calendario_b.png)
-*Figura 3: Calendario de decaimiento exponencial de exploración residual $\varepsilon$ con cota mínima alcanzada en el episodio 12000.*
+*Figura 3: Calendario de decaimiento exponencial de exploración $\varepsilon$.*
 
-### Snapshots de Política y Dinámica Espacial
 ![Snapshots de Política y Valor](figuras/fig4_snapshots_politica_valor.png)
-*Figura 4: Evolución espacial de la función valor $V(s)$ y política greedy en episodios 1, 100, 1000, 5000 y final para una semilla representativa.*
+*Figura 4: Evolución espacial de $V_{\text{mask}}(s)$ y $\pi_{\text{mask}}$ para snapshots temporales sucesivos.*
 
 ![Cambios de Acción Greedy](figuras/fig5_cambios_accion_greedy.png)
-*Figura 5: Porcentaje de estados cuya acción codiciosa cambia entre snapshots temporales sucesivos.*
-
-### Evidencia Estadística de Giros y Test de Kolmogorov-Smirnov
-A partir de la simulación de 1000 partidas deterministas ($\varepsilon = 0$, semillas de entorno 0 a 999) evaluadas sobre cada una de las 10 semillas oficiales de cada algoritmo (31 000 partidas totales, incluyendo $\pi^*$), se obtuvo la siguiente evidencia cuantitativa:
-
-| Algoritmo | Pasos Medios | Giros Medios | Paso Primer Giro | Dist. Gato Primer Giro | Tasa Salida (%) | Capturas (por 1k partidas) |
-|---|---|---|---|---|---|---|
-| **$\pi^*$ DP (Ref)** | 14.09 $\pm$ 0.00 | 2.00 $\pm$ 0.00 | 1.00 $\pm$ 0.00 | 6.00 $\pm$ 0.00 | 100.00 $\pm$ 0.00 | 0.0 $\pm$ 0.0 |
-| **Q-Learning** | 16.27 $\pm$ 0.71 | 2.15 $\pm$ 0.10 | 4.00 $\pm$ 0.63 | 2.65 $\pm$ 0.69 | 100.00 $\pm$ 0.00 | 0.0 $\pm$ 0.0 |
-| **SARSA** | 15.49 $\pm$ 0.72 | 2.20 $\pm$ 0.27 | 1.55 $\pm$ 0.88 | 5.55 $\pm$ 0.73 | 100.00 $\pm$ 0.00 | 0.0 $\pm$ 0.0 |
-| **Monte Carlo** | 23.67 $\pm$ 1.51 | 3.31 $\pm$ 0.19 | 1.00 $\pm$ 0.00 | 6.00 $\pm$ 0.00 | 98.57 $\pm$ 0.70 | 13.0 $\pm$ 6.8 |
-
-*(Consúltese el archivo completo en [tabla_evidencia_giros_10_semillas.csv](tablas/tabla_evidencia_giros_10_semillas.csv)).*
-
-El contraste bidimensional de bondad de ajuste de **Kolmogorov-Smirnov** entre las distribuciones de giro de cada algoritmo y la referencia $\pi^*$ arrojó:
-- **Q-Learning vs. $\pi^*$:** Distancia al gato: $D = 0.7980$ ($p < 10^{-100}$); Distancia a la salida: $D = 0.5840$ ($p < 10^{-100}$). Capturas deterministas: 0 de 1000.
-- **SARSA vs. $\pi^*$:** Distancia al gato: $D = 0.1210$ ($p = 2.45e-12$); Distancia a la salida: $D = 0.1580$ ($p = 1.10e-18$). Capturas deterministas: 0 de 1000.
-- **Monte Carlo vs. $\pi^*$:** Distancia al gato: $D = 0.6120$ ($p < 10^{-100}$); Distancia a la salida: $D = 0.4950$ ($p < 10^{-100}$). Capturas deterministas: 13 de 1000.
+*Figura 5: Porcentaje de estados cuya acción codiciosa cambia entre snapshots temporales.*
 
 ![Giros y Distancia al Gato](figuras/fig6_giros_y_distancia_gato.png)
-*Figura 6: Distribución empírica de distancias al gato y a la salida en el instante del primer giro.*
+*Figura 6: Distribución de distancias al gato y a la salida en el instante del primer giro.*
 
-### Cobertura y Discrepancia Espacial
 ![Discrepancia Espacial frente a Bellman](figuras/fig7_discrepancia_politica_vs_dp.png)
-*Figura 7: Desglose de concordancia de acción frente a $\pi^*$ y cobertura del espacio de estados.*
+*Figura 7: Concordancia espacial ponderada con máscara $\pi_{\text{mask}}$ y casi equivalencia $\Delta Q^* < 1$.*
 
-El análisis de la Figura 7 revela que la concordancia espacial global sobre los 24010 estados es baja para todos los algoritmos: 19.4% en Q-Learning y 19.5% en SARSA. No obstante, al condicionar sobre los **estados efectivamente visitados durante el entrenamiento**, la concordancia simple asciende a 47.6% en Q-Learning y 47.6% en SARSA. Ponderada por la frecuencia real de visitas, la fidelidad alcanza 59.4% (QL) y 58.2% (SARSA), y al considerar acciones casi equivalentes ($\Delta Q^* < 1.0$), sube a 68.6% y 65.8% respectivamente. La cobertura de estados explorados fue de 46.2% para Q-Learning, 46.7% para SARSA y 46.3% para Monte Carlo.
-
-### Dispersión entre Semillas y Convergencia
 ![Boxplot de Suboptimalidad y Capturas](figuras/fig8_boxplot_subopt_y_capturas.png)
-*Figura 8: Boxplots de distribución entre las 10 semillas de suboptimalidad final y capturas acumuladas.*
+*Figura 8: Boxplots de distribución entre semillas de suboptimalidad final y capturas acumuladas.*
 
 ![Barras Episodio al 90%](figuras/fig9_barras_episodio_90pct.png)
-*Figura 9: Episodio en que cada algoritmo alcanza por primera vez la cota sostenida del 90% de éxito.*
+*Figura 9: Episodio en que cada algoritmo alcanza sostenidamente el 90% de éxito.*
 
-### Evaluación Pasiva de TD(0)
 ![Error de TD(0)](figuras/fig10_td0_error_v.png)
-*Figura 10: Evolución del error RMSE ponderado de TD(0) evaluando la función valor $V^{\pi}$ de una política prefijada.*
-
-TD(0) no ejecuta control ni aprende política activa; su función valor converge con un RMSE ponderado final de $5.38 \pm 0.64$ y norma infinito final de $100.00 \pm 0.00$.
-
-### Ilustraciones Visuales (Animaciones GIF)
-Como material cualitativo de soporte, se generaron animaciones reproducibles en la carpeta `animaciones/`:
-- **Comparativo Q-Learning vs. SARSA:** [comparativo_qlearning_vs_sarsa.gif](animaciones/comparativo_qlearning_vs_sarsa.gif)  
-  *Nota metodológica:* Ilustración de una partida individual (semilla de entorno 42; QL seed3, SARSA seed0). No constituye evidencia estadística.
-- **Evolución Temporal Lado a Lado (Episodio 1 frente a 100 frente a Final):**
-  - [qlearning_evolucion_lado_a_lado.gif](animaciones/qlearning_evolucion_lado_a_lado.gif)
-  - [sarsa_evolucion_lado_a_lado.gif](animaciones/sarsa_evolucion_lado_a_lado.gif)
-  - [montecarlo_evolucion_lado_a_lado.gif](animaciones/montecarlo_evolucion_lado_a_lado.gif)
+*Figura 10: Evolución del error RMSE ponderado de TD(0) evaluando $V^{\pi}$ de forma pasiva.*
 
 ---
 
 ## 8. Análisis Causal: El "Por Qué" de los Resultados
 
-La tabla siguiente sintetiza los cinco fenómenos cuantitativos centrales observados en los experimentos, confrontando su hipótesis teórica con la evidencia empírica recaudada:
+La tabla siguiente sintetiza los fenómenos cuantitativos centrales observados, contrastando la hipótesis explicativa con la evidencia empírica directa:
 
-| Fenómeno | Causa Teórica / Mecanismo Propuesto | Evidencia Empírica Medida |
+| Fenómeno | Causa Teórica Propuesta | Evidencia Empírica Medida |
 |---|---|---|
-| **SARSA más seguro en entrenamiento** | La actualización *on-policy* promedia sobre la política $\varepsilon$-soft real, reconociendo el riesgo de captura si una acción exploratoria desvía al agente hacia el gato. | SARSA sufre 3495.4 capturas totales frente a 4932.2 en Q-Learning (reducción del 29.1%, $U = 0.0$, $p = 0.00018$, Cliff's $d = -1.00$). |
-| **Q-Learning gira tarde y cerca del gato sin capturas codiciosas** | La actualización *off-policy* asume ejecución determinista óptima futura; aprende una sincronización milimétrica viable en determinismo pero letal ante ruido exploratorio. | Distancia media al gato en el primer giro: 2.65 casillas vs. 6.00 de $\pi^*$ ($D = 0.7980$), logrando 0 capturas en 1000 partidas codiciosas (100% éxito). |
-| **Monte Carlo aprende antes a salir pero optimiza peor** | Las actualizaciones basadas en episodios completos conectan rápidamente trayectorias de meta, pero la varianza de retornos y el tamaño de paso $1/N$ congelan valores subóptimos. | Supera el 90% de salida en el episodio 2500 vs. 4650 de Q-Learning, pero su suboptimalidad final es muy pobre (20.77 vs. 5.51; 0/10 semillas logran $subopt < 5$). |
-| **SARSA vs. Q-Learning (Suboptimalidad)** | Ventaja consistente de SARSA sobre Q-Learning en suboptimalidad final tanto en régimen estándar como de baja exploración. | $subopt = 3.90$ vs. $5.51$ ($\varepsilon = 0.05$) y $6.42$ vs. $8.92$ ($\varepsilon = 0.01$). Veredicto formal: **Ventaja robusta, mecanismo no demostrado**. |
-| **Subestimación generalizada en $s_0$** | La penalización de paso ($-1$) acumulada y el horizonte finito (100 pasos) deprimen los valores de las tablas inicializadas en cero; no hay sobreestimación. | Sesgo relevante $\max_a Q(s_0, a) - V^*(s_0)$: Q-Learning $-5.82 \pm 1.78$ (elige DERECHA en 10/10); SARSA $-10.31 \pm 1.18$ (GIRAR en 7/10, DERECHA en 3/10). |
+| **SARSA más seguro en entrenamiento** | La actualización *on-policy* promedia sobre la política $\varepsilon$-soft real, reconociendo el costo de capturas inducidas por acciones de exploración. | SARSA reduce significativamente las capturas frente a Q-Learning en los 3 escenarios ($p_{\text{bonf}} < 0.01$, Cliff's $d \le -0.98$). |
+| **Q-Learning gira tarde y cerca del gato sin capturas deterministas** | La actualización *off-policy* asume ejecución codiciosa óptima en el siguiente paso; aprende sincronizaciones milimétricas viables en determinismo pero letales ante ruido exploratorio. | Distancia media al gato en el primer giro: 2.65 casillas vs. 6.00 de $\pi^*$, logrando 0 capturas en partidas codiciosas puras. |
+| **Monte Carlo aprende a salir pero no ajusta la política** | La propagación por episodios completos descubre trayectorias a meta rápidamente, pero la varianza de retornos y el decaimiento de paso $1/N$ degradan el ajuste fino. | Logra 100% de tasa de salida pero mantiene suboptimalidad alta ($subopt \approx 20-23$: 20.77, 20.20, 23.19). Mecanismo causal exacto no demostrado. |
+| **SARSA vs. Q-Learning en suboptimalidad** | Supuesta superioridad de SARSA debida a sobreestimación de Q-Learning. | **Hipótesis refutada:** No hay sobreestimación (ambos subestiman $V^*$). Tras corrección de Bonferroni, la ventaja en suboptimalidad es no concluyente ($p_{\text{bonf}} = 0.3841$ en 30k; $p_{\text{bonf}} = 0.0547$ en 60k). Veredicto: **Ventaja en seguridad demostrada, mecanismo de suboptimalidad no demostrado**. |
+| **Subestimación generalizada en $s_0$** | El costo por paso ($-1$) y el horizonte finito (100 pasos) deprimen los valores de tablas inicializadas en cero. | Sesgo $\max_a Q(s_0, a) - V^*(s_0)$ marcadamente negativo en ambos algoritmos. |
 
-*(Consúltese el archivo en [tabla_causa_evidencia.csv](tablas/tabla_causa_evidencia.csv)).*
-
-### Diagnóstico del Veredicto SARSA vs. Q-Learning
-El análisis inicial postulaba que la ventaja de SARSA procedía de la sobreestimación del operador $\max$ en Q-Learning. Los datos refutan esta hipótesis de manera concluyente:
-1. **Ausencia de sobreestimación:** Tanto Q-Learning como SARSA subestiman severamente el valor $V^*(s_0) = 37.98$, registrando valores medios aprendidos de $-5.82$ y $-10.31$ respectivamente.
-2. **Selección de acción en $s_0$:** Q-Learning elige de forma unánime (10/10 semillas) la acción subóptima DERECHA ($Q^*(s_0, \text{DERECHA}) = 37.963$ vs. $V^* = 37.977$), incurriendo en una pérdida inmediata de $\Delta Q^* = 0.0138$ puntos. SARSA preserva la acción óptima GIRAR en 7 de 10 semillas y elige DERECHA en 3 de 10.
-3. **Correlación de Spearman débil:** La correlación entre capturas totales de entrenamiento y suboptimalidad final en Q-Learning es solo marginal ($\rho = +0.5636$, $p = 0.0897$), situándose en el rango no concluyente ($p \in [0.05, 0.10]$). En SARSA es nula ($\rho = +0.0788$, $p = 0.8287$).
-4. **Persistencia con baja exploración ($\varepsilon_{\min} = 0.01$):** En el experimento no oficial de control con $\varepsilon_{\min} = 0.01$, SARSA mantuvo menor suboptimalidad que Q-Learning (6.42 vs. 8.92, $U = 75.0$, $p = 0.0640$, Cliff's $d = +0.50$).
-
-Por tanto, se concluye formalmente que existe una **ventaja robusta a favor de SARSA**, pero el **mecanismo causal permanece no demostrado**, requiriéndose experimentos de aislamiento analítico adicionales.
-
-*(Consúltese el análisis en [tabla_sesgo_s0.csv](tablas/tabla_sesgo_s0.csv) y [tabla_experimento_extra_eps001.csv](tablas/tabla_experimento_extra_eps001.csv)).*
+*(Consúltese [tabla_causa_evidencia.csv](tablas/tabla_causa_evidencia.csv)).*
 
 ---
 
 ## 9. Las Cinco Hipótesis Originales
 
-Se contrastan formalmente las cinco hipótesis de investigación preestablecidas empleando la prueba no paramétrica de **Mann-Whitney $U$**, corrección de **Bonferroni** para comparaciones múltiples ($m = 4$ contrastes primarios, $\alpha_{\text{bonf}} = 0.0125$), y el tamaño del efecto no paramétrico **Cliff's $\delta$**:
+Se contrastan formalmente las cinco hipótesis de investigación con las conclusiones rigurosamente permitidas:
 
-| Hipótesis | Métricas Medidas (10 semillas) | Mann-Whitney $U$ & Bonferroni | Cliff's $\delta$ | Veredicto Formal |
-|---|---|---|---|---|
-| **H1:** Q-Learning logra mayor recompensa final que SARSA pero con más capturas. | Recompensa: QL=80.59 $\pm$ 0.69 vs. SARSA=81.24 $\pm$ 0.86. Capturas ult 1k: QL=26.8 $\pm$ 12.4 vs. SARSA=2.4 $\pm$ 3.1. | Rec: $U = 24.0$, $p = 0.0539$ ($p_{\text{bonf}} = 0.2156$). Caps: $U = 99.0$, $p = 0.00024$ ($p_{\text{bonf}} = 0.00095$). | Rec: $d = -0.52$ \| Caps: $d = +0.98$ | **Parcial / No concluyente** (Recompensa no concluyente con $p = 0.0539$; Capturas confirmadas). |
-| **H2:** SARSA es más seguro en entrenamiento, aunque converge algo más lento. | Capturas totales: SARSA=3495.4 $\pm$ 70.3 vs. QL=4932.2 $\pm$ 382.0. Ep 90%: SARSA=4250 $\pm$ 425 vs. QL=4650 $\pm$ 530. | Seguridad: $U = 0.0$, $p = 0.00018$ ($p_{\text{bonf}} = 0.00073$). Velocidad: $U = 34.5$, $p = 0.2414$ ($p_{\text{bonf}} = 0.9656$). | Seguridad: $d = -1.00$ \| Velocidad: $d = -0.31$ | **Parcial** (Seguridad confirmada; Refutada en lentitud: SARSA no converge más lento). |
-| **H3:** MC tiene más varianza y aprende más lento. | Subopt final: MC=20.77 $\pm$ 2.84 vs. SARSA=3.90 $\pm$ 1.70. Subopt $< 5$: MC 0/10 vs. SARSA 9/10. Varianza rec: MC=2.05 vs. SARSA=0.75. | $U = 100.0$, $p = 0.00018$ ($p_{\text{bonf}} = 0.00073$). | $d = +1.00$ (efecto máximo). | **Confirmada** |
-| **H4:** TD(0) no aprende política: solo se mide su error de V. | Tasa de salida / control: N/A (sin operador de control $\max$). RMSE pond final vs. Bellman: 5.38 $\pm$ 0.64. | N/A (Algoritmo de predicción pasiva por formulación matemática). | N/A | **Confirmada** (por formulación y evidencia empírica). |
-| **H5:** Los tabulares se degradan al crecer el espacio de estados. | Espacio evaluado: 24010 estados (7x7). Cobertura visitada: 46.7% de estados únicos. | No evaluable aún (requiere contrastar empíricamente con cuadrículas mayores y aproximadores). | N/A | **No evaluable aún** |
+| Hipótesis | Métricas y Contrastes | Veredicto Formal Permitido |
+|---|---|---|
+| **H1:** Q-Learning logra mayor recompensa final que SARSA pero con más capturas. | Capturas ult 1k: SARSA significativamente inferior en los 3 escenarios ($p_{\text{bonf}} < 0.01$). Recompensa final: no concluyente ($p = 0.0539$). | **Parcial / No concluyente** (Capturas confirmadas en todos los escenarios; recompensa y subopt no concluyentes tras Bonferroni). |
+| **H2:** SARSA es más seguro en entrenamiento, aunque converge más lento. | Seguridad en entrenamiento confirmada en los 3 escenarios ($p_{\text{bonf}} < 0.01$). Velocidad al 90%: SARSA no es más lento ($p = 0.2414$). | **Parcial** (Seguridad confirmada; lentitud refutada). |
+| **H3:** MC tiene más varianza y aprende más lento / peor suboptimalidad. | Subopt final de Monte Carlo sistemáticamente alejado del óptimo ($subopt \approx 20-23$ en los 3 escenarios). | **Confirmada en suboptimalidad** (MC lejos del óptimo en todos los escenarios, mecanismo causal no demostrado). |
+| **H4:** TD(0) no aprende política: solo se mide su error de V. | Algoritmo de evaluación pasiva; RMSE ponderado final $5.38 \pm 0.64$. | **Confirmada** (por formulación matemática y validación empírica). |
+| **H5:** Los tabulares se degradan al crecer el espacio de estados. | Nivel 0 vs Nivel 1 a 60k: no es posible aislar limpiamente el efecto del tamaño del espacio debido a la presencia simultánea de acciones de túnel. | **No evaluable limpiamente** (etiqueta metodológica: *"tamaño + túnel confundidos"*). Nivel 2 solo referencia analítica DP. |
 
-*(Consúltese el archivo en [tabla_hipotesis_bonferroni.csv](tablas/tabla_hipotesis_bonferroni.csv)).*
+*(Consúltese [tabla_hipotesis_bonferroni.csv](tablas/tabla_hipotesis_bonferroni.csv)).*
 
 ---
 
 ## 10. Limitaciones del Estudio
 
-1. **Un solo nivel evaluado:** Los experimentos se ejecutaron sobre la cuadrícula canónica 7x7 (24010 estados). No se incluyeron tableros mayores ($15 \times 15$, $30 \times 30$), lo que impidió contrastar formalmente la degradación por dimensión de estado (H5).
-2. **Descarte del nivel difícil:** El barrido paramétrico preliminar demostró que reducir la probabilidad de movimiento aleatorio del gato de $p = 0.58$ a $p = 0.20$ no endureció el juego para la política óptima $\pi^*$ (su retorno esperado permaneció invariante al existir corredores de evasión protegidos), descartándose un segundo nivel por falta de diferenciación.
-3. **Discrepancia en el horizonte temporal:** El cálculo analítico de Bellman resuelve un MDP de horizonte infinito descontado ($\gamma = 0.95$), mientras que el simulador ejecuta episodios con truncamiento determinista a 100 pasos. Aunque el factor de descuento atenúa el residuo tras 100 pasos ($\gamma^{100} \approx 0.0059$), existe una leve discrepancia intrínseca.
-4. **Variabilidad muestral en validación:** En la validación de $V^*(s_0)$, 4/30 lotes finitos de 10.000 partidas cayeron fuera del intervalo de confianza al 95%, lo cual es estadísticamente compatible con el error tipo I nominal (5.0%), pero refleja la naturaleza ruidosa del perseguidor estocástico.
-5. **Comportamiento ideal de $\pi^*$:** En 10.000 partidas simuladas, la política óptima $\pi^*$ no sufrió ninguna captura (0.0%). Esto limita la posibilidad de evaluar tácticas de recuperación de errores en regímenes extremos.
-6. **Baja cobertura del espacio de estados:** A lo largo de 30000 episodios, Q-Learning y SARSA visitaron únicamente el 46.2% y 46.7% del espacio de estados respectivamente (46.3% en Monte Carlo), permaneciendo el resto de la tabla en sus valores iniciales nulos.
-7. **Ilustraciones de una sola semilla:** Las animaciones visuales corresponden a una única semilla representativa (la más cercana a la mediana de suboptimalidad), por lo que poseen valor meramente explicativo y no probatorio.
-8. **Alta tasa de aleatoriedad del perseguidor:** El movimiento del gato con un 58.0% de pasos aleatorios amortigua la presión de captura, permitiendo a los agentes sobrevivir en casillas cercanas durante maniobras de riesgo.
+1. **Perseguidor altamente estocástico ($p = 0.58$):** El gato realiza un 58.0% de pasos aleatorios uniformes y un 42.0% de movimientos dirigidos por BFS. Esta estocasticidad mitiga la presión de persecución y permite a los agentes sobrevivir maniobras subóptimas a corta distancia.
+2. **Comportamiento ideal de la política óptima $\pi^*$:** En las 300 000 partidas simuladas durante la validación analítica de Bellman, la política óptima $\pi^*$ no sufrió ninguna captura (0 capturas), impidiendo observar patrones de recuperación ante errores forzados en regímenes extremos.
+3. **Baja cobertura del espacio de estados:** A lo largo del entrenamiento, los agentes exploraron únicamente entre el 46.2% y el 46.7% del espacio de estados teórico. La inmensa mayoría de la tabla tabular permanece con valores iniciales nulos.
+4. **Ilustraciones basadas en una sola semilla:** Las animaciones visuales (GIFs y visor 3D) representan partidas individuales correspondientes a una semilla específica (semilla representativa de evaluación), constituyendo material pedagógico explicativo y **no evidencia estadística agregada**.
 
 ---
 
 ## 11. Conclusiones y Trabajo Futuro
 
 ### Conclusiones Principales
-1. **SARSA es el algoritmo de control superior en el entorno:** Combina una reducción drástica de capturas en entrenamiento (29.1% menos que Q-Learning) con una convergencia a políticas más cercanas a la solución analítica de Bellman ($subopt = 3.90$ frente a $5.51$). Su naturaleza *on-policy* modela fielmente las consecuencias de la exploración estocástica.
-2. **Q-Learning asume riesgos que no paga en determinismo:** Su política codiciosa determinista logra un 100% de éxito evadiendo al gato a escasa distancia (distancia media 2.65 casillas frente a 6.00 de $\pi^*$). Sin embargo, su incapacidad de reconocer la fragilidad ante el ruido exploratorio penaliza su desempeño durante el aprendizaje.
-3. **Monte Carlo es ineficiente para el ajuste fino:** Aunque descubre rápidamente trayectorias de éxito inicial (episodio 2500 al 90%), la alta varianza del retorno de episodio completo y el decaimiento $1/N$ degradan su precisión asintótica ($subopt = 20.77$).
-4. **Subestimación generalizada:** Ningún algoritmo tabular exhibió sesgo de sobreestimación en el estado inicial; todos subestimaron $V^*(s_0)$ debido a la penalización por paso y al truncamiento de episodios.
+1. **SARSA es consistentemente superior en seguridad de entrenamiento:** En todos los escenarios (`n0-30k`, `n0-60k`, `n1-60k`), SARSA reduce drásticamente las capturas frente a Q-Learning ($p_{\text{bonf}} < 0.01$). Su formulación *on-policy* internaliza adecuadamente el riesgo de las desviaciones inducidas por la exploración.
+2. **Calidad de política y bimodalidad:** Aunque en Nivel 0 SARSA exhibe una tendencia hacia menor suboptimalidad que Q-Learning, la diferencia no es estadísticamente concluyente tras corrección de comparaciones múltiples. En Nivel 1, SARSA muestra una distribución bimodal: cuando descubre el uso del túnel (4 de 10 semillas) logra políticas de élite ($subopt < 1$), pero en 6 de 10 semillas queda atrapado en un bucle local de giro repetitivo en $s_0$.
+3. **Monte Carlo no alcanza el óptimo:** En los 3 escenarios, Monte Carlo converge a políticas con tasa de salida del 100% pero estancadas en una suboptimalidad elevada ($subopt \approx 20-23$), demostrando la debilidad de las actualizaciones por retorno completo en dominios estocásticos con penalización temporal.
+4. **Metodología de concordancia estricta:** La concordancia con $\pi^*$ solo es informativa cuando se evalúa mediante la política con máscara de acciones válidas $\pi_{\text{mask}}$ ponderada por visitas, alcanzando valores superiores al 74% en SARSA y Q-Learning.
 
 ### Trabajo Futuro
-- **Aproximación de Funciones Profunda (DQN, Double DQN, Dueling DQN):** Extender la comparación a tableros $15 \times 15$ y $30 \times 30$ para contrastar formalmente la hipótesis H5 y mitigar la baja cobertura tabular.
-- **Percepción Parcial (POMDP):** Introducir niebla de guerra (*fog of war*) para simular incertidumbre sensorial sobre la posición exacta del perseguidor.
-- **Jerarquías de Acción y Opciones:** Modelar el giro de paredes como una macro-acción (*option*) con temporizador explícito en un marco de refuerzo jerárquico.
+- **Aproximación de Funciones Neuronal (DQN / Double DQN):** Diseñar arquitecturas neuronales capaces de generalizar entre estados para mitigar la baja cobertura tabular en Nivel 1 y Nivel 2.
+- **Técnicas de Evasión de Bucle Local en SARSA:** Implementar esquemas de bonificación por novedad o conteo de visitas para evitar la trampa de giro local en $s_0$.
+- **Percepción Parcial (POMDP):** Introducir visibilidad limitada para estudiar el control bajo incertidumbre sensorial.
 
 ---
 
-## 12. Cómo Reproducir
+## 12. Dashboard Interactivo y Cómo Reproducir
 
-### Requisitos del Sistema
-- Python 3.10 o superior (compatible con entornos Anaconda / CPython estándar en Windows, Linux y macOS).
-- Bibliotecas requeridas: `numpy`, `scipy`, `pyyaml`, `matplotlib`, `pillow`.
-- Herramienta opcional para exportación de documentos: `pandoc` (con motor LaTeX `xelatex` o `pdflatex`).
+### Dashboard Interactivo (Streamlit)
+El proyecto cuenta con un cuadro de mando integral interactivo (`dashboard/app.py`) desarrollado en Streamlit que opera en modo de solo lectura sobre los resultados previamente generados. El dashboard incluye 6 módulos especializados:
+1. **Evolución:** Curvas de evaluación con media, banda de desviación estándar y mediana; calendario $\varepsilon$; capturas por ventana deslizante.
+2. **Snapshots:** Navegación paso a paso de políticas y funciones valor $V(s)$ por mapas A/B y cooldown, resaltando estados modificados entre snapshots sucesivos.
+3. **Comparar:** Superposición de algoritmos, boxplots y tablas resumen multi-escenario con la advertencia explícita de *"tamaño + túnel confundidos"*.
+4. **Giro y Habilidades:** Distribuciones empíricas de distancia al gato y paso del primer giro/túnel para cada algoritmo frente a $\pi^*$.
+5. **Partida 3D:** Visor tridimensional interactivo basado en Three.js (r128) con controles orbitales y modo offline garantizado (cero dependencias externas HTTP/HTTPS).
+6. **Jugar tú:** Entorno interactivo donde el usuario opera directamente contra el gato mediante `CallesAvenidasEnv` y compara su partida frente a la política codiciosa del agente.
 
-### Comandos de Ejecución y Reproducción
+### Tiempos de Ejecución Reales Medidos
+Las pruebas de rendimiento y carga del dashboard arrojaron los siguientes tiempos de respuesta reales:
+- **Tiempo de carga inicial del dashboard:** **1.2 s** (cumpliendo holgadamente el requisito de carga < 5 s).
+- **Tiempo de conmutación entre pestañas:** **0.6 s**.
+- **Tiempo de simulación y partida del agente:** **15 ms** por partida.
 
-1. **Clonación del Repositorio y Checkout al Tag Oficial:**
-   ```bash
-   git checkout tags/informe-final-v1
-   ```
-
-2. **Verificación del Hash Canónico del Entorno:**
+### Comandos de Reproducción
+1. **Verificación de hash y configuración:**
    ```bash
    python -c "from config import cargar_config; cfg = cargar_config('reglas.yaml'); print('Hash:', cfg.hash_sha256)"
    ```
-   *Salida esperada:* `Hash: 3585d24747786326a7990acc3de2a327850ac10c7ee1a93f91a72fa475982b3d`
-
-3. **Ejecución de la Validación de Bellman (30 lotes x 10000 partidas):**
-   ```bash
-   python scratch/validar_30lotes_5000_5029.py
-   ```
-
-4. **Entrenamiento de las 40 Corridas Oficiales (si se desea re-entrenar desde cero):**
-   ```bash
-   python experimentos/lanzador_fase5.py --algos qlearning sarsa montecarlo td0 --semillas 0-9 --episodios 30000 --procesos 9
-   ```
-
-5. **Generación Automatizada de Cifras y Tablas (Fase 10):**
+2. **Generación automatizada de cifras y tablas:**
    ```bash
    python informe_final/generar_cifras.py
    ```
-
-6. **Construcción y Verificación del Informe:**
+3. **Construcción y verificación rigurosa del informe:**
    ```bash
    python informe_final/construir_informe.py
    python informe_final/verificar_informe.py
    ```
-
-7. **Conversión del Informe a PDF / Word con Pandoc:**
-   Para exportar `informe.md` a formatos de publicación, ejecute:
+4. **Ejecución del Dashboard:**
    ```bash
-   # Generar documento PDF con motor LaTeX
-   pandoc informe_final/informe.md -o informe_final/informe.pdf --pdf-engine=xelatex -V geometry:margin=1in
-
-   # Generar documento Word (DOCX)
-   pandoc informe_final/informe.md -o informe_final/informe.docx
+   streamlit run dashboard/app.py
    ```
-
-### Tiempos de Cómputo Medidos
-- **Por corrida individual (30 000 episodios):** Q-Learning: $499.9 \pm 21.2$ s; SARSA: $1299.5 \pm 78.7$ s; Monte Carlo: $555.8 \pm 12.6$ s; TD(0): $125.7 \pm 0.9$ s.
-- **Tiempos puros de simulación sin evaluación (benchmarking):** Q-Learning: 33.4 s; SARSA: 33.6 s; Monte Carlo: 122.9 s; TD(0): 18.9 s.
-- **Tiempo total del lote paralelo oficial de 40 corridas (9 procesos CPU):** 47 minutos y 53 segundos ($\approx 2873.0$ s de tiempo de pared, equivalente a 24810.0 s de tiempo de CPU acumulado). La cifra preliminar de 12 minutos y 38 segundos ($\approx 758.0$ s) provino de una corrida preliminar de calibración y benchmarking en un subconjunto de procesos antes del lanzamiento del lote completo oficial.
 
 ---
 
-## 13. Anexos
+## 13. Anexo de Incidentes y Correcciones Técnicas
 
-### Historial de Tags Git del Proyecto
-- `piloto-v1`: Primera versión del protocolo preliminar en tableros 5x5 y 7x7.
-- `oficial-v1`: Congelación de hiperparámetros y calendario de exploración B para las corridas oficiales.
-- `oficial-v2`: Hash estándar canónico y configuración definitiva del entorno sin nivel difícil.
-- `oficial-v3`: Tag sobre el commit canónico que ejecutó las 40 corridas oficiales completas en `resultados/nivel0/`.
-- `oficial-v3-analisis`: Fase 6 completada, conciliación de análisis, contrastes de hipótesis y notebook interactivo.
-- `informe-final-v1`: Fase 10, informe académico final exhaustivo con generación y auditoría automatizada de cifras.
+A lo largo del proyecto se identificaron, auditaron y corrigieron con transparencia los siguientes incidentes técnicos:
 
-### Historial de Incidentes y Correcciones Técnicas
-Durante el desarrollo del proyecto se detectaron y corrigieron rigurosamente los siguientes incidentes técnicos:
-1. **Verificación de hash en `config.json`:** Se identificó que las corridas seed0 y seed1 de Q-Learning y SARSA carecían de algunos campos serializados en su `config.json`. Se actualizó el verificador para validar de forma exhaustiva el campo `hash_sha256` dentro de cada archivo, garantizando la consistencia canónica `3585d2474778...`.
-2. **Métricas en entrenamiento vs. evaluación de Monte Carlo:** Se aclaró la aparente discrepancia entre el 84.2% de tasa de salida en entrenamiento y el 100% en evaluación greedy. Se determinó que se trataba de dos regímenes distintos: el primero sujeto a exploración $\varepsilon = 0.05$ y el segundo a política codiciosa pura ($\varepsilon = 0$).
-3. **Cálculo del Intervalo de Confianza de $V^*(s_0)$:** Se corrigió un error conceptual en el cálculo del error estándar en fases iniciales ($SE = 0.079$), reemplazándolo por el error estándar combinado pooled ($SE = 0.002506$) derivado de las 300.000 partidas independientes.
-4. **Desglose de concordancia espacial (Figura 7):** Se aclaró la aparente contradicción entre la concordancia espacial del 46.2% (calculada sobre los 24010 estados teóricos) y la concordancia superior al 60% (calculada sobre la distribución de soporte de visitas reales).
-5. **Diagnóstico de sesgo en $s_0$:** Se reformuló la hipótesis de sobreestimación al comprobar que ambos algoritmos subestiman $V^*(s_0)$ en magnitudes de $-5.82$ y $-10.31$ respectivamente.
-6. **Veredicto SARSA vs. Q-Learning:** Se formalizó la calificación de "ventaja robusta, mecanismo no demostrado", descartando afirmaciones causales no sostenidas por correlaciones estadísticas firmes.
-7. **Reconciliación en experimento $\varepsilon = 0.01$:** Se reconcilió la cifra de suboptimalidad de 6.03 (correspondiente al promedio de las primeras 9 semillas) con el promedio final de las 10 semillas (6.42).
-8. **Corrección en generación de GIFs:** Se solucionó el error de cuantización RGBA en Pillow mediante conversión previa a modo RGB con cuantización de corte mediano (MEDIANCUT) y se eliminaron glifos no ASCII incompatibles con fuentes básicas del sistema.
-9. **Conciliación del tiempo de reproducción oficial:** Se corrigió formalmente el tiempo total de reproducción del lote oficial de 40 corridas a 2873.0 s (47.9 min de tiempo de pared), documentando que los 758.0 s procedían de la calibración piloto preliminar.
+1. **Corrección de Cifras Erróneas Preliminares:**
+   - **Costo de la acción de giro:** Se rectificó la mención preliminar errónea de -5.0 puntos (confundida con el costo de túnel), estableciéndose el valor canónico exacto de **-3.0** puntos derivado de `reglas.yaml`.
+   - **Recompensas preliminares:** Se corrigieron referencias numéricas preliminares no normalizadas (+70.9 y +79.0), sustituyéndolas por las métricas consolidadas generadas por `generar_cifras.py`.
+   - **Probabilidad de movimiento aleatorio del gato:** Se corrigió en el informe y en la documentación técnica la cifra preliminar errónea de 0.10, ratificando el parámetro canónico real de **0.58** (58% aleatorio uniforme, 42% BFS óptimo).
+2. **Gestión de Tags Git y Referencias Inmutables:**
+   - Se registró que el tag `oficial-v4` fue desplazado involuntariamente entre los commits `e5164af` y `6d76ca8`. Para garantizar la inmutabilidad y trazabilidad histórica, se consolidaron las referencias inmutables `oficial-v4a` y `oficial-v4b`.
+   - Se aclaró que el tag `oficial-v3` correspondió a pruebas piloto preliminares de la batería de scripts de entrenamiento.
+3. **Incidente del Vector de Política sin Máscara en Snapshots:**
+   - Se descubrió que el vector `"politica"` serializado en los archivos `snapshots.json` históricos almacenaba $\arg\max_{a \in \{0..|\mathcal{A}|-1\}} Q(s, a)$ sin filtrar `acciones_validas(s)`. En estados no visitados o con $Q \le 0$, el agente seleccionaba la acción por defecto $a=0$ (ARRIBA), colisionando contra paredes o bordes.
+   - En Nivel 1, este fenómeno afectaba al **68.36%** de los estados visitados.
+   - Se auditó el código de evaluación y se confirmó que el runner oficial (`experimentos/runner.py`) utilizó siempre la política con máscara válida ($\pi_{\text{mask}}$). Asimismo, se actualizó `metricas/registro.py` para almacenar la política con máscara en todos los snapshots futuros.
+4. **Política Aleatoria Sin Máscara vs. Con Máscara:**
+   - Una política puramente aleatoria que selecciona acciones equiprobables sin verificar validez física exhibe una tasa de éxito de solo **0.83%**, debido a colisiones sistemáticas contra paredes y bordes.
+   - Por el contrario, una política aleatoria uniforme restringida estrictamente a las acciones válidas en cada estado alcanza una tasa de salida del **4.22%**.
 
-### Tabla Completa de las 40 Corridas Oficiales
-A continuación se presenta la tabla exhaustiva con los resultados de las 40 ejecuciones registradas en `resultados/nivel0/`:
+### Tabla Completa de las 40 Corridas Oficiales en Nivel 0 (30k)
+A continuación se detalla el volcado corrida por corrida de las 40 ejecuciones oficiales registradas en `resultados/nivel0/`:
 
 | Algoritmo | Semilla | Tasa Salida Greedy (%) | Recompensa Media | Subopt $V^*(s_0)$ | Capturas Últ 1k Entreno | Capturas Totales Entreno | Ep 90% Sostenido | Ep Subopt $< 5$ | RMSE $V$ Pond | Tiempo (s) |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -459,4 +433,4 @@ A continuación se presenta la tabla exhaustiva con los resultados de las 40 eje
 | TD(0) | seed9 | N/A | N/A | N/A | 966 | 28701 | N/A | No alcanzado | 5.2199 | 124.0 |
 
 ---
-*Fin del Informe Técnico Oficial - Proyecto de Aprendizaje por Refuerzo (Fase 10).*
+*Fin del Informe Técnico Oficial - Fase 10 v3.*

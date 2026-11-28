@@ -1,0 +1,4 @@
+Nivel,Perfil,Estados,Acciones,s0 (Idx),V*(s0),Tiempo DP (s)
+Nivel 0,default,24010,5,120,37.976926,2.0
+Nivel 1,nivel1,48020,9,241,42.632712,102.8
+Nivel 2,nivel2,96040,13,483,46.045512,334.4

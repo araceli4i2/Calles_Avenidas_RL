@@ -262,12 +262,13 @@ def generar_figura_4(env):
     fig, axes = plt.subplots(len(snaps_hitos), 4, figsize=(16, 18))
     gato_pos = (1, 5) # inicio gato oficial
 
+    validas_por_estado = [env.acciones_validas(s) for s in range(env.num_estados)]
     for i_row, ep_str in enumerate(snaps_hitos):
         ruta_snap = RUTA_NIVEL0 / algo_rep / f"seed{semilla_rep}" / "snapshots" / f"snapshot_ep{ep_str}.npz"
         data_s = np.load(ruta_snap)
         Q = data_s["Q"]
-        pol = data_s["politica"]
-        V = np.max(Q, axis=1)
+        # Valor de estado V(s) con máscara de acciones válidas
+        V = np.array([np.max(Q[s, validas_por_estado[s]]) if validas_por_estado[s] else 0.0 for s in range(env.num_estados)])
 
         # 4 cuadrantes: (Mapa A, cd=0), (Mapa A, cd=4), (Mapa B, cd=0), (Mapa B, cd=4)
         configuraciones = [
@@ -306,12 +307,19 @@ def generar_figura_4(env):
 
     ruta_out = RUTA_FIGURAS / "fig4_snapshots_politica_valor.png"
     plt.savefig(ruta_out, dpi=300, bbox_inches="tight")
+    plt.savefig(Path("informe_final/figuras") / "fig4_snapshots_politica_valor.png", dpi=300, bbox_inches="tight")
     plt.close()
     print(f"  -> Guardada en {ruta_out}")
 
 def generar_figura_5():
-    """Fig 5: Estados cuya acción greedy cambió entre snapshots consecutivos."""
-    print("Generando Figura 5: Estabilidad de política (cambios acción greedy)...")
+    """Fig 5: Estados cuya acción greedy cambió entre snapshots consecutivos (con máscara)."""
+    print("Generando Figura 5: Estabilidad de política (cambios acción greedy con máscara)...")
+    from config import cargar_config
+    from entornos.calles_avenidas import CallesAvenidasEnv
+    cfg = cargar_config("reglas.yaml")
+    env = CallesAvenidasEnv(config=cfg)
+    validas_por_estado = [env.acciones_validas(s) for s in range(env.num_estados)]
+
     pares_snapshots = [
         ("1", "10", "1→10"),
         ("10", "100", "10→100"),
@@ -331,10 +339,14 @@ def generar_figura_5():
         for s in range(10):
             dir_s = RUTA_NIVEL0 / algo / f"seed{s}" / "snapshots"
             for i_p, (s_prev, s_act, _) in enumerate(pares_snapshots):
+                f_prev = dir_s / f"snapshot_ep{s_prev}.npz"
                 f_act = dir_s / f"snapshot_ep{s_act}.npz"
-                data_act = np.load(f_act)
-                # cambios_accion_greedy registrado en el snapshot
-                cambios_mat[s, i_p] = int(data_act["cambios_accion_greedy"])
+                Q_prev = np.load(f_prev)["Q"]
+                Q_act = np.load(f_act)["Q"]
+                
+                pi_prev = np.array([validas_por_estado[i][int(np.argmax(Q_prev[i, validas_por_estado[i]]))] if validas_por_estado[i] else 0 for i in range(env.num_estados)])
+                pi_act = np.array([validas_por_estado[i][int(np.argmax(Q_act[i, validas_por_estado[i]]))] if validas_por_estado[i] else 0 for i in range(env.num_estados)])
+                cambios_mat[s, i_p] = int(np.count_nonzero(pi_prev != pi_act))
 
         media = np.mean(cambios_mat, axis=0)
         std = np.std(cambios_mat, axis=0, ddof=1)
@@ -349,7 +361,7 @@ def generar_figura_5():
             alpha=0.9,
         )
 
-    ax.set_title("Convergencia y Estabilidad: Cambios de Acción Greedy entre Snapshots Consecutivos", fontweight="bold")
+    ax.set_title("Convergencia y Estabilidad: Cambios de Acción Greedy entre Snapshots Consecutivos (con Máscara)", fontweight="bold")
     ax.set_xlabel("Intervalo de Snapshots Evaluados")
     ax.set_ylabel("Número de Estados con Cambio de Acción (sobre 24.010)")
     ax.set_xticks(x_indices)
@@ -358,6 +370,7 @@ def generar_figura_5():
     plt.tight_layout()
     ruta_out = RUTA_FIGURAS / "fig5_cambios_accion_greedy.png"
     plt.savefig(ruta_out, dpi=300)
+    plt.savefig(Path("informe_final/figuras") / "fig5_cambios_accion_greedy.png", dpi=300)
     plt.close()
     print(f"  -> Guardada en {ruta_out}")
 
@@ -466,10 +479,12 @@ def generar_figura_7(env, pol_opt, Q_opt):
         concordancia_casilla = np.zeros((7, 7))
         conc_pond_semillas = []
         casi_eq_semillas = []
+        validas_por_estado = [env.acciones_validas(st) for st in range(num_estados)]
 
         for s in range(10):
             p_snap = RUTA_NIVEL0 / algo / f"seed{s}" / "snapshots" / "snapshot_epfinal.npz"
-            pol_agente = np.load(p_snap)["politica"]
+            Q_s = np.load(p_snap)["Q"]
+            pol_agente = np.array([validas_por_estado[st][int(np.argmax(Q_s[st, validas_por_estado[st]]))] if validas_por_estado[st] else 0 for st in range(num_estados)])
             visitas = np.load(RUTA_NIVEL0 / algo / f"seed{s}" / "visitas.npy")
             
             # Concordancia espacial por casilla (rm, cm)
@@ -502,9 +517,10 @@ def generar_figura_7(env, pol_opt, Q_opt):
         
         m_pond = np.mean(conc_pond_semillas) * 100.0
         m_casi = np.mean(casi_eq_semillas) * 100.0
-        cobertura_dict = {"qlearning": 19.4, "sarsa": 19.5, "montecarlo": 46.3}
+        coberturas = [np.mean(np.load(RUTA_NIVEL0 / algo / f"seed{s}" / "visitas.npy") > 0) * 100.0 for s in range(10)]
+        cob_media = np.mean(coberturas)
         ax.set_title(
-            f"{NOMBRES_ALGO[algo]} (Cobertura: {cobertura_dict[algo]}%)\n"
+            f"{NOMBRES_ALGO[algo]} (Visitados: {cob_media:.1f}%)\n"
             f"Conc. Ponderada: {m_pond:.1f}% | $\\Delta Q^* < 1$: {m_casi:.1f}%",
             fontweight="bold", fontsize=10.5
         )
@@ -518,12 +534,11 @@ def generar_figura_7(env, pol_opt, Q_opt):
     fig.subplots_adjust(right=0.90, wspace=0.25)
     cbar_ax = fig.add_axes([0.92, 0.18, 0.02, 0.65])
     fig.colorbar(im, cax=cbar_ax, label=r"Concordancia con $\pi^*$ (%)")
-    fig.suptitle(r"Concordancia Espacial y Ponderada de la Política Greedy Final frente a $\pi^*$ de DP", fontsize=13, fontweight="bold", y=0.99)
+    fig.suptitle(r"Concordancia Espacial y Ponderada de la Política Greedy Final ($\pi_{mask}$) frente a $\pi^*$ de DP", fontsize=13, fontweight="bold", y=0.99)
 
     ruta_out = RUTA_FIGURAS / "fig7_discrepancia_politica_vs_dp.png"
     plt.savefig(ruta_out, dpi=300, bbox_inches="tight")
-    plt.close()
-    print(f"  -> Guardada en {ruta_out}")
+    plt.savefig(Path("informe_final/figuras") / "fig7_discrepancia_politica_vs_dp.png", dpi=300, bbox_inches="tight")
     plt.close()
     print(f"  -> Guardada en {ruta_out}")
 

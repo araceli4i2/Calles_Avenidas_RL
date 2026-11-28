@@ -645,6 +645,81 @@ A partir de los resultados empíricos concluyentes del mini-piloto en Nivel 1 (d
    - `num_episodios`: `60000`.
    - `tag`: `"oficial-v4"`.
 
+### 18.2 Trazabilidad de Tags de Ejecución e Incidente Histórico (oficial-v4a, oficial-v4b y oficial-v3)
+1. **Incidente de Trazabilidad y Desplazamiento del Tag `oficial-v4` (Fase 7C)**:
+   - **Desplazamiento del Tag**: El tag `oficial-v4` **sí se movió** en el historial de Git: se creó inicialmente sobre el commit preliminar `e5164af` y posteriormente se desplazó a `6d76ca8` tras incorporar la corrección del verificador de integridad de líneas.
+   - **Ejecución Oficial**: Ninguna de las 80 corridas oficiales se ejecutó en `6d76ca8` ni en `e5164af`. Tanto el lote oficial de **Nivel 1** (60k) como el lote simétrico de **Nivel 0** (60k) fueron ejecutados efectiva y enteramente sobre el commit intermedio **`072cdc5`** (el cual introdujo la limpieza de archivos `metricas.csv` remanentes al relanzar con `forzar=True`).
+   - **Referencias Válidas e Inmutables**: Para garantizar una reproducibilidad forense estricta sin ambigüedades derivadas del movimiento de `oficial-v4`, se establecen como referencias canónicas definitivas los tags anotados:
+     - **`oficial-v4a`**: Apunta a `072cdc5` y certifica la ejecución del lote oficial de **Nivel 1 (60.000 episodios)** en `resultados/nivel1/`.
+     - **`oficial-v4b`**: Apunta a `072cdc5` y certifica la ejecución del lote simétrico de **Nivel 0 (60.000 episodios)** en `resultados/nivel0_60k/`.
+     - El tag `oficial-v4` quedó posicionado en `6d76ca8`, conteniendo el script verificador corregido.
+     - Se verificó formalmente mediante `git diff` que `experimentos/runner.py` entre `e5164af` y `072cdc5` únicamente agregó el borrado preventivo (`unlink`) de `metricas.csv`, sin alterar en absoluto la dinámica de entrenamiento ni las evaluaciones.
+
+2. **Aclaración Histórica sobre el Tag `oficial-v3` (Fase 6 vs Fase 7)**:
+   - **Contenido del Commit `oficial-v3` (`52f1c39`)**: En el instante en que se creó el tag `oficial-v3`, únicamente se encontraban versionadas en Git cuatro corridas breves de prueba técnica (*smoke tests* preliminares de 40 episodios correspondientes a las semillas 0 y 1 de Q-Learning y SARSA). Esto se realizó como paso previo de validación técnica antes de delegar las 40 corridas de 30.000 episodios al proceso de ejecución en segundo plano.
+   - **Consolidación Canónica de las 40 Corridas de Nivel 0**: Las 40 corridas oficiales completas de 30.000 episodios (4 algoritmos $\times$ 10 semillas) finalizaron en segundo plano y fueron consolidadas y congeladas formalmente en Git en el commit `1265892` bajo el tag **`piloto-nivel1-v1`**.
+   - **Integridad Absoluta de `resultados/nivel0/`**: La comparación directa entre el commit `1265892` y el árbol de trabajo actual (`git diff piloto-nivel1-v1..HEAD -- resultados/nivel0`) arroja **cero diferencias** (salida estrictamente vacía en los 681 archivos). Todas las 40 corridas de Nivel 0 a 30k episodios en el directorio `resultados/nivel0/` son **100 % idénticas byte a byte** a su versión canónica original congelada.
+
+## 19. Decisiones de Diseño y Verificación de Fase 8 (Dashboard y Visor 3D)
+
+### 19.1 Arquitectura del Dashboard de Resultados (Fase 8A)
+1. **Separación Estricta Lectura vs Entrenamiento**:
+   - `dashboard/app.py` y `dashboard/datos.py` operan como clientes de visualización exclusivamente de lectura. No importan submódulos de `agentes/` ni rutinas de entrenamiento (`runner.py` / `entrenar.py`).
+   - Todos los datos se cargan desde disco y se cachean en memoria con `@st.cache_data`.
+2. **Consistencia de Cifras y Tablas**:
+   - Toda la información tabular de resumen (medianas, rangos, medias $\pm$ desv, fracción de semillas con $\text{subopt} < 2$) se genera dinámicamente mediante scripts a partir de los archivos crudos `evaluaciones.csv` y `metricas.csv`, garantizando paridad exacta con `informe_final/tablas` y `volcar_comparativa_niveles.py`.
+3. **Pestaña Snapshots**:
+   - Representa estados $(r_m, c_m, r_g, c_g, \text{mapa}, \text{cooldown}, \text{cargas})$. En Nivel 1, la visualización fija las cargas de túnel en su valor inicial nominal ($cargas=1$) para explorar el mapa de políticas y valores $V(s)$.
+
+### 19.2 Visor 3D Three.js y Reproducción de Replays (Fase 8B)
+1. **Autonomía Offline Estricta**:
+   - Las librerías Three.js r128 (`three.min.js`, 603.445 bytes) y `OrbitControls.js` (26.375 bytes) se hospedan localmente en `dashboard/vendor/` y se inyectan directamente en el bloque HTML generado.
+   - El componente HTML no realiza llamadas externas a CDN ni contiene etiquetas con URLs `http` o `https`.
+2. **Transformación Geométrica de Coordenadas y Orientación**:
+   - Las coordenadas de cuadrícula $(r, c) \in [0, 6] \times [0, 6]$ se mapean al espacio tridimensional de la escena como:
+     $$x = c - 3.0, \quad z = r - 3.0, \quad y = y_{\text{objeto}}$$
+   - En la cámara cenital fija (`cameraCenital`: posición $(0, 14.5, 0.001)$, vector `up` $(0, 0, -1)$ mirando hacia $-Z$):
+     - La casilla de inicio $(r=0, c=0)$ se ubica en $(x=-3.0, z=-3.0)$ $\rightarrow$ **arriba a la izquierda**.
+     - La casilla de salida $(r=6, c=6)$ se ubica en $(x=3.0, z=3.0)$ $\rightarrow$ **abajo a la derecha**.
+3. **Animación y HUD**:
+   - Transición de muros móviles entre Mapa A y Mapa B interpolada en $0.5\,\text{s}$.
+   - Animación de uso de túnel con anillo de energía cian, efecto de desfase/opacidad y distintivo visual en pantalla.
+   - Replays de episodios preliminares (episodio 1 y 100) etiquetados explícitamente como "política casi sin entrenar".
+   - Rótulo permanente de advertencia epistémica: *"Ilustración de una partida, no evidencia estadística"*.
+
+### 19.3 Módulo Interactivo y Partida Humano vs Agente 'Jugar tú' (Fase 8C)
+1. **Delegación Estricta de Reglas en Python (`CallesAvenidasEnv`)**:
+   - El juego interactivo corre íntegramente gobernado por la instancia de `CallesAvenidasEnv` persistida en `st.session_state.juego_env` (con perfil `'nivel0'` o `'nivel1'` según el escenario activo).
+   - El entorno opera con los parámetros oficiales canónicos: `prob_movimiento_aleatorio = 0.58` ($58\,\%$ de estocasticidad uniforme), `mueve_cada = 1` (movimiento del gato en cada paso) e `inicio_gato = (1, 5)` para ambos niveles.
+   - Ninguna regla del juego, transición ni estocasticidad del gato reside en JavaScript; Three.js opera exclusivamente como visor reactivo de la trayectoria devuelta por el entorno.
+2. **Tratamiento de Acciones Inválidas**:
+   - Antes de cada transición, se evalúa `env.acciones_validas(env.estado_actual)`.
+   - Si el usuario invoca una acción inválida (choque con muro o borde, giro con cooldown $>0$ o túnel sin cargas/muro), la interfaz deshabilita el botón o intercepta la llamada, emite un aviso descriptivo y **no invoca `env.step()`**, garantizando que el estado del ratón, del gato, los pasos y la recompensa permanezcan $100\,\%$ inalterados.
+3. **Reinicio Determinista y Limpieza de Estado**:
+   - El selector de semilla (`semilla_env`) y el botón de reinicio ejecutan `env.reset(seed=semilla_env)`.
+   - Se restablecen a valores canónicos iniciales: `mapa = 0` (Mapa A), `cooldown = 0`, `cargas_tunel = 1` (en nivel 1), $r_m = (0,0)$, $r_g = (1,5)$, `trayectoria = []` y `recompensa_acum = 0.0`, eliminando cualquier remanente de partidas previas.
+4. **Comparación Homogénea Humano vs Agente Greedy y Carácter Epistémico**:
+   - Al concluir la partida del usuario (victoria, captura o truncado), se simula de manera inmediata y determinista la política greedy del agente seleccionado en disco (`snapshot_epfinal.npz`) empleando exactamente la **misma semilla de entorno**.
+   - Se contrastan directamente en métricas lado a lado y en la tabla de partidas de la sesión: pasos, giros, túneles, recompensa acumulada y desenlace final.
+   - **Limitación Epistémica Fundamental (Partida Individual vs Evidencia Estadística)**: La comparación entre el usuario y el agente en la pestaña 'Jugar tú' representa estrictamente una **ilustración cualitativa de una partida individual concreta**, y **no constituye en ningún caso evidencia estadística**. Una partida puntual está sujeta a la realización estocástica específica del gato y a una trayectoria particular; la validez empírica del aprendizaje se apoya únicamente en las evaluaciones sistemáticas multi-semilla (10 semillas $\times$ 100 partidas) y contrastes formales de hipótesis (Mann-Whitney, Bonferroni, Cliff's delta) presentados en las pestañas analíticas del dashboard y en el informe final.
+
+### 19.4 Corrección de Costo de Giro (-3) e Incidente de Política en Snapshots sin Máscara
+1. **Costo Canónico de la Acción de Giro**:
+   - Se ratifica de forma estricta que según `reglas.yaml` (`giro.costo: -3`), el costo de la acción de giro de paredes ($A \leftrightarrow B$) es **$-3,0$** (y no $-5,0$). Se subsana cualquier mención errónea en explicaciones o transcripciones previas.
+
+2. **Incidente: Serialización de Política sin Máscara en Snapshots**:
+   - **Diagnóstico del Incidente**: En `metricas/registro.py`, la función `guardar_snapshot()` almacenaba el vector `"politica"` utilizando `np.argmax(tabla_q, axis=1)` sin aplicar la máscara de acciones válidas del entorno en cada estado.
+   - **Mecanismo de Distorsión**: Dado que los valores iniciales son $Q(s, a) = 0.0$ y el entorno penaliza los pasos con recompensas negativas ($-1,0$ por paso normal, $-3,0$ por giro, $-100,0$ por captura), todas las acciones exploradas adquieren valores estrictamente negativos ($Q < 0$). En aquellos estados donde una acción inválida (por ejemplo, avanzar contra un muro exterior) no fue ejecutada, su valor se mantiene en $0.0$. Por consiguiente, un $\arg\max$ ingenuo selecciona la acción inválida porque $0.0 > Q_{\text{negativo}}$, provocando que en Nivel 1 el $68,36\,\%$ de los estados visitados registraran una acción ilegal en el vector crudo `"politica"`.
+   - **Aislamiento del Impacto en el Informe**: Se comprobó que `entrenar/runner.py` (líneas 199 y 222-225) evaluó la suboptimidad y políticas empleando `agente.obtener_politica()`, método que implementa de forma nativa el filtrado sobre `acciones_validas(s)`. Por tanto, las evaluaciones oficiales de suboptimidad ($V^{\pi}(s_0)$, `subopt_v_s0`), tasas de salida y capturas reportadas a lo largo del proyecto son $100\,\%$ válidas.
+   - **Mitigación y Acciones Correctivas**:
+     - *Inmutabilidad de datos históricos*: Los archivos `.npz` ya serializados no fueron alterados para mantener trazabilidad forense.
+     - *Actualización de código*: Se modificó `metricas/registro.py` para calcular y almacenar la política con máscara sobre acciones válidas en nuevos snapshots, admitiendo también el paso directo de `politica=agente.obtener_politica()`.
+     - *Consumo en Dashboard y Figuras*: Se actualizaron `dashboard/jugar.py` y `dashboard/datos.py` para calcular $\pi_{\text{mask}}(s) = \arg\max_{a \in \text{validas}(s)} Q(s, a)$ a partir de la matriz `Q`. Asimismo, se regeneraron las Figuras 4, 5 y 7 de `informe_final/figuras/` y `informe/figuras/` empleando $\pi_{\text{mask}}$ y $V_{\text{mask}}$.
+     - *Independencia de las estadísticas de juego*: Se demostró empíricamente que en las partidas greedy simuladas (1.000 partidas por semilla para 10 semillas), el agente transita exclusivamente por estados donde la acción óptima coincide de forma idéntica entre el vector crudo y la política con máscara (0 diferencias en 16.342 pasos de Q-Learning y 0 diferencias en 15.569 pasos de SARSA), confirmando que las tablas de evidencia de giros son completamente independientes de la anomalía del vector sin máscara.
+
+
+
+
 
 
 

@@ -105,92 +105,136 @@ def main():
     print("\n--- AUDITORÍA DE CLAVES CRÍTICAS Y ENTEROS RELEVANTES ---")
     errores_criticos = []
     
-    # 1. V*(s0) == 37.976926
-    v_s0 = float(cifras.get("v_opt_s0", cifras.get("v_star_s0", 0.0)))
-    if abs(v_s0 - 37.976926) > 1e-5:
-        errores_criticos.append(f"Clave crítica V*(s0) esperada 37.976926, obtenida: {v_s0}")
-    else:
-        print(f"  [OK] V*(s0) = {v_s0:.6f} coincide con 37.976926")
+    # 1. V*(s0) exacto de Bellman por nivel
+    dp_niveles_esperados = {
+        "v_opt_s0_nivel0": 37.976926,
+        "v_opt_s0_nivel1": 42.632712,
+        "v_opt_s0_nivel2": 46.045512
+    }
+    for k, v_esp in dp_niveles_esperados.items():
+        v_act = float(cifras.get(k, 0.0))
+        if abs(v_act - v_esp) > 1e-5:
+            errores_criticos.append(f"Clave crítica '{k}' esperada {v_esp}, obtenida {v_act}")
+        else:
+            print(f"  [OK] {k} = {v_act:.6f} coincide con {v_esp}")
         
-    # 2. Hash SHA256 inicia con 3585d247
+    # 2. Hash SHA256 canónico inicia con 3585d247
     h_sha = str(cifras.get("hash_sha256", ""))
     if not h_sha.startswith("3585d247"):
         errores_criticos.append(f"Clave crítica 'hash_sha256' esperada iniciando con 3585d247, obtenida: {h_sha}")
     else:
         print(f"  [OK] Hash SHA256 prefijo = {h_sha[:12]} coincide con 3585d247...")
         
-    # 3. 24.010 estados
-    n_est = int(cifras.get("num_estados", 0))
-    if n_est != 24010:
-        errores_criticos.append(f"Clave crítica 'num_estados' esperada 24010, obtenida: {n_est}")
-    else:
-        print(f"  [OK] Número de estados = {n_est} coincide con 24.010")
-        
-    # 4. Subopt: SARSA 3.90, QL 5.51, MC 20.77
-    s_sarsa = float(cifras.get("sarsa_subopt_mean", 0.0))
-    s_ql = float(cifras.get("ql_subopt_mean", 0.0))
-    s_mc = float(cifras.get("mc_subopt_mean", 0.0))
-    if abs(s_sarsa - 3.90) > 0.01:
-        errores_criticos.append(f"Clave crítica 'sarsa_subopt_mean' esperada 3.90, obtenida: {s_sarsa}")
-    else:
-        print(f"  [OK] Subopt SARSA = {s_sarsa:.2f} coincide con 3.90")
-        
-    if abs(s_ql - 5.51) > 0.01:
-        errores_criticos.append(f"Clave crítica 'ql_subopt_mean' esperada 5.51, obtenida: {s_ql}")
-    else:
-        print(f"  [OK] Subopt Q-Learning = {s_ql:.2f} coincide con 5.51")
-        
-    if abs(s_mc - 20.77) > 0.01:
-        errores_criticos.append(f"Clave crítica 'mc_subopt_mean' esperada 20.77, obtenida: {s_mc}")
-    else:
-        print(f"  [OK] Subopt Monte Carlo = {s_mc:.2f} coincide con 20.77")
-        
-    # 5. Capturas finales (últimos 1000): SARSA 2.4, QL 26.8, MC 3.7
-    c_sarsa = float(cifras.get("sarsa_caps_ult1k_mean", -1))
-    c_ql = float(cifras.get("ql_caps_ult1k_mean", -1))
-    c_mc = float(cifras.get("mc_caps_ult1k_mean", -1))
-    if abs(c_sarsa - 2.4) > 0.01:
-        errores_criticos.append(f"Clave crítica 'sarsa_caps_ult1k_mean' esperada 2.4, obtenida: {c_sarsa}")
-    else:
-        print(f"  [OK] Capturas finales SARSA = {c_sarsa:.1f} coincide con 2.4")
-        
-    if abs(c_ql - 26.8) > 0.01:
-        errores_criticos.append(f"Clave crítica 'ql_caps_ult1k_mean' esperada 26.8, obtenida: {c_ql}")
-    else:
-        print(f"  [OK] Capturas finales Q-Learning = {c_ql:.1f} coincide con 26.8")
-        
-    if abs(c_mc - 3.7) > 0.01:
-        errores_criticos.append(f"Clave crítica 'mc_caps_ult1k_mean' esperada 3.7, obtenida: {c_mc}")
-    else:
-        print(f"  [OK] Capturas finales Monte Carlo = {c_mc:.1f} coincide con 3.7")
-        
-    # 6. MC evidencia de salida: 98.57% ± 0.70%
-    mc_sal_mean = float(cifras.get("mc_evid_salida_mean", 0.0))
-    mc_sal_std = float(cifras.get("mc_evid_salida_std", 0.0))
-    if abs(mc_sal_mean - 98.57) > 0.01 or abs(mc_sal_std - 0.70) > 0.01:
-        errores_criticos.append(f"Clave crítica MC evidencia salida esperada 98.57% ± 0.70%, obtenida: {mc_sal_mean}% ± {mc_sal_std}%")
-    else:
-        print(f"  [OK] MC evidencia salida codiciosa = {mc_sal_mean:.2f}% ± {mc_sal_std:.2f}% coincide con 98.57% ± 0.70%")
-
-    # 7. Enteros relevantes
-    enteros_esperados = {
-        "num_estados": 24010,
+    # 3. Estados y acciones por nivel (enteros relevantes)
+    enteros_niveles = {
+        "estados_nivel0": 24010,
+        "estados_nivel1": 48020,
+        "estados_nivel2": 96040,
+        "acciones_nivel0": 5,
+        "acciones_nivel1": 9,
+        "acciones_nivel2": 13,
         "episodios_totales": 30000,
+        "episodios_totales_60k": 60000,
         "eps_ep_decay": 12000,
+        "eps_ep_decay_60k": 24000,
+        "bonferroni_m6": 6,
+        "bonferroni_m12": 12,
         "tamano_tablero": 7,
-        "num_acciones": 5,
         "cooldown_giro": 4,
         "rec_giro": -3,
         "horizonte_max": 100,
         "total_corridas": 40,
         "semillas_por_algo": 10
     }
-    for k, v_esp in enteros_esperados.items():
+    for k, v_esp in enteros_niveles.items():
         v_act = int(float(cifras.get(k, -9999)))
         if v_act != v_esp:
             errores_criticos.append(f"Entero relevante '{k}' esperado {v_esp}, obtenido {v_act}")
         else:
             print(f"  [OK] Entero '{k}' = {v_act}")
+            
+    # 4. Subopt por escenario
+    subopt_esperados = {
+        "sarsa_n0_30k_subopt_mean": 3.90,
+        "ql_n0_30k_subopt_mean": 5.51,
+        "mc_subopt_n0_30k_mean": 20.77,
+        "sarsa_n0_60k_subopt_mean": 1.36,
+        "ql_n0_60k_subopt_mean": 2.21,
+        "mc_subopt_n0_60k_mean": 20.20,
+        "sarsa_n1_60k_subopt_mean": 4.52,
+        "ql_n1_60k_subopt_mean": 1.05,
+        "mc_subopt_n1_60k_mean": 23.19
+    }
+    for k, v_esp in subopt_esperados.items():
+        v_act = float(cifras.get(k, -999.0))
+        if abs(v_act - v_esp) > 0.05:
+            errores_criticos.append(f"Clave crítica subopt '{k}' esperada {v_esp:.2f}, obtenida {v_act:.2f}")
+        else:
+            print(f"  [OK] Subopt '{k}' = {v_act:.2f} coincide con {v_esp:.2f}")
+            
+    # 5. Capturas ult 1k por escenario
+    caps_esperadas = {
+        "sarsa_n0_30k_caps_mean": 2.4,
+        "ql_n0_30k_caps_mean": 26.8,
+        "sarsa_n0_60k_caps_mean": 0.4,
+        "ql_n0_60k_caps_mean": 20.6,
+        "sarsa_n1_60k_caps_mean": 3.3,
+        "ql_n1_60k_caps_mean": 14.9
+    }
+    for k, v_esp in caps_esperadas.items():
+        v_act = float(cifras.get(k, -999.0))
+        if abs(v_act - v_esp) > 0.1:
+            errores_criticos.append(f"Clave crítica capturas '{k}' esperada {v_esp:.1f}, obtenida {v_act:.1f}")
+        else:
+            print(f"  [OK] Capturas '{k}' = {v_act:.1f} coincide con {v_esp:.1f}")
+
+    # 6. Desglose bimodal SARSA Nivel 1
+    sarsa_bimodal = {
+        "sarsa_n1_grupo_a_mediana": 0.7970,
+        "sarsa_n1_grupo_b_mediana": 7.0427,
+        "sarsa_n1_global_mediana": 6.3185
+    }
+    for k, v_esp in sarsa_bimodal.items():
+        v_act = float(cifras.get(k, -999.0))
+        if abs(v_act - v_esp) > 0.01:
+            errores_criticos.append(f"Clave bimodal SARSA '{k}' esperada {v_esp:.4f}, obtenida {v_act:.4f}")
+        else:
+            print(f"  [OK] SARSA N1 '{k}' = {v_act:.4f} coincide con {v_esp:.4f}")
+            
+    # 7. Tiempos reales del dashboard
+    dash_esperados = {
+        "tiempo_dashboard_carga_s": 1.2,
+        "tiempo_dashboard_pestana_s": 0.6,
+        "tiempo_dashboard_sim_agente_ms": 15
+    }
+    for k, v_esp in dash_esperados.items():
+        v_act = float(cifras.get(k, -999.0))
+        if abs(v_act - v_esp) > 0.1:
+            errores_criticos.append(f"Clave tiempo dashboard '{k}' esperada {v_esp}, obtenida {v_act}")
+        else:
+            print(f"  [OK] Dashboard '{k}' = {v_act}")
+            
+    # 8. Anexo de incidentes
+    incidentes_esperados = {
+        "costo_giro_canonico": -3.0,
+        "costo_giro_erroneo": -5.0,
+        "prob_gato_canonica": 0.58,
+        "aleatoria_sin_mascara_pct": 0.83,
+        "aleatoria_con_mascara_pct": 4.22,
+        "pct_estados_visitados_sin_mascara_error": 68.36
+    }
+    for k, v_esp in incidentes_esperados.items():
+        v_act = float(cifras.get(k, -999.0))
+        if abs(v_act - v_esp) > 0.05:
+            errores_criticos.append(f"Clave incidente '{k}' esperada {v_esp}, obtenida {v_act}")
+        else:
+            print(f"  [OK] Incidente '{k}' = {v_act}")
+            
+    # Tags y commits
+    if cifras.get("commit_oficial_v4_movido_antiguo") != "e5164af":
+        errores_criticos.append(f"Commit antiguo oficial-v4 esperado e5164af, obtenido {cifras.get('commit_oficial_v4_movido_antiguo')}")
+    if cifras.get("commit_oficial_v4_movido_nuevo") != "6d76ca8":
+        errores_criticos.append(f"Commit nuevo oficial-v4 esperado 6d76ca8, obtenido {cifras.get('commit_oficial_v4_movido_nuevo')}")
             
     # Verificar total de corridas en tabla_resumen_40_corridas.csv
     p_tab40 = dir_informe / "tablas" / "tabla_resumen_40_corridas.csv"

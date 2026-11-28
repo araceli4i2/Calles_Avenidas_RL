@@ -125,16 +125,43 @@ class RegistroMetricas:
         tabla_q: Optional[np.ndarray] = None,
         tabla_v: Optional[np.ndarray] = None,
         epsilon: float = 0.0,
+        politica: Optional[np.ndarray] = None,
+        entorno: Optional[Any] = None,
     ) -> Dict[str, Any]:
         """
         Guarda un snapshot del agente en .npz y calcula cuántos estados cambiaron su acción greedy.
+        Aplica rigurosamente la máscara sobre acciones válidas (pi_mask) en la política guardada.
         """
         nombre_archivo = f"snapshot_ep{episodio}.npz"
         ruta_snap = self.carpeta_snapshots / nombre_archivo
 
-        # Obtener política greedy actual
-        if tabla_q is not None:
-            politica_actual = np.argmax(tabla_q, axis=1)
+        # Obtener política greedy actual con máscara sobre acciones válidas
+        if politica is not None:
+            politica_actual = np.copy(politica)
+        elif tabla_q is not None:
+            politica_actual = np.zeros(self.num_estados, dtype=np.int32)
+            acciones_validas_lista = None
+            if entorno is not None and hasattr(entorno, "acciones_validas"):
+                acciones_validas_lista = [entorno.acciones_validas(s) for s in range(self.num_estados)]
+            else:
+                try:
+                    from entornos.calles_avenidas import CallesAvenidasEnv
+                    perfil = "nivel1" if self.num_estados == 48020 else "nivel0"
+                    env_aux = CallesAvenidasEnv(perfil=perfil)
+                    acciones_validas_lista = [env_aux.acciones_validas(s) for s in range(self.num_estados)]
+                except Exception:
+                    acciones_validas_lista = None
+
+            if acciones_validas_lista is not None:
+                for s in range(self.num_estados):
+                    val = acciones_validas_lista[s]
+                    if val:
+                        sub_q = tabla_q[s, val]
+                        politica_actual[s] = val[int(np.argmax(sub_q))]
+                    else:
+                        politica_actual[s] = 0
+            else:
+                politica_actual = np.argmax(tabla_q, axis=1)
         elif tabla_v is not None:
             politica_actual = np.zeros(self.num_estados, dtype=np.int32)
         else:
