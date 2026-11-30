@@ -2,3 +2,15 @@ __pycache__/
 *.py[cod]
 *$py.class
 .pytest_cache/
+
+# LaTeX auxiliaries
+*.aux
+*.log
+*.toc
+*.lof
+*.lot
+*.out
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+
