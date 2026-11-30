@@ -29,6 +29,12 @@ import streamlit.components.v1 as components
 # Módulos de datos y visualización 3D
 import dashboard.visor3d as visor3d
 import dashboard.jugar as jugar
+from dashboard.estilos import (
+    inyectar_estilos_profesionales,
+    get_icon,
+    aplicar_tema_plotly,
+    banner_metodologico,
+)
 from dashboard.datos import (
     detectar_escenarios,
     cargar_config_corrida,
@@ -52,24 +58,33 @@ from dashboard.datos import (
 
 # Configuración de página Streamlit
 st.set_page_config(
-    page_title="Calles y Avenidas - RL Dashboard (Fase 8A)",
-    page_icon="🐭",
+    page_title="Calles y Avenidas — Plataforma de Evaluación RL",
     layout="wide",
     initial_sidebar_state="expanded",
 )
+
+# Inyección de tema CSS corporativo/académico
+inyectar_estilos_profesionales()
 
 
 # ==============================================================================
 # SELECTORES GLOBALES (SIDEBAR)
 # ==============================================================================
 
-st.sidebar.title("🐭 Calles y Avenidas")
-st.sidebar.markdown("**Dashboard de Evaluación RL (Fase 8A)**")
+st.sidebar.markdown(
+    f"""
+    <div class="brand-card">
+        <div class="brand-title">{get_icon("compass", 20, "#38BDF8")} CALLES Y AVENIDAS</div>
+        <div class="brand-subtitle">Plataforma Analítica de RL</div>
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
 
 escenarios_disponibles = detectar_escenarios()
 
 if not escenarios_disponibles:
-    st.error("❌ No se encontraron carpetas de resultados (`resultados/nivel0`, `resultados/nivel0_60k`, `resultados/nivel1`).")
+    st.error("No se encontraron carpetas de resultados (`resultados/nivel0`, `resultados/nivel0_60k`, `resultados/nivel1`).")
     st.info("Para generar los resultados oficiales, ejecute en su terminal:\n\n```bash\npython scripts/ejecutar_fase7b.py\n```")
     st.stop()
 
@@ -116,7 +131,7 @@ ruta_corrida_especifica = Path(ruta_escenario) / algo_sel_clave / f"seed{0 if id
 config_corrida = cargar_config_corrida(str(ruta_corrida_especifica))
 
 st.sidebar.markdown("---")
-st.sidebar.markdown("### 📋 Metadatos del Experimento")
+st.sidebar.markdown("### Metadatos del Experimento")
 num_eps_real = config_corrida.get("num_episodios", meta_escenario["num_episodios"])
 hash_sha_real = config_corrida.get("hash_sha256", meta_escenario["hash_sha256"])
 tag_real = config_corrida.get("tag", meta_escenario.get("tag", "N/A"))
@@ -128,7 +143,7 @@ st.sidebar.markdown(f"**Nivel de Entorno:** `{nivel_activo}`")
 
 
 # Título Principal
-st.title(f"📊 Dashboard de Resultados RL: {info_escenario['nombre']}")
+st.title(f"Dashboard de Resultados RL: {info_escenario['nombre']}")
 st.caption(
     f"Algoritmo: **{nombres_algos[algo_sel_clave]}** | "
     f"Configuración: **{semilla_sel}** | "
@@ -137,12 +152,12 @@ st.caption(
 )
 
 pestanas = st.tabs([
-    "📈 1. Evolución",
-    "📸 2. Snapshots",
-    "⚖️ 3. Comparar",
-    "🔄 4. Giro y Habilidades",
-    "🎮 5. Partida 3D",
-    "🕹️ 6. Jugar tú",
+    "1. Evolución Temporal",
+    "2. Políticas y Snapshots",
+    "3. Comparativa Algorítmica",
+    "4. Dinámica de Giro y Habilidades",
+    "5. Simulación 3D (Three.js)",
+    "6. Modo Interactivo",
 ])
 
 
@@ -158,7 +173,7 @@ with pestanas[0]:
 
     if algo_sel_clave == "td0":
         st.info(
-            "ℹ️ **TD(0) es un método pasivo de evaluación de política.** No ejecuta una política de control greedy "
+            "**TD(0) es un método pasivo de evaluación de política.** No ejecuta una política de control greedy "
             "ni aprende una política de salida, por lo que no reporta Tasa de Salida ni Gap de Suboptimalidad de Política. "
             "A continuación se presentan sus curvas oficiales de convergencia y error sobre la función de valor $V(s)$."
         )
@@ -178,17 +193,18 @@ with pestanas[0]:
                         x=x + x[::-1],
                         y=np.concatenate([y_mean + y_std, (y_mean - y_std)[::-1]]),
                         fill="toself",
-                        fillcolor="rgba(31, 119, 180, 0.2)",
+                        fillcolor="rgba(37, 99, 235, 0.2)",
                         line=dict(color="rgba(255,255,255,0)"),
                         name="Media ± 1σ",
                     ))
-                    fig_rmse.add_trace(go.Scatter(x=x, y=y_mean, mode="lines", name="Media", line=dict(color="#1f77b4", width=2)))
-                    fig_rmse.add_trace(go.Scatter(x=x, y=y_med, mode="lines", name="Mediana", line=dict(color="#ff7f0e", width=2, dash="dash")))
+                    fig_rmse.add_trace(go.Scatter(x=x, y=y_mean, mode="lines", name="Media", line=dict(color="#38BDF8", width=2)))
+                    fig_rmse.add_trace(go.Scatter(x=x, y=y_med, mode="lines", name="Mediana", line=dict(color="#F59E0B", width=2, dash="dash")))
                 else:
                     df_s = datos_algo["dfs_eval"].get(idx_semilla)
                     if df_s is not None and "rmse_v" in df_s:
-                        fig_rmse.add_trace(go.Scatter(x=df_s["episodio"], y=df_s["rmse_v"], mode="lines", name=f"Semilla {idx_semilla}", line=dict(color="#1f77b4", width=2.5)))
-                fig_rmse.update_layout(title="RMSE de V frente a DP Óptimo", xaxis_title="Episodio", yaxis_title="RMSE V", template="plotly_white")
+                        fig_rmse.add_trace(go.Scatter(x=df_s["episodio"], y=df_s["rmse_v"], mode="lines", name=f"Semilla {idx_semilla}", line=dict(color="#38BDF8", width=2.5)))
+                fig_rmse.update_layout(title="RMSE de V frente a DP Óptimo", xaxis_title="Episodio", yaxis_title="RMSE V")
+                fig_rmse = aplicar_tema_plotly(fig_rmse)
                 st.plotly_chart(fig_rmse, use_container_width=True)
 
         with col_v2:
@@ -205,17 +221,18 @@ with pestanas[0]:
                         x=x + x[::-1],
                         y=np.concatenate([y_mean + y_std, (y_mean - y_std)[::-1]]),
                         fill="toself",
-                        fillcolor="rgba(44, 160, 44, 0.2)",
+                        fillcolor="rgba(16, 185, 129, 0.2)",
                         line=dict(color="rgba(255,255,255,0)"),
                         name="Media ± 1σ",
                     ))
-                    fig_diff.add_trace(go.Scatter(x=x, y=y_mean, mode="lines", name="Media", line=dict(color="#2ca02c", width=2)))
-                    fig_diff.add_trace(go.Scatter(x=x, y=y_med, mode="lines", name="Mediana", line=dict(color="#d62728", width=2, dash="dash")))
+                    fig_diff.add_trace(go.Scatter(x=x, y=y_mean, mode="lines", name="Media", line=dict(color="#10B981", width=2)))
+                    fig_diff.add_trace(go.Scatter(x=x, y=y_med, mode="lines", name="Mediana", line=dict(color="#EF4444", width=2, dash="dash")))
                 else:
                     df_s = datos_algo["dfs_eval"].get(idx_semilla)
                     if df_s is not None and "diff_v_s0" in df_s:
-                        fig_diff.add_trace(go.Scatter(x=df_s["episodio"], y=df_s["diff_v_s0"], mode="lines", name=f"Semilla {idx_semilla}", line=dict(color="#2ca02c", width=2.5)))
-                fig_diff.update_layout(title="Diferencia de V en Estado Inicial s0", xaxis_title="Episodio", yaxis_title="|V(s0) - V*(s0)|", template="plotly_white")
+                        fig_diff.add_trace(go.Scatter(x=df_s["episodio"], y=df_s["diff_v_s0"], mode="lines", name=f"Semilla {idx_semilla}", line=dict(color="#10B981", width=2.5)))
+                fig_diff.update_layout(title="Diferencia de V en Estado Inicial s0", xaxis_title="Episodio", yaxis_title="|V(s0) - V*(s0)|")
+                fig_diff = aplicar_tema_plotly(fig_diff)
                 st.plotly_chart(fig_diff, use_container_width=True)
 
     else:
@@ -236,18 +253,19 @@ with pestanas[0]:
                         x=x + x[::-1],
                         y=np.concatenate([np.clip(y_mean + y_std, 0, 100), np.clip((y_mean - y_std)[::-1], 0, 100)]),
                         fill="toself",
-                        fillcolor="rgba(31, 119, 180, 0.2)",
+                        fillcolor="rgba(37, 99, 235, 0.2)",
                         line=dict(color="rgba(255,255,255,0)"),
                         name="Media ± 1σ",
                     ))
-                    fig_ts.add_trace(go.Scatter(x=x, y=y_mean, mode="lines", name="Media", line=dict(color="#1f77b4", width=2)))
-                    fig_ts.add_trace(go.Scatter(x=x, y=y_med, mode="lines", name="Mediana", line=dict(color="#ff7f0e", width=2, dash="dash")))
+                    fig_ts.add_trace(go.Scatter(x=x, y=y_mean, mode="lines", name="Media", line=dict(color="#38BDF8", width=2)))
+                    fig_ts.add_trace(go.Scatter(x=x, y=y_med, mode="lines", name="Mediana", line=dict(color="#F59E0B", width=2, dash="dash")))
                 else:
                     df_s = datos_algo["dfs_eval"].get(idx_semilla)
                     if df_s is not None and "tasa_salida" in df_s:
-                        fig_ts.add_trace(go.Scatter(x=df_s["episodio"], y=df_s["tasa_salida"], mode="lines", name=f"Semilla {idx_semilla}", line=dict(color="#1f77b4", width=2.5)))
-                fig_ts.add_hline(y=90.0, line_dash="dot", line_color="red", annotation_text="Meta 90%")
-                fig_ts.update_layout(title="Tasa de Salida en Evaluación Greedy (%)", xaxis_title="Episodio", yaxis_title="Salida (%)", template="plotly_white", yaxis_range=[-5, 105])
+                        fig_ts.add_trace(go.Scatter(x=df_s["episodio"], y=df_s["tasa_salida"], mode="lines", name=f"Semilla {idx_semilla}", line=dict(color="#38BDF8", width=2.5)))
+                fig_ts.add_hline(y=90.0, line_dash="dot", line_color="#EF4444", annotation_text="Meta 90%")
+                fig_ts.update_layout(title="Tasa de Salida en Evaluación Greedy (%)", xaxis_title="Episodio", yaxis_title="Salida (%)", yaxis_range=[-5, 105])
+                fig_ts = aplicar_tema_plotly(fig_ts)
                 st.plotly_chart(fig_ts, use_container_width=True)
 
         with col_c2:
@@ -264,17 +282,18 @@ with pestanas[0]:
                         x=x + x[::-1],
                         y=np.concatenate([y_mean + y_std, (y_mean - y_std)[::-1]]),
                         fill="toself",
-                        fillcolor="rgba(44, 160, 44, 0.2)",
+                        fillcolor="rgba(16, 185, 129, 0.2)",
                         line=dict(color="rgba(255,255,255,0)"),
                         name="Media ± 1σ",
                     ))
-                    fig_rm.add_trace(go.Scatter(x=x, y=y_mean, mode="lines", name="Media", line=dict(color="#2ca02c", width=2)))
-                    fig_rm.add_trace(go.Scatter(x=x, y=y_med, mode="lines", name="Mediana", line=dict(color="#d62728", width=2, dash="dash")))
+                    fig_rm.add_trace(go.Scatter(x=x, y=y_mean, mode="lines", name="Media", line=dict(color="#10B981", width=2)))
+                    fig_rm.add_trace(go.Scatter(x=x, y=y_med, mode="lines", name="Mediana", line=dict(color="#EF4444", width=2, dash="dash")))
                 else:
                     df_s = datos_algo["dfs_eval"].get(idx_semilla)
                     if df_s is not None and "recompensa_media" in df_s:
-                        fig_rm.add_trace(go.Scatter(x=df_s["episodio"], y=df_s["recompensa_media"], mode="lines", name=f"Semilla {idx_semilla}", line=dict(color="#2ca02c", width=2.5)))
-                fig_rm.update_layout(title="Recompensa Media por Evaluación", xaxis_title="Episodio", yaxis_title="Recompensa", template="plotly_white")
+                        fig_rm.add_trace(go.Scatter(x=df_s["episodio"], y=df_s["recompensa_media"], mode="lines", name=f"Semilla {idx_semilla}", line=dict(color="#10B981", width=2.5)))
+                fig_rm.update_layout(title="Recompensa Media por Evaluación", xaxis_title="Episodio", yaxis_title="Recompensa")
+                fig_rm = aplicar_tema_plotly(fig_rm)
                 st.plotly_chart(fig_rm, use_container_width=True)
 
         # 3. Suboptimalidad subopt_v_s0 (Ancho completo)
@@ -290,19 +309,20 @@ with pestanas[0]:
                     x=x + x[::-1],
                     y=np.concatenate([np.maximum(0, y_mean + y_std), np.maximum(0, (y_mean - y_std)[::-1])]),
                     fill="toself",
-                    fillcolor="rgba(148, 103, 189, 0.2)",
+                    fillcolor="rgba(168, 85, 247, 0.2)",
                     line=dict(color="rgba(255,255,255,0)"),
                     name="Media ± 1σ",
                 ))
-                fig_sub.add_trace(go.Scatter(x=x, y=y_mean, mode="lines", name="Media", line=dict(color="#9467bd", width=2)))
-                fig_sub.add_trace(go.Scatter(x=x, y=y_med, mode="lines", name="Mediana", line=dict(color="#e377c2", width=2, dash="dash")))
+                fig_sub.add_trace(go.Scatter(x=x, y=y_mean, mode="lines", name="Media", line=dict(color="#A855F7", width=2)))
+                fig_sub.add_trace(go.Scatter(x=x, y=y_med, mode="lines", name="Mediana", line=dict(color="#EC4899", width=2, dash="dash")))
             else:
                 df_s = datos_algo["dfs_eval"].get(idx_semilla)
                 if df_s is not None and "subopt_v_s0" in df_s:
-                    fig_sub.add_trace(go.Scatter(x=df_s["episodio"], y=df_s["subopt_v_s0"], mode="lines", name=f"Semilla {idx_semilla}", line=dict(color="#9467bd", width=2.5)))
-            fig_sub.add_hline(y=5.0, line_dash="dot", line_color="orange", annotation_text="Umbral subopt < 5")
-            fig_sub.add_hline(y=2.0, line_dash="dot", line_color="green", annotation_text="Umbral óptimo < 2")
-            fig_sub.update_layout(title="Brecha de Suboptimalidad de Política: subopt_v_s0 = V*(s0) - V^{pi}(s0)", xaxis_title="Episodio", yaxis_title="subopt_v_s0", template="plotly_white")
+                    fig_sub.add_trace(go.Scatter(x=df_s["episodio"], y=df_s["subopt_v_s0"], mode="lines", name=f"Semilla {idx_semilla}", line=dict(color="#A855F7", width=2.5)))
+            fig_sub.add_hline(y=5.0, line_dash="dot", line_color="#F59E0B", annotation_text="Umbral subopt < 5")
+            fig_sub.add_hline(y=2.0, line_dash="dot", line_color="#10B981", annotation_text="Umbral óptimo < 2")
+            fig_sub.update_layout(title="Brecha de Suboptimalidad de Política: subopt_v_s0 = V*(s0) - V^{pi}(s0)", xaxis_title="Episodio", yaxis_title="subopt_v_s0")
+            fig_sub = aplicar_tema_plotly(fig_sub)
             st.plotly_chart(fig_sub, use_container_width=True)
 
     st.markdown("---")
@@ -319,8 +339,8 @@ with pestanas[0]:
                 labels={"x": "Episodio", "y": "Epsilon (ε)"},
                 title="Esquema de Exploración: Decaimiento de Epsilon (ε)",
             )
-            fig_eps.update_traces(line=dict(color="#17becf", width=2.5))
-            fig_eps.update_layout(template="plotly_white")
+            fig_eps.update_traces(line=dict(color="#38BDF8", width=2.5))
+            fig_eps = aplicar_tema_plotly(fig_eps)
             st.plotly_chart(fig_eps, use_container_width=True)
 
     with col_cap:
@@ -338,10 +358,10 @@ with pestanas[0]:
                     x=x_b,
                     y=y_b,
                     name="Media",
-                    marker_color="rgba(214, 39, 40, 0.7)",
+                    marker_color="rgba(239, 68, 68, 0.7)",
                     error_y=dict(type="data", array=y_std_b, visible=True),
                 ))
-                fig_cap.add_trace(go.Scatter(x=x_b, y=y_med_b, mode="lines+markers", name="Mediana", line=dict(color="#1f77b4", width=2, dash="dash")))
+                fig_cap.add_trace(go.Scatter(x=x_b, y=y_med_b, mode="lines+markers", name="Mediana", line=dict(color="#38BDF8", width=2, dash="dash")))
             else:
                 p_met_s = Path(ruta_escenario) / algo_sel_clave / f"seed{idx_semilla}" / "metricas.csv"
                 met_s = cargar_metricas_episodicas_reducidas(str(p_met_s), num_eps_escenario)
@@ -349,9 +369,10 @@ with pestanas[0]:
                     x=met_s["centros_ventanas_1k"],
                     y=met_s["capturas_ventanas_1k"],
                     name=f"Semilla {idx_semilla}",
-                    marker_color="rgba(214, 39, 40, 0.8)",
+                    marker_color="rgba(239, 68, 68, 0.8)",
                 ))
-            fig_cap.update_layout(title="Capturas por Ventana de 1.000 Episodios de Entrenamiento", xaxis_title="Episodio", yaxis_title="Nº Capturas", template="plotly_white")
+            fig_cap.update_layout(title="Capturas por Ventana de 1.000 Episodios de Entrenamiento", xaxis_title="Episodio", yaxis_title="Nº Capturas")
+            fig_cap = aplicar_tema_plotly(fig_cap)
             st.plotly_chart(fig_cap, use_container_width=True)
 
 
@@ -428,10 +449,16 @@ with pestanas[1]:
         vmax_g = float(np.max(V_snap)) if V_snap is not None else 100.0
 
         fig_mat, axes = plt.subplots(2, 2, figsize=(13, 13), dpi=130)
+        fig_mat.patch.set_facecolor('#0B0F19')
         axes = axes.flatten()
 
         for idx_r, (titulo_r, w_r, cd_r) in enumerate(rebanadas_config):
             ax = axes[idx_r]
+            ax.set_facecolor('#111827')
+            ax.tick_params(colors='#94A3B8')
+            for spine in ax.spines.values():
+                spine.set_color('#1E293B')
+
             v_grid, pol_grid = extraer_rebanada_grid_7x7(
                 V_snap, pol_snap, rg_fijo, cg_fijo, w_r, cd_r, c_tunel_fijo, nivel_activo
             )
@@ -443,32 +470,32 @@ with pestanas[1]:
 
             # Cuadrícula
             for r in range(8):
-                ax.axhline(r - 0.5, color="#555555", lw=0.6, alpha=0.5)
+                ax.axhline(r - 0.5, color="#1E293B", lw=0.6, alpha=0.6)
             for c in range(8):
-                ax.axvline(c - 0.5, color="#555555", lw=0.6, alpha=0.5)
+                ax.axvline(c - 0.5, color="#1E293B", lw=0.6, alpha=0.6)
 
             # Dibujar paredes del mapa activo w_r
             muros_activos = paredes.get(w_r, [])
             for (r1, c1), (r2, c2) in muros_activos:
                 if r1 == r2:  # Vertical entre c1 y c2
                     col_x = max(c1, c2) - 0.5
-                    ax.plot([col_x, col_x], [r1 - 0.5, r1 + 0.5], color="red", lw=3.0, solid_capstyle="round")
+                    ax.plot([col_x, col_x], [r1 - 0.5, r1 + 0.5], color="#EF4444", lw=3.0, solid_capstyle="round")
                 elif c1 == c2:  # Horizontal entre r1 y r2
                     fila_y = max(r1, r2) - 0.5
-                    ax.plot([c1 - 0.5, c1 + 0.5], [fila_y, fila_y], color="red", lw=3.0, solid_capstyle="round")
+                    ax.plot([c1 - 0.5, c1 + 0.5], [fila_y, fila_y], color="#EF4444", lw=3.0, solid_capstyle="round")
 
             # Flechas de política y marcadores
             for rm_i in range(7):
                 for cm_i in range(7):
                     # Salida (6, 6)
                     if (rm_i, cm_i) == (6, 6):
-                        ax.scatter(cm_i, rm_i, marker="s", s=180, color="#52b788", edgecolors="black", zorder=4)
-                        ax.text(cm_i, rm_i, "S", ha="center", va="center", fontsize=9, fontweight="bold", color="black")
+                        ax.scatter(cm_i, rm_i, marker="s", s=180, color="#10B981", edgecolors="#0B0F19", zorder=4)
+                        ax.text(cm_i, rm_i, "S", ha="center", va="center", fontsize=9, fontweight="bold", color="#0B0F19")
                         continue
                     # Gato fijado
                     if (rm_i, cm_i) == (rg_fijo, cg_fijo):
-                        ax.scatter(cm_i, rm_i, marker="o", s=180, color="#e63946", edgecolors="black", zorder=5)
-                        ax.text(cm_i, rm_i, "G", ha="center", va="center", fontsize=9, fontweight="bold", color="white")
+                        ax.scatter(cm_i, rm_i, marker="o", s=180, color="#EF4444", edgecolors="#0B0F19", zorder=5)
+                        ax.text(cm_i, rm_i, "G", ha="center", va="center", fontsize=9, fontweight="bold", color="#FFFFFF")
                         continue
 
                     # Resaltar si la acción greedy cambió respecto al snapshot anterior
@@ -476,7 +503,7 @@ with pestanas[1]:
                         if pol_grid[rm_i, cm_i] != pol_prev_grid[rm_i, cm_i]:
                             rect = patches.Rectangle(
                                 (cm_i - 0.48, rm_i - 0.48), 0.96, 0.96,
-                                linewidth=2, edgecolor="yellow", facecolor="none"
+                                linewidth=2, edgecolor="#F59E0B", facecolor="none"
                             )
                             ax.add_patch(rect)
 
@@ -488,16 +515,19 @@ with pestanas[1]:
                             cm_i, rm_i, flecha,
                             ha="center", va="center",
                             fontsize=12, fontweight="bold",
-                            color="white" if v_grid[rm_i, cm_i] < (vmin_g + vmax_g) / 2 else "black",
+                            color="#FFFFFF" if v_grid[rm_i, cm_i] < (vmin_g + vmax_g) / 2 else "#0B0F19",
                         )
 
-            ax.set_title(titulo_r, fontsize=11, fontweight="bold")
+            ax.set_title(titulo_r, fontsize=11, fontweight="bold", color="#F8FAFC")
             ax.set_xticks(range(7))
             ax.set_yticks(range(7))
             ax.set_xticklabels(range(7))
             ax.set_yticklabels(range(7))
 
-        fig_mat.colorbar(im, ax=axes.ravel().tolist(), shrink=0.7, label="V(s)")
+        cbar = fig_mat.colorbar(im, ax=axes.ravel().tolist(), shrink=0.7)
+        cbar.set_label("V(s)", color="#F8FAFC")
+        cbar.ax.yaxis.set_tick_params(color="#94A3B8")
+        plt.setp(plt.getp(cbar.ax.axes, "yticklabels"), color="#94A3B8")
         st.pyplot(fig_mat)
 
 
@@ -516,7 +546,7 @@ with pestanas[2]:
     with col_cmp1:
         # Subopt V(s0) superpuesto
         fig_cmp_sub = go.Figure()
-        colores = {"qlearning": "#1f77b4", "sarsa": "#2ca02c", "montecarlo": "#ff7f0e", "td0": "#7f7f7f"}
+        colores = {"qlearning": "#38BDF8", "sarsa": "#10B981", "montecarlo": "#F59E0B", "td0": "#94A3B8"}
 
         for a in ["qlearning", "sarsa", "montecarlo"]:
             d_a = cargar_lote_algoritmo(ruta_escenario, a, num_eps_escenario)
@@ -529,9 +559,10 @@ with pestanas[2]:
                     name=f"{nombres_algos[a]} (Media)",
                     line=dict(color=colores[a], width=2.5),
                 ))
-        fig_cmp_sub.add_hline(y=5.0, line_dash="dot", line_color="orange", annotation_text="subopt < 5")
-        fig_cmp_sub.add_hline(y=2.0, line_dash="dot", line_color="green", annotation_text="subopt < 2")
-        fig_cmp_sub.update_layout(title="Suboptimalidad subopt_v_s0 (Superpuesta)", xaxis_title="Episodio", yaxis_title="subopt_v_s0", template="plotly_white")
+        fig_cmp_sub.add_hline(y=5.0, line_dash="dot", line_color="#F59E0B", annotation_text="subopt < 5")
+        fig_cmp_sub.add_hline(y=2.0, line_dash="dot", line_color="#10B981", annotation_text="subopt < 2")
+        fig_cmp_sub.update_layout(title="Suboptimalidad subopt_v_s0 (Superpuesta)", xaxis_title="Episodio", yaxis_title="subopt_v_s0")
+        fig_cmp_sub = aplicar_tema_plotly(fig_cmp_sub)
         st.plotly_chart(fig_cmp_sub, use_container_width=True)
 
     with col_cmp2:
@@ -548,8 +579,9 @@ with pestanas[2]:
                     name=f"{nombres_algos[a]} (Media)",
                     line=dict(color=colores[a], width=2.5),
                 ))
-        fig_cmp_ts.add_hline(y=90.0, line_dash="dot", line_color="red", annotation_text="Meta 90%")
-        fig_cmp_ts.update_layout(title="Tasa de Salida Greedy (%) (Superpuesta)", xaxis_title="Episodio", yaxis_title="Salida (%)", template="plotly_white", yaxis_range=[-5, 105])
+        fig_cmp_ts.add_hline(y=90.0, line_dash="dot", line_color="#EF4444", annotation_text="Meta 90%")
+        fig_cmp_ts.update_layout(title="Tasa de Salida Greedy (%) (Superpuesta)", xaxis_title="Episodio", yaxis_title="Salida (%)", yaxis_range=[-5, 105])
+        fig_cmp_ts = aplicar_tema_plotly(fig_cmp_ts)
         st.plotly_chart(fig_cmp_ts, use_container_width=True)
 
     # 2. Tabla Resumen Oficial (Cálculo dinámico byte a byte)
@@ -575,7 +607,7 @@ with pestanas[2]:
                 df_box_sub, x="Algoritmo", y="subopt_v_s0", points="all",
                 color="Algoritmo", title="Distribución de subopt_v_s0 Final entre Semillas",
             )
-            fig_bx_sub.update_layout(template="plotly_white")
+            fig_bx_sub = aplicar_tema_plotly(fig_bx_sub)
             st.plotly_chart(fig_bx_sub, use_container_width=True)
 
     with col_bx2:
@@ -592,7 +624,7 @@ with pestanas[2]:
                 df_box_cap, x="Algoritmo", y="Capturas", points="all",
                 color="Algoritmo", title="Capturas en los Últimos 1.000 Episodios entre Semillas",
             )
-            fig_bx_cap.update_layout(template="plotly_white")
+            fig_bx_cap = aplicar_tema_plotly(fig_bx_cap)
             st.plotly_chart(fig_bx_cap, use_container_width=True)
 
     # 4. Comparativa Entre Escenarios (con etiqueta obligatoria)
@@ -610,12 +642,12 @@ with pestanas[2]:
     niv_b = escenarios_disponibles[esc_b]["nivel"]
 
     if (niv_a == "nivel0" and niv_b == "nivel1") or (niv_a == "nivel1" and niv_b == "nivel0"):
-        st.warning(
-            "⚠️ **Etiqueta Metodológica Obligatoria: \"tamaño + túnel confundidos\"**\n\n"
+        banner_metodologico(
             "Al comparar **Nivel 0** frente a **Nivel 1**, el cambio experimental involucra simultáneamente:\n"
             "1. La duplicación del espacio de estados ($24.010 \\rightarrow 48.020$ estados).\n"
             "2. La disponibilidad de la habilidad activa de Túnel (4 acciones adicionales).\n\n"
-            "*Cualquier divergencia observada no puede atribuirse exclusivamente al laberinto o a la habilidad, sino a su efecto conjunto confundido.*"
+            "*Cualquier divergencia observada no puede atribuirse exclusivamente al laberinto o a la habilidad, sino a su efecto conjunto confundido.*",
+            titulo="Etiqueta Metodológica Obligatoria: tamaño + túnel confundidos",
         )
 
     col_t_a, col_t_b = st.columns(2)
@@ -689,8 +721,8 @@ with pestanas[3]:
                 nbins=12, title="Distancia al Gato en el Momento del Primer Giro",
                 labels={"Distancia al Gato": "Distancia Manhattan al Gato"},
             )
-            fig_dg.add_vline(x=6, line_dash="dash", line_color="black", annotation_text="π* DP = 6")
-            fig_dg.update_layout(template="plotly_white")
+            fig_dg.add_vline(x=6, line_dash="dash", line_color="#F8FAFC", annotation_text="π* DP = 6")
+            fig_dg = aplicar_tema_plotly(fig_dg)
             st.plotly_chart(fig_dg, use_container_width=True)
 
     with col_h2:
@@ -706,8 +738,8 @@ with pestanas[3]:
                 nbins=15, title="Paso del Primer Giro (Base 1)",
                 labels={"Paso Primer Giro": "Paso Ordinal (t=1 es s0)"},
             )
-            fig_pg.add_vline(x=1, line_dash="dash", line_color="black", annotation_text="π* DP = 1")
-            fig_pg.update_layout(template="plotly_white")
+            fig_pg.add_vline(x=1, line_dash="dash", line_color="#F8FAFC", annotation_text="π* DP = 1")
+            fig_pg = aplicar_tema_plotly(fig_pg)
             st.plotly_chart(fig_pg, use_container_width=True)
 
     st.markdown("---")
@@ -742,8 +774,11 @@ with pestanas[3]:
 # ==============================================================================
 
 with pestanas[4]:
-    st.header("🎮 Partida 3D - Visor Interactivo (Three.js)")
-    st.caption("⚠️ **Ilustración de una partida, no evidencia estadística**")
+    st.header("Partida 3D — Visor Interactivo (Three.js)")
+    banner_metodologico(
+        "Ilustración de una partida individual; no constituye evidencia estadística agregada.",
+        titulo="Aviso Metodológico",
+    )
 
     # Muros y dimensiones de reglas.yaml
     paredes_dict = cargar_paredes_reglas()
@@ -791,7 +826,7 @@ with pestanas[4]:
             ep_sel = st.selectbox("Episodio", eps_disponibles, index=idx_ep_default, format_func=formatear_ep_label, key="v3d_s_ep")
 
         if str(ep_sel) in ["1", "100"]:
-            st.warning("⚠️ **Episodio con política casi sin entrenar**: el comportamiento del agente es predominantemente exploratorio.")
+            st.warning("**Episodio con política casi sin entrenar**: el comportamiento del agente es predominantemente exploratorio.")
 
         try:
             with st.spinner("Cargando y preparando replay 3D..."):

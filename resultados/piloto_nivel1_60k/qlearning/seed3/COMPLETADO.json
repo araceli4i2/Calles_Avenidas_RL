@@ -1,0 +1,28 @@
+{
+  "algoritmo": "qlearning",
+  "nivel": "",
+  "semilla": 3,
+  "num_episodios": 60000,
+  "tiempo_computo_segundos": 1197.8379497528076,
+  "tamano_tabla_bytes": 3457440,
+  "evaluacion_final": {
+    "tasa_salida": 100.0,
+    "tasa_captura": 0.0,
+    "tasa_tiempo": 0.0,
+    "recompensa_media": 84.86,
+    "pasos_medios": 13.14,
+    "giros_medios": 1.0,
+    "diff_v_s0": 0.8180286671240466,
+    "norm_inf_v": 103.80311561439183,
+    "rmse_v": 65.04232887588557,
+    "concordancia_greedy_pct": 35.8725531028738,
+    "rmse_v_pond": 30.3634948112196,
+    "concordancia_greedy_pond_pct": 83.76682186835949,
+    "norm_inf_v_v10": 103.80311561439183,
+    "rmse_v_v10": 55.04241734572195,
+    "concordancia_greedy_v10_pct": 72.50788260975018,
+    "subopt_v_s0": 0.7854600152710347,
+    "v_pi_eps_s0": null,
+    "acciones_suicidas_pct": 0.8094782544705276
+  }
+}

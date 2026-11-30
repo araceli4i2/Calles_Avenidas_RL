@@ -1,0 +1,18 @@
+{
+  "hash_sha256": "2348b260c7ea2a9b5ac8b97826ff65e37918fffb5db0b1976ce46f9b85c6e61b",
+  "nivel": "",
+  "algoritmo": "sarsa",
+  "semilla": 1,
+  "num_episodios": 30000,
+  "tamano_tablero": 7,
+  "num_estados": 48020,
+  "num_acciones": 9,
+  "tamano_tabla_bytes": 3457440,
+  "hiperparametros": {
+    "alpha": 0.1,
+    "gamma": 0.95,
+    "epsilon_inicio": 1.0,
+    "epsilon_min": 0.05,
+    "epsilon_decay": "exponencial_40pct"
+  }
+}

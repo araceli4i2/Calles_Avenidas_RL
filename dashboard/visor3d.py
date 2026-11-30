@@ -467,7 +467,7 @@ ___ORBIT_CONTROLS___
 </head>
 <body>
   <div id="visor-container">
-    <div class="banner-aviso">⚠️ Ilustración de una partida, no evidencia estadística</div>
+    <div class="banner-aviso">Ilustración de una partida, no evidencia estadística</div>
 
     <!-- HUD Overlay -->
     <div class="hud-panel">
@@ -499,15 +499,15 @@ ___ORBIT_CONTROLS___
         <span class="hud-label">Última acción:</span>
         <span class="hud-val" id="hud-accion-txt" style="color: #38bdf8;">Inicio</span>
       </div>
-      <div id="hud-tunel-badge" class="badge-tunel-activo" style="display: none;">⚡ ¡TÚNEL ATRAVESADO!</div>
-      <div id="hud-alerta-ep" class="badge-alerta-ep" style="display: none;">⚠️ Política casi sin entrenar</div>
+      <div id="hud-tunel-badge" class="badge-tunel-activo" style="display: none;">TÚNEL ACTIVADO</div>
+      <div id="hud-alerta-ep" class="badge-alerta-ep" style="display: none;">Política casi sin entrenar</div>
     </div>
 
     <!-- Controles de Cámara -->
     <div class="view-controls">
-      <button id="btn-cam-orbital" class="btn-view active" title="Cámara 3D Orbital libre">🎥 Orbital 3D</button>
-      <button id="btn-cam-cenital" class="btn-view" title="Vista cenital 2D vertical">📐 Cenital 2D</button>
-      <button id="btn-cam-reset" class="btn-view" title="Centrar cámara">🔄 Centrar</button>
+      <button id="btn-cam-orbital" class="btn-view active" title="Cámara 3D Orbital libre">Orbital 3D</button>
+      <button id="btn-cam-cenital" class="btn-view" title="Vista cenital 2D vertical">Cenital 2D</button>
+      <button id="btn-cam-reset" class="btn-view" title="Centrar cámara">Centrar Vista</button>
     </div>
 
     <!-- Canvas 3D -->
@@ -655,7 +655,7 @@ ___ORBIT_CONTROLS___
         const alertaEp = document.getElementById("hud-alerta-ep");
         if (alertaEp) {
           alertaEp.style.display = "block";
-          alertaEp.textContent = `⚠️ Ep ${ENV_DATA.episodio}: política casi sin entrenar`;
+          alertaEp.textContent = `Ep ${ENV_DATA.episodio}: política casi sin entrenar`;
         }
       }
 

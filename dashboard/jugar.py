@@ -27,6 +27,7 @@ import streamlit.components.v1 as components
 
 import dashboard.visor3d as visor3d
 from dashboard.datos import cargar_snapshot_corrida
+from dashboard.estilos import banner_metodologico, get_icon
 from entornos.calles_avenidas import CallesAvenidasEnv
 
 # Mapeo canónico de nombres y flechas de acciones
@@ -402,10 +403,10 @@ def render_pestana_jugar(
 ):
     """Renderiza el contenido interactivo completo de la pestaña 'Jugar tú'."""
     # Rótulo epistémico reglamentario
-    st.info(
-        "⚠️ **Ilustración de una partida, no evidencia estadística** — "
+    banner_metodologico(
         "Esta pestaña permite interactuar directamente con el entorno Calles y Avenidas gobernado por CallesAvenidasEnv "
-        "en Python y comparar tu partida con la política aprendida por el agente."
+        "en Python y comparar tu partida con la política aprendida por el agente.",
+        titulo="Ilustración de una partida individual, no evidencia estadística",
     )
 
     perfil_escenario = info_escenario.get("nivel", "nivel0")
@@ -416,7 +417,7 @@ def render_pestana_jugar(
 
     with col_ctrl1:
         sem_env_val = st.number_input(
-            "🌱 Semilla de entorno:",
+            "Semilla de entorno (PRNG):",
             min_value=0,
             max_value=999999,
             value=st.session_state.get("juego_semilla_env", 42),
@@ -427,7 +428,7 @@ def render_pestana_jugar(
     with col_ctrl2:
         st.write("")
         st.write("")
-        if st.button("🔄 Reiniciar", key="jugar_btn_reinicio", use_container_width=True):
+        if st.button("Reiniciar Estado", key="jugar_btn_reinicio", use_container_width=True):
             inicializar_o_obtener_juego(perfil_escenario, int(sem_env_val), forzar_reinicio=True)
             st.rerun()
 
@@ -443,7 +444,7 @@ def render_pestana_jugar(
     idx_algo_def = algos_posibles.index(algo_sel_clave) if algo_sel_clave in algos_posibles else 0
     with col_ctrl3:
         algo_comp = st.selectbox(
-            "🤖 Agente de comparación:",
+            "Agente de referencia:",
             algos_posibles,
             index=idx_algo_def,
             key="jugar_sel_algo_comp",
@@ -473,16 +474,16 @@ def render_pestana_jugar(
     # Estado de partida (banner)
     if terminado:
         if env.estado_actual.pos_raton == env.salida:
-            st.success("🎉 **¡VICTORIA!** Has alcanzado el queso con éxito.")
+            st.success("**Victoria:** Has alcanzado la casilla de salida con éxito.")
         elif env.estado_actual.pos_raton == env.estado_actual.pos_gato:
-            st.error("🐱 **¡DERROTA!** El gato te ha capturado.")
+            st.error("**Derrota:** El agente ha sido capturado por el perseguidor.")
         else:
-            st.info("🏁 **Partida finalizada.**")
+            st.info("**Partida finalizada.**")
     elif truncado:
-        st.warning("⏱️ **Partida truncada** por alcanzar el límite de pasos.")
+        st.warning("**Partida truncada:** Se ha alcanzado el límite máximo de pasos.")
 
     if st.session_state.get("juego_ultimo_aviso"):
-        st.warning(f"⚠️ {st.session_state.juego_ultimo_aviso}")
+        st.warning(st.session_state.juego_ultimo_aviso)
 
     # Barra de indicadores
     c_met1, c_met2, c_met3, c_met4, c_met5, c_met6 = st.columns(6)
@@ -508,14 +509,14 @@ def render_pestana_jugar(
     validas = env.acciones_validas(env.estado_actual) if not (terminado or truncado) else []
 
     with col_panel_botones:
-        st.markdown("### 🎮 Tus Acciones")
-        st.caption("Pulsa un botón para mover al ratón. Las acciones inválidas quedan deshabilitadas.")
+        st.markdown("### Consola de Acciones")
+        st.caption("Pulsa una acción para desplazar al agente. Las acciones inválidas están deshabilitadas.")
 
         # D-Pad para movimiento básico y giro
         c_p1, c_p2, c_p3 = st.columns(3)
         with c_p2:
             btn_up = st.button(
-                "↑ Arriba",
+                "Arriba",
                 key="btn_jugar_up",
                 disabled=(0 not in validas or terminado or truncado),
                 use_container_width=True,
@@ -523,21 +524,21 @@ def render_pestana_jugar(
         c_m1, c_m2, c_m3 = st.columns(3)
         with c_m1:
             btn_left = st.button(
-                "← Izq",
+                "Izquierda",
                 key="btn_jugar_left",
                 disabled=(2 not in validas or terminado or truncado),
                 use_container_width=True,
             )
         with c_m2:
             btn_spin = st.button(
-                "↻ Girar",
+                "Girar",
                 key="btn_jugar_spin",
                 disabled=(4 not in validas or terminado or truncado),
                 use_container_width=True,
             )
         with c_m3:
             btn_right = st.button(
-                "Der →",
+                "Derecha",
                 key="btn_jugar_right",
                 disabled=(3 not in validas or terminado or truncado),
                 use_container_width=True,
@@ -545,7 +546,7 @@ def render_pestana_jugar(
         c_b1, c_b2, c_b3 = st.columns(3)
         with c_b2:
             btn_down = st.button(
-                "↓ Abajo",
+                "Abajo",
                 key="btn_jugar_down",
                 disabled=(1 not in validas or terminado or truncado),
                 use_container_width=True,
@@ -558,11 +559,11 @@ def render_pestana_jugar(
         btn_tun_down = False
 
         if es_nivel1:
-            st.markdown("#### ⚡ Habilidad Túnel")
+            st.markdown("#### Habilidad de Túnel")
             c_t1, c_t2, c_t3 = st.columns(3)
             with c_t2:
                 btn_tun_up = st.button(
-                    "⇈ Túnel ↑",
+                    "Túnel Arriba",
                     key="btn_jugar_tun_up",
                     disabled=(5 not in validas or terminado or truncado),
                     use_container_width=True,
@@ -570,7 +571,7 @@ def render_pestana_jugar(
             c_tm1, c_tm2, c_tm3 = st.columns(3)
             with c_tm1:
                 btn_tun_left = st.button(
-                    "⇇ Túnel ←",
+                    "Túnel Izquierda",
                     key="btn_jugar_tun_left",
                     disabled=(7 not in validas or terminado or truncado),
                     use_container_width=True,
@@ -579,7 +580,7 @@ def render_pestana_jugar(
                 st.write("")
             with c_tm3:
                 btn_tun_right = st.button(
-                    "Túnel → ⇉",
+                    "Túnel Derecha",
                     key="btn_jugar_tun_right",
                     disabled=(8 not in validas or terminado or truncado),
                     use_container_width=True,
@@ -587,7 +588,7 @@ def render_pestana_jugar(
             c_tb1, c_tb2, c_tb3 = st.columns(3)
             with c_tb2:
                 btn_tun_down = st.button(
-                    "⇊ Túnel ↓",
+                    "Túnel Abajo",
                     key="btn_jugar_tun_down",
                     disabled=(6 not in validas or terminado or truncado),
                     use_container_width=True,
@@ -654,7 +655,7 @@ def render_pestana_jugar(
     if (terminado or truncado) and st.session_state.get("juego_resultado_agente"):
         res_ag = st.session_state.juego_resultado_agente
         st.markdown("---")
-        st.subheader(f"⚔️ Comparativa: Tú vs {label_agente}")
+        st.subheader(f"Comparativa de Desempeño: Humano vs {label_agente}")
         st.caption(f"Ambos jugaron con la MISMA semilla de entorno ({sem_env_val}).")
 
         if "error" in res_ag:
@@ -688,7 +689,7 @@ def render_pestana_jugar(
     historial = st.session_state.get("juego_historial_sesion", [])
     if historial:
         st.markdown("---")
-        st.subheader("📋 Registro de Partidas de la Sesión")
+        st.subheader("Registro de Partidas de la Sesión")
         st.caption("Historial de todas las partidas completadas en esta sesión interactiva.")
         df_historial = pd.DataFrame(historial)
         st.dataframe(df_historial, use_container_width=True)
