@@ -14,3 +14,6 @@ __pycache__/
 *.fdb_latexmk
 *.synctex.gz
 
+# Scratch directory
+scratch/
+

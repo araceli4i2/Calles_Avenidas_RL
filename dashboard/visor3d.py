@@ -686,6 +686,7 @@ ___ORBIT_CONTROLS___
       const cameraCenital = new THREE.PerspectiveCamera(40, width / height, 0.1, 100);
       cameraCenital.position.set(0, 14.5, 0.001);
       cameraCenital.up.set(0, 0, -1); // +Z es abajo (aumenta fila), +X es derecha (aumenta col)
+      cameraCenital.lookAt(0, 0, 0);
 
       let activeCamera = cameraOrbital;
 
@@ -848,37 +849,151 @@ ___ORBIT_CONTROLS___
       padMesh.position.set(salidaWorld.x, 0.01, salidaWorld.z);
       scene.add(padMesh);
 
-      // 7. Personaje Ratón
+      // 7. Personaje Ratón (Modelado Fino y Expresivo)
       const mouseGroup = new THREE.Group();
-      const mouseMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.5, metalness: 0.1 });
-      const pinkMat = new THREE.MeshStandardMaterial({ color: 0xf472b6, roughness: 0.6 });
-      const blackMat = new THREE.MeshBasicMaterial({ color: 0x0f172a });
+      const mouseMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.55, metalness: 0.1 });
+      const mouseBellyMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.6 });
+      const pinkMat = new THREE.MeshStandardMaterial({ color: 0xf472b6, roughness: 0.5 });
+      const blackMat = new THREE.MeshBasicMaterial({ color: 0x09090b });
+      const eyeWhiteMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+      const whiskerMat = new THREE.MeshBasicMaterial({ color: 0x334155 });
 
-      // Cuerpo
-      const mBody = new THREE.Mesh(new THREE.SphereGeometry(0.22, 24, 24), mouseMat);
-      mBody.castShadow = true;
-      mouseGroup.add(mBody);
+      // Torso / Cuerpo en gota
+      const mTorso = new THREE.Mesh(new THREE.SphereGeometry(0.18, 20, 20), mouseMat);
+      mTorso.scale.set(0.92, 0.88, 1.18);
+      mTorso.position.set(0, 0, -0.02);
+      mTorso.castShadow = true;
+      mouseGroup.add(mTorso);
 
-      // Nariz
-      const mNose = new THREE.Mesh(new THREE.SphereGeometry(0.045, 12, 12), pinkMat);
-      mNose.position.set(0, 0.02, 0.21);
+      // Pancita blanca
+      const mBelly = new THREE.Mesh(new THREE.SphereGeometry(0.13, 16, 16), mouseBellyMat);
+      mBelly.scale.set(0.85, 0.5, 1.0);
+      mBelly.position.set(0, -0.07, 0.04);
+      mouseGroup.add(mBelly);
+
+      // Cabeza y Hocico cónico hacia +Z
+      const mSnout = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.22, 16), mouseMat);
+      mSnout.rotation.x = Math.PI / 2;
+      mSnout.position.set(0, 0.02, 0.16);
+      mSnout.castShadow = true;
+      mouseGroup.add(mSnout);
+
+      // Naricita rosada
+      const mNose = new THREE.Mesh(new THREE.SphereGeometry(0.038, 12, 12), pinkMat);
+      mNose.position.set(0, 0.02, 0.27);
       mouseGroup.add(mNose);
 
-      // Orejas
-      const mEarL = new THREE.Mesh(new THREE.SphereGeometry(0.085, 12, 12), mouseMat);
-      mEarL.position.set(-0.13, 0.17, -0.04);
-      mouseGroup.add(mEarL);
-      const mEarR = new THREE.Mesh(new THREE.SphereGeometry(0.085, 12, 12), mouseMat);
-      mEarR.position.set(0.13, 0.17, -0.04);
-      mouseGroup.add(mEarR);
+      // Orejas grandes con interior rosado
+      const earOuterGeo = new THREE.SphereGeometry(0.082, 16, 16);
+      const earInnerGeo = new THREE.SphereGeometry(0.056, 14, 14);
 
-      // Ojos
-      const mEyeL = new THREE.Mesh(new THREE.SphereGeometry(0.03, 8, 8), blackMat);
-      mEyeL.position.set(-0.08, 0.09, 0.16);
+      // Oreja Izquierda
+      const mEarLOuter = new THREE.Mesh(earOuterGeo, mouseMat);
+      mEarLOuter.scale.set(1.0, 1.0, 0.25);
+      mEarLOuter.position.set(-0.12, 0.15, 0.02);
+      mEarLOuter.rotation.y = -0.25;
+      mouseGroup.add(mEarLOuter);
+
+      const mEarLInner = new THREE.Mesh(earInnerGeo, pinkMat);
+      mEarLInner.scale.set(1.0, 1.0, 0.25);
+      mEarLInner.position.set(-0.12, 0.15, 0.035);
+      mEarLInner.rotation.y = -0.25;
+      mouseGroup.add(mEarLInner);
+
+      // Oreja Derecha
+      const mEarROuter = new THREE.Mesh(earOuterGeo, mouseMat);
+      mEarROuter.scale.set(1.0, 1.0, 0.25);
+      mEarROuter.position.set(0.12, 0.15, 0.02);
+      mEarROuter.rotation.y = 0.25;
+      mouseGroup.add(mEarROuter);
+
+      const mEarRInner = new THREE.Mesh(earInnerGeo, pinkMat);
+      mEarRInner.scale.set(1.0, 1.0, 0.25);
+      mEarRInner.position.set(0.12, 0.15, 0.035);
+      mEarRInner.rotation.y = 0.25;
+      mouseGroup.add(mEarRInner);
+
+      // Ojos con brillo vivaz
+      const mEyeL = new THREE.Mesh(new THREE.SphereGeometry(0.032, 10, 10), blackMat);
+      mEyeL.position.set(-0.065, 0.075, 0.18);
       mouseGroup.add(mEyeL);
-      const mEyeR = new THREE.Mesh(new THREE.SphereGeometry(0.03, 8, 8), blackMat);
-      mEyeR.position.set(0.08, 0.09, 0.16);
+      const mEyeLHighlight = new THREE.Mesh(new THREE.SphereGeometry(0.010, 6, 6), eyeWhiteMat);
+      mEyeLHighlight.position.set(-0.060, 0.088, 0.205);
+      mouseGroup.add(mEyeLHighlight);
+
+      const mEyeR = new THREE.Mesh(new THREE.SphereGeometry(0.032, 10, 10), blackMat);
+      mEyeR.position.set(0.065, 0.075, 0.18);
       mouseGroup.add(mEyeR);
+      const mEyeRHighlight = new THREE.Mesh(new THREE.SphereGeometry(0.010, 6, 6), eyeWhiteMat);
+      mEyeRHighlight.position.set(0.070, 0.088, 0.205);
+      mouseGroup.add(mEyeRHighlight);
+
+      // Bigotitos (Whiskers)
+      const whiskerGeo = new THREE.CylinderGeometry(0.003, 0.003, 0.14, 4);
+      whiskerGeo.rotateZ(Math.PI / 2);
+
+      const wL1 = new THREE.Mesh(whiskerGeo, whiskerMat);
+      wL1.position.set(-0.09, 0.025, 0.23);
+      wL1.rotation.y = 0.2;
+      mouseGroup.add(wL1);
+
+      const wL2 = new THREE.Mesh(whiskerGeo, whiskerMat);
+      wL2.position.set(-0.09, 0.005, 0.23);
+      wL2.rotation.y = -0.15;
+      mouseGroup.add(wL2);
+
+      const wR1 = new THREE.Mesh(whiskerGeo, whiskerMat);
+      wR1.position.set(0.09, 0.025, 0.23);
+      wR1.rotation.y = -0.2;
+      mouseGroup.add(wR1);
+
+      const wR2 = new THREE.Mesh(whiskerGeo, whiskerMat);
+      wR2.position.set(0.09, 0.005, 0.23);
+      wR2.rotation.y = 0.15;
+      mouseGroup.add(wR2);
+
+      // Dientes incisivos frontales de ratón
+      const toothGeo = new THREE.BoxGeometry(0.018, 0.024, 0.012);
+      const mTeeth = new THREE.Mesh(toothGeo, eyeWhiteMat);
+      mTeeth.position.set(0, -0.012, 0.252);
+      mouseGroup.add(mTeeth);
+
+      // Patitas rosadas
+      const pawGeo = new THREE.SphereGeometry(0.032, 8, 8);
+      pawGeo.scale(1.0, 0.6, 1.2);
+      const pawFL = new THREE.Mesh(pawGeo, pinkMat);
+      pawFL.position.set(-0.08, -0.14, 0.10);
+      mouseGroup.add(pawFL);
+      const pawFR = new THREE.Mesh(pawGeo, pinkMat);
+      pawFR.position.set(0.08, -0.14, 0.10);
+      mouseGroup.add(pawFR);
+      const pawBL = new THREE.Mesh(pawGeo, pinkMat);
+      pawBL.position.set(-0.09, -0.14, -0.10);
+      mouseGroup.add(pawBL);
+      const pawBR = new THREE.Mesh(pawGeo, pinkMat);
+      pawBR.position.set(0.09, -0.14, -0.10);
+      mouseGroup.add(pawBR);
+
+      // Cola Larga y Curvada de Ratón
+      const tailSegmentGeo1 = new THREE.CylinderGeometry(0.016, 0.013, 0.16, 8);
+      const mTail1 = new THREE.Mesh(tailSegmentGeo1, pinkMat);
+      mTail1.position.set(0, -0.06, -0.25);
+      mTail1.rotation.x = -Math.PI / 3;
+      mouseGroup.add(mTail1);
+
+      const tailSegmentGeo2 = new THREE.CylinderGeometry(0.013, 0.008, 0.16, 8);
+      const mTail2 = new THREE.Mesh(tailSegmentGeo2, pinkMat);
+      mTail2.position.set(0.02, 0.04, -0.36);
+      mTail2.rotation.x = -Math.PI / 6;
+      mTail2.rotation.y = 0.2;
+      mouseGroup.add(mTail2);
+
+      const tailSegmentGeo3 = new THREE.CylinderGeometry(0.008, 0.004, 0.14, 8);
+      const mTail3 = new THREE.Mesh(tailSegmentGeo3, pinkMat);
+      mTail3.position.set(0.04, 0.14, -0.42);
+      mTail3.rotation.x = Math.PI / 4;
+      mTail3.rotation.y = 0.35;
+      mouseGroup.add(mTail3);
 
       // Anillo túnel
       const tunnelRingGeo = new THREE.RingGeometry(0.26, 0.42, 32);
@@ -890,45 +1005,189 @@ ___ORBIT_CONTROLS___
       });
       const tunnelRing = new THREE.Mesh(tunnelRingGeo, tunnelRingMat);
       tunnelRing.rotation.x = -Math.PI / 2;
-      tunnelRing.position.y = 0.02;
+      tunnelRing.position.y = -0.10;
       mouseGroup.add(tunnelRing);
 
       scene.add(mouseGroup);
 
-      // 8. Personaje Gato
+      // 8. Personaje Gato (Cazador Felino Real en 3D)
       const catGroup = new THREE.Group();
       const catMat = new THREE.MeshStandardMaterial({
-        color: 0xdc2626,
+        color: 0x18181b,
         roughness: 0.4,
-        emissive: 0x991b1b,
-        emissiveIntensity: 0.2
+        metalness: 0.15
       });
-      const catEyeMat = new THREE.MeshBasicMaterial({ color: 0x4ade80 });
+      const catChestMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.6 });
+      const catEarInnerMat = new THREE.MeshStandardMaterial({ color: 0xf472b6, roughness: 0.6 });
+      const catEyeMat = new THREE.MeshBasicMaterial({ color: 0xfacc15 });
+      const catPupilMat = new THREE.MeshBasicMaterial({ color: 0x000000 });
+      const catCollarMat = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.3 });
+      const catBellMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.8, roughness: 0.2 });
 
-      // Cuerpo cónico
-      const cBody = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.54, 24), catMat);
-      cBody.position.y = 0.27;
-      cBody.castShadow = true;
-      catGroup.add(cBody);
+      // Torso felino arqueado
+      const cTorso = new THREE.Mesh(new THREE.SphereGeometry(0.24, 20, 20), catMat);
+      cTorso.scale.set(0.85, 0.95, 1.25);
+      cTorso.position.set(0, 0.23, -0.05);
+      cTorso.castShadow = true;
+      catGroup.add(cTorso);
 
-      // Orejas
-      const cEarGeo = new THREE.ConeGeometry(0.08, 0.16, 12);
+      // Pecho blanco en el frontal
+      const cChest = new THREE.Mesh(new THREE.SphereGeometry(0.16, 16, 16), catChestMat);
+      cChest.scale.set(0.7, 0.9, 0.6);
+      cChest.position.set(0, 0.20, 0.14);
+      catGroup.add(cChest);
+
+      // Collar carmesí con cascabel
+      const cCollar = new THREE.Mesh(new THREE.TorusGeometry(0.15, 0.024, 8, 24), catCollarMat);
+      cCollar.rotation.x = Math.PI / 2.3;
+      cCollar.position.set(0, 0.35, 0.08);
+      catGroup.add(cCollar);
+
+      const cBell = new THREE.Mesh(new THREE.SphereGeometry(0.032, 10, 10), catBellMat);
+      cBell.position.set(0, 0.30, 0.22);
+      catGroup.add(cBell);
+
+      // Cabeza esférica independiente
+      const cHead = new THREE.Mesh(new THREE.SphereGeometry(0.17, 20, 20), catMat);
+      cHead.position.set(0, 0.43, 0.12);
+      cHead.castShadow = true;
+      catGroup.add(cHead);
+
+      // Hocico felino
+      const cSnout = new THREE.Mesh(new THREE.SphereGeometry(0.065, 14, 14), catChestMat);
+      cSnout.scale.set(1.2, 0.75, 0.85);
+      cSnout.position.set(0, 0.39, 0.25);
+      catGroup.add(cSnout);
+
+      // Naricita felina rosada
+      const cNose = new THREE.Mesh(new THREE.ConeGeometry(0.022, 0.03, 4), catEarInnerMat);
+      cNose.rotation.x = -Math.PI / 2;
+      cNose.position.set(0, 0.41, 0.30);
+      catGroup.add(cNose);
+
+      // Bigotes felinos blancos
+      const whiskerCatMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+      const cWhiskerGeo = new THREE.CylinderGeometry(0.0035, 0.0035, 0.16, 4);
+      cWhiskerGeo.rotateZ(Math.PI / 2);
+
+      const cWL1 = new THREE.Mesh(cWhiskerGeo, whiskerCatMat);
+      cWL1.position.set(-0.11, 0.40, 0.28);
+      cWL1.rotation.y = 0.25;
+      catGroup.add(cWL1);
+      const cWL2 = new THREE.Mesh(cWhiskerGeo, whiskerCatMat);
+      cWL2.position.set(-0.11, 0.38, 0.28);
+      cWL2.rotation.y = -0.15;
+      catGroup.add(cWL2);
+
+      const cWR1 = new THREE.Mesh(cWhiskerGeo, whiskerCatMat);
+      cWR1.position.set(0.11, 0.40, 0.28);
+      cWR1.rotation.y = -0.25;
+      catGroup.add(cWR1);
+      const cWR2 = new THREE.Mesh(cWhiskerGeo, whiskerCatMat);
+      cWR2.position.set(0.11, 0.38, 0.28);
+      cWR2.rotation.y = 0.15;
+      catGroup.add(cWR2);
+
+      // Orejas puntiagudas felinas
+      const cEarGeo = new THREE.ConeGeometry(0.068, 0.14, 8);
+      const cEarInnerGeo = new THREE.ConeGeometry(0.046, 0.11, 8);
+
+      // Oreja izquierda
       const cEarL = new THREE.Mesh(cEarGeo, catMat);
-      cEarL.position.set(-0.11, 0.52, 0);
-      cEarL.rotation.z = 0.2;
+      cEarL.position.set(-0.11, 0.57, 0.10);
+      cEarL.rotation.z = 0.28;
+      cEarL.rotation.x = -0.15;
       catGroup.add(cEarL);
+
+      const cEarLIn = new THREE.Mesh(cEarInnerGeo, catEarInnerMat);
+      cEarLIn.position.set(-0.105, 0.565, 0.118);
+      cEarLIn.rotation.z = 0.28;
+      cEarLIn.rotation.x = -0.15;
+      catGroup.add(cEarLIn);
+
+      // Oreja derecha
       const cEarR = new THREE.Mesh(cEarGeo, catMat);
-      cEarR.position.set(0.11, 0.52, 0);
-      cEarR.rotation.z = -0.2;
+      cEarR.position.set(0.11, 0.57, 0.10);
+      cEarR.rotation.z = -0.28;
+      cEarR.rotation.x = -0.15;
       catGroup.add(cEarR);
 
-      // Ojos brillantes
-      const cEyeL = new THREE.Mesh(new THREE.SphereGeometry(0.04, 12, 12), catEyeMat);
-      cEyeL.position.set(-0.09, 0.35, 0.16);
+      const cEarRIn = new THREE.Mesh(cEarInnerGeo, catEarInnerMat);
+      cEarRIn.position.set(0.105, 0.565, 0.118);
+      cEarRIn.rotation.z = -0.28;
+      cEarRIn.rotation.x = -0.15;
+      catGroup.add(cEarRIn);
+
+      // Ojos felinos de depredador con pupila rasgada
+      const cEyeL = new THREE.Mesh(new THREE.SphereGeometry(0.040, 12, 12), catEyeMat);
+      cEyeL.position.set(-0.068, 0.45, 0.24);
       catGroup.add(cEyeL);
-      const cEyeR = new THREE.Mesh(new THREE.SphereGeometry(0.04, 12, 12), catEyeMat);
-      cEyeR.position.set(0.09, 0.35, 0.16);
+      const cPupilL = new THREE.Mesh(new THREE.CylinderGeometry(0.007, 0.007, 0.05, 6), catPupilMat);
+      cPupilL.position.set(-0.068, 0.45, 0.275);
+      catGroup.add(cPupilL);
+
+      const cEyeR = new THREE.Mesh(new THREE.SphereGeometry(0.040, 12, 12), catEyeMat);
+      cEyeR.position.set(0.068, 0.45, 0.24);
       catGroup.add(cEyeR);
+      const cPupilR = new THREE.Mesh(new THREE.CylinderGeometry(0.007, 0.007, 0.05, 6), catPupilMat);
+      cPupilR.position.set(0.068, 0.45, 0.275);
+      catGroup.add(cPupilR);
+
+      // 4 Patas felinas
+      const legGeo = new THREE.CylinderGeometry(0.042, 0.038, 0.18, 10);
+      const pawCatGeo = new THREE.SphereGeometry(0.046, 10, 10);
+      pawCatGeo.scale(1.0, 0.6, 1.2);
+
+      // Pata delantera izq
+      const cLegFL = new THREE.Mesh(legGeo, catMat);
+      cLegFL.position.set(-0.11, 0.10, 0.12);
+      catGroup.add(cLegFL);
+      const cPawFL = new THREE.Mesh(pawCatGeo, catChestMat);
+      cPawFL.position.set(-0.11, 0.03, 0.15);
+      catGroup.add(cPawFL);
+
+      // Pata delantera der
+      const cLegFR = new THREE.Mesh(legGeo, catMat);
+      cLegFR.position.set(0.11, 0.10, 0.12);
+      catGroup.add(cLegFR);
+      const cPawFR = new THREE.Mesh(pawCatGeo, catChestMat);
+      cPawFR.position.set(0.11, 0.03, 0.15);
+      catGroup.add(cPawFR);
+
+      // Pata trasera izq
+      const cLegBL = new THREE.Mesh(legGeo, catMat);
+      cLegBL.position.set(-0.12, 0.10, -0.16);
+      catGroup.add(cLegBL);
+      const cPawBL = new THREE.Mesh(pawCatGeo, catMat);
+      cPawBL.position.set(-0.12, 0.03, -0.14);
+      catGroup.add(cPawBL);
+
+      // Pata trasera der
+      const cLegBR = new THREE.Mesh(legGeo, catMat);
+      cLegBR.position.set(0.12, 0.10, -0.16);
+      catGroup.add(cLegBR);
+      const cPawBR = new THREE.Mesh(pawCatGeo, catMat);
+      cPawBR.position.set(0.12, 0.03, -0.14);
+      catGroup.add(cPawBR);
+
+      // Cola Felina Erguida y Curvada en "S"
+      const tailCatGeo1 = new THREE.CylinderGeometry(0.024, 0.020, 0.20, 8);
+      const cTail1 = new THREE.Mesh(tailCatGeo1, catMat);
+      cTail1.position.set(0, 0.22, -0.28);
+      cTail1.rotation.x = -Math.PI / 2.8;
+      catGroup.add(cTail1);
+
+      const tailCatGeo2 = new THREE.CylinderGeometry(0.020, 0.016, 0.18, 8);
+      const cTail2 = new THREE.Mesh(tailCatGeo2, catMat);
+      cTail2.position.set(0.02, 0.36, -0.38);
+      cTail2.rotation.x = -Math.PI / 6;
+      catGroup.add(cTail2);
+
+      const tailCatGeo3 = new THREE.CylinderGeometry(0.016, 0.011, 0.15, 8);
+      const cTail3 = new THREE.Mesh(tailCatGeo3, catMat);
+      cTail3.position.set(0.01, 0.49, -0.36);
+      cTail3.rotation.x = Math.PI / 4;
+      catGroup.add(cTail3);
 
       scene.add(catGroup);
 
@@ -1200,21 +1459,34 @@ ___ORBIT_CONTROLS___
 
       btnCamOrbital.addEventListener("click", function() {
         activeCamera = cameraOrbital;
+        controls.enabled = true;
         btnCamOrbital.classList.add("active");
         btnCamCenital.classList.remove("active");
       });
 
       btnCamCenital.addEventListener("click", function() {
         activeCamera = cameraCenital;
+        cameraCenital.position.set(0, 14.5, 0.001);
+        cameraCenital.up.set(0, 0, -1);
+        cameraCenital.lookAt(0, 0, 0);
+        cameraCenital.updateProjectionMatrix();
+        controls.enabled = false;
         btnCamCenital.classList.add("active");
         btnCamOrbital.classList.remove("active");
       });
 
       btnCamReset.addEventListener("click", function() {
-        cameraOrbital.position.set(0, 9.8, 8.8);
-        controls.target.set(0, 0, 0);
-        cameraOrbital.lookAt(0, 0, 0);
-        controls.update();
+        if (activeCamera === cameraCenital) {
+          cameraCenital.position.set(0, 14.5, 0.001);
+          cameraCenital.up.set(0, 0, -1);
+          cameraCenital.lookAt(0, 0, 0);
+          cameraCenital.updateProjectionMatrix();
+        } else {
+          cameraOrbital.position.set(0, 9.8, 8.8);
+          controls.target.set(0, 0, 0);
+          cameraOrbital.lookAt(0, 0, 0);
+          controls.update();
+        }
       });
 
       // Responsive Resize

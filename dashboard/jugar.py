@@ -27,7 +27,7 @@ import streamlit.components.v1 as components
 
 import dashboard.visor3d as visor3d
 from dashboard.datos import cargar_snapshot_corrida
-from dashboard.estilos import banner_metodologico, get_icon
+from dashboard.estilos import banner_metodologico, get_icon, tarjeta_metrica
 from entornos.calles_avenidas import CallesAvenidasEnv
 
 # Mapeo canónico de nombres y flechas de acciones
@@ -471,37 +471,70 @@ def render_pestana_jugar(
     cd_actual = env.estado_actual.cooldown_restante
     cargas_actual = getattr(env.estado_actual, "cargas_tunel", 0) if es_nivel1 else None
 
-    # Estado de partida (banner)
+    # Estado de partida (banner temático con animación)
     if terminado:
         if env.estado_actual.pos_raton == env.salida:
-            st.success("**Victoria:** Has alcanzado la casilla de salida con éxito.")
+            st.markdown(
+                f"""
+                <div class="status-badge status-victory">
+                    {get_icon("cheese", 24, "#10B981")}
+                    <div>
+                        <strong>¡VICTORIA TRIUNFAL!</strong> El ratón ha alcanzado el queso en {env.salida} burlando al gato.
+                    </div>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
         elif env.estado_actual.pos_raton == env.estado_actual.pos_gato:
-            st.error("**Derrota:** El agente ha sido capturado por el perseguidor.")
+            st.markdown(
+                f"""
+                <div class="status-badge status-defeat">
+                    {get_icon("cat", 24, "#EF4444")}
+                    <div>
+                        <strong>¡CAPTURADO POR EL GATO!</strong> El perseguidor te ha acorralado en ({env.estado_actual.pos_gato[0]}, {env.estado_actual.pos_gato[1]}).
+                    </div>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
         else:
             st.info("**Partida finalizada.**")
     elif truncado:
-        st.warning("**Partida truncada:** Se ha alcanzado el límite máximo de pasos.")
+        st.markdown(
+            f"""
+            <div class="status-badge status-truncated">
+                {get_icon("alert-triangle", 22, "#F59E0B")}
+                <div>
+                    <strong>PARTIDA TRUNCADA:</strong> Se ha alcanzado el límite máximo de pasos permitidos.
+                </div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
 
     if st.session_state.get("juego_ultimo_aviso"):
         st.warning(st.session_state.juego_ultimo_aviso)
 
-    # Barra de indicadores
+    # Barra de indicadores HUD Táctico
     c_met1, c_met2, c_met3, c_met4, c_met5, c_met6 = st.columns(6)
     with c_met1:
-        st.metric("Pasos", f"{pasos_actuales}")
+        tarjeta_metrica("Pasos", f"{pasos_actuales}", icono_nombre="activity", subtexto="En tiempo real", variante="default")
     with c_met2:
-        st.metric("Recompensa", f"{rec_acum:.2f}")
+        tarjeta_metrica("Recompensa", f"{rec_acum:.2f}", icono_nombre="trophy", subtexto="Acumulada", variante="optimo" if rec_acum > 0 else "danger")
     with c_met3:
-        st.metric("Últ. Recompensa", f"{ult_rec:.2f}" if ult_rec is not None else "--")
+        ult_rec_str = f"{ult_rec:.2f}" if ult_rec is not None else "--"
+        tarjeta_metrica("Últ. Recompensa", ult_rec_str, icono_nombre="zap", subtexto="Último paso", variante="default")
     with c_met4:
-        st.metric("Mapa Activo", mapa_actual)
+        tarjeta_metrica("Mapa Activo", mapa_actual, icono_nombre="layers", subtexto="Topología", variante="cheese")
     with c_met5:
-        st.metric("Cooldown Giro", f"{cd_actual}")
+        tarjeta_metrica("Cooldown Giro", f"{cd_actual}", icono_nombre="refresh-cw", subtexto="Pasos restantes", variante="danger" if cd_actual > 0 else "optimo")
     with c_met6:
         if es_nivel1:
-            st.metric("Cargas Túnel", f"{cargas_actual} / 1")
+            tarjeta_metrica("Cargas Túnel", f"{cargas_actual} / 1", icono_nombre="portal", subtexto="Habilidad activa", variante="tunnel")
         else:
-            st.metric("Túnel", "No activo")
+            tarjeta_metrica("Túnel", "No activo", icono_nombre="portal", subtexto="Nivel 0 base", variante="default")
+
+    st.markdown("<div style='height: 12px;'></div>", unsafe_allow_html=True)
 
     # Controles de juego y Visor 3D en columnas lado a lado
     col_panel_botones, col_visor = st.columns([1.2, 2.3])
@@ -509,14 +542,14 @@ def render_pestana_jugar(
     validas = env.acciones_validas(env.estado_actual) if not (terminado or truncado) else []
 
     with col_panel_botones:
-        st.markdown("### Consola de Acciones")
-        st.caption("Pulsa una acción para desplazar al agente. Las acciones inválidas están deshabilitadas.")
+        st.markdown("### 🕹️ Consola de Acciones")
+        st.caption("Usa el pad direccional para mover al ratón. Las acciones bloqueadas por muros o cooldown se desactivan automáticamente.")
 
-        # D-Pad para movimiento básico y giro
+        # D-Pad para movimiento básico y giro estilo arcade
         c_p1, c_p2, c_p3 = st.columns(3)
         with c_p2:
             btn_up = st.button(
-                "Arriba",
+                "▲ Arriba",
                 key="btn_jugar_up",
                 disabled=(0 not in validas or terminado or truncado),
                 use_container_width=True,
@@ -524,21 +557,21 @@ def render_pestana_jugar(
         c_m1, c_m2, c_m3 = st.columns(3)
         with c_m1:
             btn_left = st.button(
-                "Izquierda",
+                "◀ Izq",
                 key="btn_jugar_left",
                 disabled=(2 not in validas or terminado or truncado),
                 use_container_width=True,
             )
         with c_m2:
             btn_spin = st.button(
-                "Girar",
+                "🔄 Girar",
                 key="btn_jugar_spin",
                 disabled=(4 not in validas or terminado or truncado),
                 use_container_width=True,
             )
         with c_m3:
             btn_right = st.button(
-                "Derecha",
+                "Der ▶",
                 key="btn_jugar_right",
                 disabled=(3 not in validas or terminado or truncado),
                 use_container_width=True,
@@ -546,7 +579,7 @@ def render_pestana_jugar(
         c_b1, c_b2, c_b3 = st.columns(3)
         with c_b2:
             btn_down = st.button(
-                "Abajo",
+                "▼ Abajo",
                 key="btn_jugar_down",
                 disabled=(1 not in validas or terminado or truncado),
                 use_container_width=True,
@@ -559,11 +592,11 @@ def render_pestana_jugar(
         btn_tun_down = False
 
         if es_nivel1:
-            st.markdown("#### Habilidad de Túnel")
+            st.markdown("#### 🌀 Habilidad de Túnel")
             c_t1, c_t2, c_t3 = st.columns(3)
             with c_t2:
                 btn_tun_up = st.button(
-                    "Túnel Arriba",
+                    "⚡▲ Túnel",
                     key="btn_jugar_tun_up",
                     disabled=(5 not in validas or terminado or truncado),
                     use_container_width=True,
@@ -571,7 +604,7 @@ def render_pestana_jugar(
             c_tm1, c_tm2, c_tm3 = st.columns(3)
             with c_tm1:
                 btn_tun_left = st.button(
-                    "Túnel Izquierda",
+                    "⚡◀ Túnel",
                     key="btn_jugar_tun_left",
                     disabled=(7 not in validas or terminado or truncado),
                     use_container_width=True,
@@ -580,7 +613,7 @@ def render_pestana_jugar(
                 st.write("")
             with c_tm3:
                 btn_tun_right = st.button(
-                    "Túnel Derecha",
+                    "Túnel ▶⚡",
                     key="btn_jugar_tun_right",
                     disabled=(8 not in validas or terminado or truncado),
                     use_container_width=True,
@@ -588,7 +621,7 @@ def render_pestana_jugar(
             c_tb1, c_tb2, c_tb3 = st.columns(3)
             with c_tb2:
                 btn_tun_down = st.button(
-                    "Túnel Abajo",
+                    "⚡▼ Túnel",
                     key="btn_jugar_tun_down",
                     disabled=(6 not in validas or terminado or truncado),
                     use_container_width=True,

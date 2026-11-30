@@ -34,6 +34,7 @@ from dashboard.estilos import (
     get_icon,
     aplicar_tema_plotly,
     banner_metodologico,
+    tarjeta_metrica,
 )
 from dashboard.datos import (
     detectar_escenarios,
@@ -74,8 +75,9 @@ inyectar_estilos_profesionales()
 st.sidebar.markdown(
     f"""
     <div class="brand-card">
-        <div class="brand-title">{get_icon("compass", 20, "#38BDF8")} CALLES Y AVENIDAS</div>
-        <div class="brand-subtitle">Plataforma Analítica de RL</div>
+        <div class="brand-title">{get_icon("mouse", 22, "#F59E0B")} CALLES & AVENIDAS</div>
+        <div class="brand-subtitle">{get_icon("cat", 14, "#EF4444")} GATO vs RATÓN RL</div>
+        <div class="radar-badge">{get_icon("radar", 14, "#10B981")} RADAR ACTIVO &bull; MODO ARENA</div>
     </div>
     """,
     unsafe_allow_html=True,
@@ -142,22 +144,34 @@ st.sidebar.markdown(f"**Tag Git Registrado:** `{tag_real}`")
 st.sidebar.markdown(f"**Nivel de Entorno:** `{nivel_activo}`")
 
 
-# Título Principal
-st.title(f"Dashboard de Resultados RL: {info_escenario['nombre']}")
-st.caption(
-    f"Algoritmo: **{nombres_algos[algo_sel_clave]}** | "
-    f"Configuración: **{semilla_sel}** | "
-    f"Ruta: `{info_escenario['ruta']}` | "
-    f"Hash: `{hash_sha_real[:12]}...`"
+# Título Principal Temático
+badge_algo = f"algo-pill-{algo_sel_clave}"
+st.markdown(
+    f"""
+    <div style="margin-bottom: 16px;">
+        <h1 style="margin: 0; font-size: 2.1rem; font-weight: 800; letter-spacing: -0.02em; color: #F8FAFC; display: flex; align-items: center; gap: 12px;">
+            <span>{get_icon('mouse', 32, '#F59E0B')}</span>
+            <span>Arena RL: <span style="background: linear-gradient(90deg, #F59E0B 0%, #EF4444 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">{info_escenario['nombre']}</span></span>
+        </h1>
+        <div style="margin-top: 6px; color: #94A3B8; font-size: 0.88rem; display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+            <span>Agente: <span class="algo-pill {badge_algo}">{nombres_algos[algo_sel_clave]}</span></span>
+            <span>&bull;</span>
+            <span>Muestreo: <strong style="color: #F8FAFC;">{semilla_sel}</strong></span>
+            <span>&bull;</span>
+            <span>Hash: <code style="color: #38BDF8;">{hash_sha_real[:12]}...</code></span>
+        </div>
+    </div>
+    """,
+    unsafe_allow_html=True,
 )
 
 pestanas = st.tabs([
-    "1. Evolución Temporal",
-    "2. Políticas y Snapshots",
-    "3. Comparativa Algorítmica",
-    "4. Dinámica de Giro y Habilidades",
-    "5. Simulación 3D (Three.js)",
-    "6. Modo Interactivo",
+    "📈 1. Evolución Temporal",
+    "🗺️ 2. Políticas y Rutas",
+    "⚔️ 3. Duelo de Algoritmos",
+    "🔄 4. Dinámica de Giros y Túneles",
+    "🎮 5. Arena 3D (Three.js)",
+    "🕹️ 6. ¡Jugar vs Gato!",
 ])
 
 
@@ -170,6 +184,41 @@ with pestanas[0]:
 
     datos_algo = cargar_lote_algoritmo(ruta_escenario, algo_sel_clave, num_eps_escenario)
     curvas_agr = datos_algo["curvas_agregadas"]
+
+    # Fila Superior de Tarjetas KPI Temáticas
+    if algo_sel_clave != "td0":
+        c_ts = curvas_agr.get("tasa_salida", {})
+        ts_val = f"{c_ts['media'][-1]:.1f}%" if c_ts and "media" in c_ts and len(c_ts["media"]) > 0 else "--"
+        c_rm = curvas_agr.get("recompensa_media", {})
+        rm_val = f"{c_rm['media'][-1]:.2f}" if c_rm and "media" in c_rm and len(c_rm["media"]) > 0 else "--"
+        c_sub = curvas_agr.get("subopt_v_s0", {})
+        sub_val = f"{c_sub['media'][-1]:.2f}" if c_sub and "media" in c_sub and len(c_sub["media"]) > 0 else "--"
+        datos_cap_kpi = cargar_curva_capturas_algoritmo(ruta_escenario, algo_sel_clave, num_eps_escenario)
+        cap_val = f"{int(datos_cap_kpi['media'][-1])}" if datos_cap_kpi and "media" in datos_cap_kpi and len(datos_cap_kpi["media"]) > 0 else "--"
+
+        k1, k2, k3, k4 = st.columns(4)
+        with k1:
+            tarjeta_metrica("Tasa de Escape (Meta)", ts_val, icono_nombre="cheese", subtexto="Política Codiciosa Final", variante="cheese")
+        with k2:
+            tarjeta_metrica("Recompensa Promedio", rm_val, icono_nombre="trophy", subtexto="Retorno acumulado medio", variante="optimo")
+        with k3:
+            tarjeta_metrica("Brecha Subóptima", sub_val, icono_nombre="activity", subtexto="Distancia a Bellman DP", variante="default")
+        with k4:
+            tarjeta_metrica("Capturas por Gato (1k)", cap_val, icono_nombre="skull", subtexto="Última ventana de 1.000 eps", variante="danger")
+        st.markdown("<div style='height: 14px;'></div>", unsafe_allow_html=True)
+    else:
+        c_rmse = curvas_agr.get("rmse_v", {})
+        rmse_val = f"{c_rmse['media'][-1]:.2f}" if c_rmse and "media" in c_rmse and len(c_rmse["media"]) > 0 else "--"
+        c_diff = curvas_agr.get("diff_v_s0", {})
+        diff_val = f"{c_diff['media'][-1]:.2f}" if c_diff and "media" in c_diff and len(c_diff["media"]) > 0 else "--"
+        k1, k2, k3 = st.columns(3)
+        with k1:
+            tarjeta_metrica("Error RMSE V(s)", rmse_val, icono_nombre="target", subtexto="Error frente a DP analítico", variante="cheese")
+        with k2:
+            tarjeta_metrica("Diferencia V(s0)", diff_val, icono_nombre="activity", subtexto="|V(s0) - V*(s0)| final", variante="optimo")
+        with k3:
+            tarjeta_metrica("Régimen de Operación", "Evaluación Pasiva", icono_nombre="shield", subtexto="Predicción de valor de estado", variante="default")
+        st.markdown("<div style='height: 14px;'></div>", unsafe_allow_html=True)
 
     if algo_sel_clave == "td0":
         st.info(
@@ -408,9 +457,9 @@ with pestanas[1]:
         )
 
         with col_sl2:
-            st.metric("Episodio", str(snap_actual.get("episodio", hito_seleccionado)))
+            tarjeta_metrica("Episodio Snapshot", str(snap_actual.get("episodio", hito_seleccionado)), icono_nombre="layers", variante="cheese")
             cambios_val = snap_actual.get("cambios_accion_greedy", 0)
-            st.metric("Estados Cambiados (vs anterior)", f"{cambios_val:,}")
+            tarjeta_metrica("Transiciones Greedy", f"{cambios_val:,}", icono_nombre="refresh-cw", subtexto="Vs. hito previo", variante="default")
 
         V_snap = snap_actual.get("V")
         pol_snap = snap_actual.get("politica")
@@ -694,13 +743,13 @@ with pestanas[3]:
         tunel_dp = "100.0% (Paso 1)"
 
     with col_dp1:
-        st.metric("Paso 1er Giro (π* DP)", p_giro_dp)
+        tarjeta_metrica("Paso 1er Giro (π* DP)", p_giro_dp, icono_nombre="refresh-cw", subtexto="Decisión óptima en s0", variante="optimo")
     with col_dp2:
-        st.metric("Dist. Gato al Girar (π* DP)", d_gato_dp)
+        tarjeta_metrica("Dist. Gato al Girar", d_gato_dp, icono_nombre="cat", subtexto="Margen de seguridad", variante="danger")
     with col_dp3:
-        st.metric("Giros Medios (π* DP)", giros_med_dp)
+        tarjeta_metrica("Giros Medios (π* DP)", giros_med_dp, icono_nombre="activity", subtexto="Costo cinemático", variante="default")
     with col_dp4:
-        st.metric("Uso de Túnel (π* DP)", tunel_dp)
+        tarjeta_metrica("Uso de Túnel (π* DP)", tunel_dp, icono_nombre="portal", subtexto="Atajo de escape", variante="tunnel" if nivel_activo == "nivel1" else "default")
 
     st.markdown("---")
     st.subheader("2. Distribución de Distancia al Gato y Momento del Primer Giro (Convención Base 1)")
